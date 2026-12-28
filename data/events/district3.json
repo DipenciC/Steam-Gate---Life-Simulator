@@ -11,7 +11,7 @@
    "choices": [
 	{
 	 "label": "Smile back at her",
-	 "success": {"text": "A wide, toothless smile breaks across your face. {mother} laughs out loud and calls {father} over to see.", "effects": {"stats": {"charisma": 1}}}
+	 "success": {"text": "A wide, toothless smile breaks across your face. {mother} laughs out loud and calls {father} over to see.", "effects": {"stats": {"charisma": 1}, "rep": {"mother": 3}}}
 	},
 	{
 	 "label": "Grab her finger and hold on",
@@ -38,7 +38,7 @@
 	},
 	{
 	 "label": "Chew on {mother}'s sleeve",
-	 "success": {"text": "You chew a hole in her good sleeve. She sighs, then cuts it into a rag, laughing.", "effects": {"stats": {"charisma": 1}, "essence": 1}}
+	 "success": {"text": "You chew a hole in her good sleeve. She sighs, then cuts it into a rag, laughing.", "effects": {"stats": {"charisma": 1}, "essence": 1, "rep": {"mother": 3}}}
 	},
 	{
 	 "label": "Cry until she carries you",
@@ -180,7 +180,7 @@
 	 "stat": "agility",
 	 "difficulty": 3,
 	 "success": {"text": "You grab the cat before it can escape. It forgives you when {mother} gives you both a scrap of dough.", "effects": {"stats": {"agility": 1}, "skills_xp": {"athletics": 1}}},
-	 "failure": {"text": "The cat slips past you and claws the curtain. You get the blame and no dough.", "effects": {}}
+	 "failure": {"text": "The cat slips past you and claws the curtain. You get the blame and no dough.", "effects": {"essence": -1}}
 	},
 	{
 	 "label": "Bang the spoon on the table leg",
@@ -210,7 +210,7 @@
 	 "stat": "agility",
 	 "difficulty": 3,
 	 "success": {"text": "The wheel spins smoothly under your fingers, and a tiny gear clicks into place.", "effects": {"skills_xp": {"crafting": 2}, "stats": {"agility": 1}}},
-	 "failure": {"text": "You turn too hard and a spring shoots across the bench. {mother} catches it without looking.", "effects": {}}
+	 "failure": {"text": "You turn too hard and a spring shoots across the bench. {mother} catches it without looking.", "effects": {"essence": -1}}
 	},
 	{
 	 "label": "Stay close to {mother}'s side",
@@ -235,8 +235,8 @@
 	 "label": "Make up your own ending",
 	 "stat": "charisma",
 	 "difficulty": 4,
-	 "success": {"text": "You give the story a better ending, with a feast at the end. {father} says it is the best version yet.", "effects": {"stats": {"charisma": 1}, "skills_xp": {"persuasion": 1}}},
-	 "failure": {"text": "Your ending wanders in circles. {father} smiles and helps you find the way back.", "effects": {}}
+	 "success": {"text": "You give the story a better ending, with a feast at the end. {father} says it is the best version yet.", "effects": {"stats": {"charisma": 1}, "skills_xp": {"persuasion": 1}, "rep": {"father": 3}}},
+	 "failure": {"text": "Your ending wanders in circles. {father} smiles and helps you find the way back.", "effects": {"essence": -1}}
 	},
 	{
 	 "label": "Sleep instead",
@@ -269,7 +269,7 @@
 	},
 	{
 	 "label": "Ask {father} to come with you",
-	 "success": {"text": "He walks beside you and carries the basket halfway. Mister Crane still gives you the coin.", "effects": {"money": 2, "essence": 1}}
+	 "success": {"text": "He walks beside you and carries the basket halfway. Mister Crane still gives you the coin.", "effects": {"money": 2, "essence": 1, "rep": {"father": 4}}}
 	}
    ]
   },
@@ -295,7 +295,7 @@
 	},
 	{
 	 "label": "Go home and help {mother}",
-	 "success": {"text": "You spend the afternoon at home. {mother} is glad for the company, and the bread gets made twice as fast.", "effects": {"stats": {"charisma": 1}, "essence": 1}}
+	 "success": {"text": "You spend the afternoon at home. {mother} is glad for the company, and the bread gets made twice as fast.", "effects": {"stats": {"charisma": 1}, "essence": 1, "rep": {"mother": 4}}}
 	}
    ]
   },
@@ -313,7 +313,7 @@
 	 "stat": "intelligence",
 	 "difficulty": 5,
 	 "success": {"text": "You solve it step by step. The schoolmaster nods, which is as good as a medal.", "effects": {"stats": {"intelligence": 1}, "skills_xp": {"literacy": 2}}},
-	 "failure": {"text": "You get the first line right and lose your way after it. The boy behind you snickers.", "effects": {}}
+	 "failure": {"text": "You get the first line right and lose your way after it. The boy behind you snickers.", "effects": {"essence": -1}}
 	},
 	{
 	 "label": "Wait for someone else to answer",
@@ -324,7 +324,7 @@
 	 "stat": "charisma",
 	 "difficulty": 5,
 	 "success": {"text": "You pass the answer across the aisle. The girl winks, and the schoolmaster never knows.", "effects": {"stats": {"charisma": 1}, "skills_xp": {"persuasion": 1}}},
-	 "failure": {"text": "The schoolmaster hears you. You spend the rest of the lesson writing lines.", "effects": {}}
+	 "failure": {"text": "The schoolmaster hears you. You spend the rest of the lesson writing lines.", "effects": {"essence": -1}}
 	}
    ]
   },
@@ -372,11 +372,11 @@
 	 "stat": "charisma",
 	 "difficulty": 6,
 	 "success": {"text": "You bluff your way through the last hand and win three rounds. They give you a nickname that sticks.", "effects": {"stats": {"charisma": 1}, "skills_xp": {"persuasion": 2}}},
-	 "failure": {"text": "You lose every round, and your best story is gone. Still, they wave when you leave.", "effects": {}}
+	 "failure": {"text": "You lose every round, and your best story is gone. Still, they wave when you leave.", "effects": {"essence": -1}}
 	},
 	{
 	 "label": "Keep walking",
-	 "success": {"text": "You have places to be. They will be there next week.", "effects": {}}
+	 "success": {"text": "You have places to be. They will be there next week.", "effects": {"essence": 1}}
 	}
    ]
   },
@@ -405,7 +405,7 @@
 	},
 	{
 	 "label": "Finish the errand quickly and go home",
-	 "success": {"text": "You buy everything on the list and hurry home before the steam carts fill the lane.", "effects": {}}
+	 "success": {"text": "You buy everything on the list and hurry home before the steam carts fill the lane.", "effects": {"skills_xp": {"literacy": 1}}}
 	}
    ]
   },
@@ -433,7 +433,7 @@
 	},
 	{
 	 "label": "Shoo it away",
-	 "success": {"text": "You wave your arms and the dog slinks back into the fog. You feel a little bad about it.", "effects": {}}
+	 "success": {"text": "You wave your arms and the dog slinks back into the fog. You feel a little bad about it.", "effects": {"essence": -1}}
 	}
    ]
   },
@@ -492,7 +492,7 @@
 	},
 	{
 	 "label": "Say no and go home",
-	 "success": {"text": "You leave the foreman to his problems and spend the afternoon as you like.", "effects": {}}
+	 "success": {"text": "You leave the foreman to his problems and spend the afternoon as you like.", "effects": {"essence": 2}}
 	}
    ]
   },
@@ -519,11 +519,11 @@
 	 "stat": "intelligence",
 	 "difficulty": 7,
 	 "success": {"text": "You work through a battered book of tales by candlelight. Some of it sticks.", "effects": {"skills_xp": {"literacy": 2}}},
-	 "failure": {"text": "The words are too long and the candle burns low. You fall asleep on page one.", "effects": {}}
+	 "failure": {"text": "The words are too long and the candle burns low. You fall asleep on page one.", "effects": {"essence": -1}}
 	},
 	{
 	 "label": "Skip the lessons",
-	 "success": {"text": "You have better things to do than sit in a dusty room all evening.", "effects": {}}
+	 "success": {"text": "You have better things to do than sit in a dusty room all evening.", "effects": {"essence": 2}}
 	}
    ]
   },
@@ -569,7 +569,7 @@
 	 "stat": "charisma",
 	 "difficulty": 6,
 	 "success": {"text": "You tell a story to the crowd at the pie stall and win a copper medal for it. People remember your face.", "effects": {"stats": {"charisma": 1}, "skills_xp": {"persuasion": 1}}},
-	 "failure": {"text": "You freeze in front of the crowd and the joke falls flat. Still, you had fun.", "effects": {}}
+	 "failure": {"text": "You freeze in front of the crowd and the joke falls flat. Still, you had fun.", "effects": {"essence": 1}}
 	},
 	{
 	 "label": "Eat your fill",
@@ -607,7 +607,7 @@
 	},
 	{
 	 "label": "There is nothing you can do",
-	 "success": {"text": "You try not to think about it. The coughing goes on in the next room.", "effects": {}}
+	 "success": {"text": "You try not to think about it. The coughing goes on in the next room.", "effects": {"essence": -1}}
 	}
    ]
   },
@@ -632,11 +632,11 @@
 	 "stat": "charisma",
 	 "difficulty": 5,
 	 "success": {"text": "The officer tells you stories of the coast road and the mountains beyond. You leave with a dream in your head.", "effects": {"flags": {"explorer_dream": true}, "skills_xp": {"persuasion": 1}}},
-	 "failure": {"text": "The officer is too busy to talk. 'Come back when you have something to offer,' she says.", "effects": {}}
+	 "failure": {"text": "The officer is too busy to talk. 'Come back when you have something to offer,' she says.", "effects": {"essence": -1}}
 	},
 	{
 	 "label": "Walk on by",
-	 "success": {"text": "The Explorers can find their recruits elsewhere. You have a life to live.", "effects": {}}
+	 "success": {"text": "The Explorers can find their recruits elsewhere. You have a life to live.", "effects": {"essence": 1}}
 	}
    ]
   },
@@ -661,11 +661,11 @@
 	 "stat": "intelligence",
 	 "difficulty": 6,
 	 "success": {"text": "You spot the real problem: a bent tooth jamming the rim. The foreman fixes it in minutes.", "effects": {"skills_xp": {"crafting": 2}, "stats": {"intelligence": 1}}},
-	 "failure": {"text": "You stare at the gear until your neck hurts. You cannot see what is wrong with it.", "effects": {}}
+	 "failure": {"text": "You stare at the gear until your neck hurts. You cannot see what is wrong with it.", "effects": {"essence": -1}}
 	},
 	{
 	 "label": "Watch the foreman work",
-	 "success": {"text": "You watch the foreman and his apprentice struggle until dark. It is a lesson in patience.", "effects": {}}
+	 "success": {"text": "You watch the foreman and his apprentice struggle until dark. It is a lesson in patience.", "effects": {"skills_xp": {"crafting": 1}}}
 	}
    ]
   },
@@ -687,11 +687,11 @@
 	 "stat": "charisma",
 	 "difficulty": 5,
 	 "success": {"text": "The owner, a clockmaker, gets his wallet back and gives you 10 Cogs for your honesty.", "effects": {"money": 10, "skills_xp": {"persuasion": 1}}},
-	 "failure": {"text": "The guard takes the wallet with a grunt and no thanks. You never hear what happened to it.", "effects": {}}
+	 "failure": {"text": "The guard takes the wallet with a grunt and no thanks. You never hear what happened to it.", "effects": {"essence": -1}}
 	},
 	{
 	 "label": "Leave it in the gutter",
-	 "success": {"text": "You step over the wallet and carry on. It is not your problem.", "effects": {}}
+	 "success": {"text": "You step over the wallet and carry on. It is not your problem.", "effects": {"essence": 1}}
 	}
    ]
   },
@@ -709,7 +709,7 @@
 	 "stat": "charisma",
 	 "difficulty": 5,
 	 "success": {"text": "Your joke about the foreman's moustache cracks up the whole queue. The lane feels lighter.", "effects": {"stats": {"charisma": 1}, "skills_xp": {"persuasion": 1}}},
-	 "failure": {"text": "Your joke lands like a dropped anvil. Someone tells you to mind your own business.", "effects": {}}
+	 "failure": {"text": "Your joke lands like a dropped anvil. Someone tells you to mind your own business.", "effects": {"essence": -1}}
 	},
 	{
 	 "label": "Buy a round of drinks at the inn",
@@ -719,7 +719,7 @@
 	},
 	{
 	 "label": "Keep your head down",
-	 "success": {"text": "You finish your errands and stay out of trouble until the smoke clears.", "effects": {}}
+	 "success": {"text": "You finish your errands and stay out of trouble until the smoke clears.", "effects": {"essence": 1}}
 	}
    ]
   }

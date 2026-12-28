@@ -18,6 +18,30 @@
 	 "success": {"text": "You squeeze through the crowd at the checkpoint. Guards hold the gate shut. Far off, smoke climbs into the grey sky. Someone shouts that the Maginz family house was attacked. You do not sleep well that night.", "effects": {"flags": {"saw_incident_smoke": true}, "essence": -2}}
 	}
    ]
+  },
+  {
+   "id": "half_demon_pogrom",
+   "year": 604,
+   "month": 5,
+   "conditions": {"species": "half_demon"},
+   "title": "The City Turns on Half-Demons",
+   "image": "news",
+   "news_text": "Mobs chase Half-Demons out of District 3 after the 6th District Incident.",
+   "text": "A month after the 6th District Incident, the lanes are full of angry voices. A crowd has gathered by the bakery with iron bars and lanterns, looking for horns. 'They did this to us!' someone shouts. You are a Half-Demon, and the crowd is coming down your lane.",
+   "choices": [
+	{
+	 "label": "Pull your hood low and slip into the side lanes",
+	 "success": {"text": "You pull your hood down to your eyes and slide into the narrow dark lanes behind the workshops. Behind you, boots pound past your door. You are still in District 3, and you must stay out of sight.", "effects": {"flags": {"hd_hiding": true}, "essence": -3}}
+	},
+	{
+	 "label": "Stand on the step and face the crowd",
+	 "success": {"text": "You stand tall in your doorway with your horns bare. The crowd shouts and shakes its bars, but a few faces in the back look ashamed. They do not touch you today. They will remember your face.", "effects": {"flags": {"hd_defiant": true}, "essence": -5, "stats": {"charisma": 1}}}
+	},
+	{
+	 "label": "Run for the city gate and the outer lanes",
+	 "success": {"text": "You run through the fog with the crowd at your heels. The guards at the gate are gone. You squeeze through a gap in the old wall and keep running until the city lights are small behind you. The outer lanes are cold, and you have almost nothing.", "effects": {"flags": {"hd_outer": true}, "essence": -4, "money": -15}}
+	}
+   ]
   }
  ]
 }

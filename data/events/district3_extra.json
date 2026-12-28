@@ -109,7 +109,7 @@
    "choices": [
     {"label": "Pull the child out of the way", "stat": "agility", "difficulty": 6, "success": {"text": "You snatch the child up and dive aside. The cart smashes into a stack of barrels behind you. The whole lane is cheering.", "effects": {"stats": {"charisma": 1}, "add_traits": ["brave"], "essence": -1}}, "failure": {"text": "You grab the child, but the cart clips your shoulder on the way past. You both land hard on the cobbles.", "effects": {"essence": -5}}},
     {"label": "Shout a warning", "success": {"text": "The child's mother hears you and yanks the little one clear just in time. She nods at you, white-faced.", "effects": {"stats": {"charisma": 1}}}},
-    {"label": "Jump aside", "success": {"text": "You leap back against the wall. The cart thunders past and ends up in the barrels. Nobody is badly hurt.", "effects": {}}}
+    {"label": "Jump aside", "success": {"text": "You leap back against the wall. The cart thunders past and ends up in the barrels. Nobody is badly hurt.", "effects": {"essence": -1, "add_traits": ["cautious"]}}}
    ]
   },
   {
@@ -177,9 +177,9 @@
    "conditions": {"min_age": 16, "job": ["apprentice"]},
    "text": "It is payday. The foreman counts Cogs into your hand, then stops and frowns at the ledger. 'I may have shorted you,' he says.",
    "choices": [
-    {"label": "Count your pay carefully", "stat": "intelligence", "difficulty": 5, "success": {"text": "You count twice and find ten Cogs missing. The foreman checks his sums, reddens, and pays you the rest.", "effects": {"money": 20, "skills_xp": {"literacy": 1}}}, "failure": {"text": "The numbers swim before your eyes. You give up and take what is in your hand.", "effects": {}}},
-    {"label": "Take the pay and go", "success": {"text": "You pocket the Cogs without counting. It is enough for the week.", "effects": {}}},
-    {"label": "Ask the older workers", "stat": "charisma", "difficulty": 5, "success": {"text": "Old Barrett walks over and looks at the ledger. 'You are off by ten, Willem.' The foreman pays up without another word.", "effects": {"money": 15, "skills_xp": {"persuasion": 1}}}, "failure": {"text": "Nobody wants to get between a foreman and his ledger. You let it go.", "effects": {}}}
+    {"label": "Count your pay carefully", "stat": "intelligence", "difficulty": 5, "success": {"text": "You count twice and find ten Cogs missing. The foreman checks his sums, reddens, and pays you the rest.", "effects": {"money": 20, "skills_xp": {"literacy": 1}}}, "failure": {"text": "The numbers swim before your eyes. You give up and take what is in your hand.", "effects": {"essence": -1}}},
+    {"label": "Take the pay and go", "success": {"text": "You pocket the Cogs without counting. It is enough for the week.", "effects": {"essence": 1}}},
+    {"label": "Ask the older workers", "stat": "charisma", "difficulty": 5, "success": {"text": "Old Barrett walks over and looks at the ledger. 'You are off by ten, Willem.' The foreman pays up without another word.", "effects": {"money": 15, "skills_xp": {"persuasion": 1}}}, "failure": {"text": "Nobody wants to get between a foreman and his ledger. You let it go.", "effects": {"essence": -1}}}
    ]
   },
   {
@@ -192,7 +192,7 @@
    "text": "The foreman drops a jammed lock on your bench. 'If you can open it before the bell, you keep the good tools.'",
    "choices": [
     {"label": "Take it apart with force", "stat": "strength", "difficulty": 6, "success": {"text": "You brace the lock on the bench and twist the bolt free with a grunt. The jammed pin pops out, and the foreman whistles.", "effects": {"money": 15, "stats": {"strength": 1}, "skills_xp": {"crafting": 1}}}, "failure": {"text": "The wrench slips and you bark your knuckles on the iron. The lock stays shut.", "effects": {"essence": -2}}},
-    {"label": "Find the catch", "stat": "intelligence", "difficulty": 6, "success": {"text": "You turn the lock over twice, spot the bent pin, and ease it out with a thin file. The foreman pays you for the work.", "effects": {"money": 20, "skills_xp": {"crafting": 2}}}, "failure": {"text": "You poke at the pins for an hour and learn nothing except that locks are stubborn.", "effects": {}}},
+    {"label": "Find the catch", "stat": "intelligence", "difficulty": 6, "success": {"text": "You turn the lock over twice, spot the bent pin, and ease it out with a thin file. The foreman pays you for the work.", "effects": {"money": 20, "skills_xp": {"crafting": 2}}}, "failure": {"text": "You poke at the pins for an hour and learn nothing except that locks are stubborn.", "effects": {"essence": -1}}},
     {"label": "Ask the old master for a hint", "success": {"text": "He shows you the trick in ten seconds flat. You open the next lock yourself.", "effects": {"skills_xp": {"crafting": 1}}}}
    ]
   },

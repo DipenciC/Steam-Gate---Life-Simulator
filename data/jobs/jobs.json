@@ -45,6 +45,17 @@
    "next": []
   },
   {
+   "id": "odd_jobs",
+   "name": "Odd Jobs",
+   "min_age": 14,
+   "income_cogs": 120,
+   "raises": ["strength"],
+   "skills": [],
+   "promote_after_months": 0,
+   "requires_skill": {},
+   "next": []
+  },
+  {
    "id": "explorer_recruit",
    "name": "Explorer Recruit",
    "min_age": 16,

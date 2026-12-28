@@ -39,6 +39,15 @@ func _initialize() -> void:
 	main.current_screen._open_contact_popup(0)
 	await _settle(2)
 	await _shot("04b_contact_popup")
+	# Scroll to the bottom to see the reputation-locked actions.
+	var sc: ScrollContainer = _find_scroll(main.current_screen.overlay)
+	if sc != null:
+		sc.scroll_vertical = 9999
+		await _settle(2)
+		await _shot("04b2_contact_popup_locked")
+		main.current_screen.popup_contact = 0
+		main.current_screen._build_contact_popup()
+		await _settle(2)
 	main.current_screen._on_contact_action("cuddle")
 	await _settle(2)
 	await _shot("04c_contact_after_action")
@@ -52,8 +61,14 @@ func _initialize() -> void:
 	await _shot("05_event_card")
 	var vis: Array = main.game.visible_choices()
 	if not vis.is_empty():
-		main.current_screen._on_choice(vis[0])
+		var ev_choices: Array = main.game.current_event().get("choices", [])
+		var pick: int = int(vis[0])
+		main.current_screen._on_choice(pick)
 		await _settle(3)
+		if ev_choices[pick].has("stat"):
+			await _shot("05b_check_minigame")
+			main.current_screen._on_check_stop()
+			await _settle(3)
 		await _shot("06_outcome")
 	main.current_screen._on_continue()
 	await _settle(2)
@@ -79,7 +94,7 @@ func _initialize() -> void:
 		if vc.is_empty():
 			main.game.continue_after_outcome()
 		else:
-			main.game.resolve_choice(vc[0])
+			main.game.resolve_choice(vc[0], 50.0)
 			main.game.continue_after_outcome()
 	if main.game.is_alive():
 		main.current_screen.refresh()
@@ -114,6 +129,10 @@ func _initialize() -> void:
 	await _shot("12_skill_check_card")
 	main.current_screen._on_choice(1)
 	await _settle(3)
+	await _shot("12b_check_minigame")
+	main.current_screen.check_pos = 50.0
+	main.current_screen._on_check_stop()
+	await _settle(3)
 	await _shot("13_skill_check_outcome")
 	main.current_screen._on_continue()
 	await _settle(2)
@@ -125,6 +144,16 @@ func _initialize() -> void:
 
 	print("DONE shots in ", out_dir)
 	quit(0)
+
+
+func _find_scroll(node: Node) -> ScrollContainer:
+	for c in node.get_children():
+		if c is ScrollContainer:
+			return c
+		var inner: ScrollContainer = _find_scroll(c)
+		if inner != null:
+			return inner
+	return null
 
 
 func _settle(frames: int = 2) -> void:

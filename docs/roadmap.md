@@ -41,8 +41,8 @@ Each phase ends with something playable and a short devlog entry.
 ### Phase 2 — Character simulation
 - Five stats 0–100, each with a cap rolled from 20/40/60/80/100, balanced by
   origin or race, visible to the player. Cap cannot change.
-- Stat checks (updated 2026-12-28, creator): fixed skill check, not a roll.
-  Stat must reach difficulty. Numbers shown on the choice.
+- Stat checks (updated 2026-12-28, creator): a small timing mini-game,
+  not a roll. A higher stat makes the target zone wider.
 - Skills with the six ranks. Skills only unlock choices.
 - 1–3 starting traits. Traits can change over life.
 - Essence as health; injury, illness, and natural death; aging.
@@ -102,8 +102,8 @@ Each phase ends with something playable and a short devlog entry.
 
 ## Open items that block or shape specific phases
 
-- Phase 2: stat check rule is set (2026-12-28). Difficulty values are
-  still PROPOSAL numbers and can change.
+- Phase 2: stat check rule is set (2026-12-28, mini-game). Difficulties
+  and zone sizes are still PROPOSAL numbers and can change.
 - Phase 3: the free action list.
 - Phase 4–5: lore for the Under geography, organization ranks, prices and
   wages, eras II–III, and the confirmation list in lore.md section 12.

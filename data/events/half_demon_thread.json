@@ -1,0 +1,130 @@
+{
+ "events": [
+  {
+   "id": "hd_cellar",
+   "title": "The Cellar Under the Workshop",
+   "image": "home",
+   "weight": 3,
+   "cooldown_months": 12,
+   "conditions": {"species": "half_demon", "min_age": 5, "min_year": 604, "flag": "hd_hiding"},
+   "text": "You sleep in the cellar under the workshop, with the coal and the old barrels. When boots pass in the lane above, you stop breathing until they fade. Tonight the door at the top of the stairs creaks open.",
+   "choices": [
+    {"label": "Wait in the dark with a tool in your hand", "stat": "strength", "difficulty": 5, "success": {"text": "It is only the neighbour's boy with a loaf of bread. He grins and puts a finger to his lips.", "effects": {"essence": 2, "stats": {"strength": 1}}}, "failure": {"text": "You knock over a barrel. The noise brings a lantern to the cellar door. You slip out through the coal chute and spend the night in a drain.", "effects": {"essence": -5}}},
+    {"label": "Creep up to the door and listen", "stat": "intelligence", "difficulty": 5, "success": {"text": "It is the bakery woman with a basket. 'I know you are in there,' she whispers. 'I do not believe the criers.'", "effects": {"essence": 3, "skills_xp": {"persuasion": 1}}}, "failure": {"text": "The stairs creak under your foot. The visitor hurries away, and the basket goes with them.", "effects": {"essence": -2}}},
+    {"label": "Stay still and wait for morning", "success": {"text": "The hours pass slowly. The cellar is cold, but nobody comes down the stairs.", "effects": {"essence": -1}}}
+   ]
+  },
+  {
+   "id": "hd_defiant_scene",
+   "title": "Quiet in the Bakery",
+   "image": "street",
+   "weight": 2,
+   "cooldown_months": 15,
+   "conditions": {"species": "half_demon", "min_age": 6, "min_year": 604, "flag": "hd_defiant"},
+   "text": "You walk into the bakery with your horns bare. The room goes quiet. A man by the window mutters, 'They should have chased all of you out.' The baker's hand stops over the bread.",
+   "choices": [
+    {"label": "Answer him with charm", "stat": "charisma", "difficulty": 6, "success": {"text": "You stay calm, make a joke about the weather, and pay for your loaf. A woman by the door laughs. The man looks at his boots.", "effects": {"stats": {"charisma": 1}, "essence": 2}}, "failure": {"text": "Your voice comes out sharp. The man stands up, and the baker asks you both to leave.", "effects": {"essence": -4}}},
+    {"label": "Dare him to say it again", "stat": "strength", "difficulty": 7, "success": {"text": "You step close and tell him to say it to your face. He does not. The baker sells you a loaf cheap to keep the peace.", "effects": {"stats": {"strength": 1}, "add_traits": ["brave"], "essence": 1}}, "failure": {"text": "He is bigger than he looked. You leave with a split lip and no bread.", "effects": {"essence": -5, "add_traits": ["cautious"]}}},
+    {"label": "Walk out and never come back", "success": {"text": "You put the loaf down and leave. Some shops are lost to you now.", "effects": {"essence": -1}}}
+   ]
+  },
+  {
+   "id": "hd_hunted",
+   "title": "Horned Rat",
+   "image": "street",
+   "weight": 3,
+   "cooldown_months": 15,
+   "conditions": {"species": "half_demon", "min_age": 6, "min_year": 604},
+   "text": "Three young men with iron bars follow you down the lane by the steam pipes. 'Horned rat,' one calls. 'Where do you think you are going?'",
+   "choices": [
+    {"label": "Run for the market crowd", "stat": "agility", "difficulty": 5, "success": {"text": "You duck under a cart and vanish into the market crowd. They shout, but they do not follow.", "effects": {"stats": {"agility": 1}}}, "failure": {"text": "A bar catches your shoulder before you reach the corner. You limp home with your ears ringing.", "effects": {"essence": -5}}},
+    {"label": "Dodge into the old drain tunnel", "stat": "intelligence", "difficulty": 5, "success": {"text": "You know a loose grate behind the tanners. You are in the dark pipes before they reach the corner.", "effects": {"essence": 1, "stats": {"intelligence": 1}}}, "failure": {"text": "The grate is rusted shut. You turn back into the lane and take a kick to the ribs.", "effects": {"essence": -4}}},
+    {"label": "Stand and fight", "stat": "strength", "difficulty": 6, "success": {"text": "The first one swings wide. You hit him in the ribs and he drops his bar. The other two drag him away.", "effects": {"stats": {"strength": 1}, "add_traits": ["brave"], "essence": -2}}, "failure": {"text": "Three against one is three against one. You wake up on the cobbles with your pockets turned out.", "effects": {"essence": -8, "add_traits": ["cautious"]}}}
+   ]
+  },
+  {
+   "id": "hd_foreman",
+   "title": "The Foreman Lets You Go",
+   "image": "workshop",
+   "weight": 3,
+   "cooldown_months": 999,
+   "conditions": {"species": "half_demon", "min_age": 16, "min_year": 604, "job": ["apprentice", "journeyman"]},
+   "text": "The foreman will not meet your eyes. 'The customers will not buy from a Half-Demon,' he says. 'I have to let you go. I am sorry.'",
+   "choices": [
+    {"label": "Beg for your job", "stat": "charisma", "difficulty": 6, "success": {"text": "You talk about your work, your hands, the years at the bench. He rubs his face and says you can keep the job, but only while the shutters are closed.", "effects": {"essence": -3}}, "failure": {"text": "He shakes his head and hands you your last pay. You walk out with your tools.", "effects": {"job": "odd_jobs", "essence": -3, "money": 20}}},
+    {"label": "Take your tools and go", "success": {"text": "You pack your files and your apron. There is other work in the lanes, even for you.", "effects": {"job": "odd_jobs", "essence": 1}}},
+    {"label": "Ask the old master to speak for you", "stat": "charisma", "difficulty": 5, "success": {"text": "Old Barrett does not shout. He just puts his own tools down and says he will leave too. The foreman backs down.", "effects": {"essence": 2, "rep": {"father": 3}}}, "failure": {"text": "Nobody speaks. You pack your tools in silence.", "effects": {"job": "odd_jobs", "essence": -2}}}
+   ]
+  },
+  {
+   "id": "hd_outer_life",
+   "title": "Under the Old Wall",
+   "image": "street",
+   "weight": 3,
+   "cooldown_months": 12,
+   "conditions": {"species": "half_demon", "min_age": 6, "min_year": 604, "flag": "hd_outer"},
+   "text": "You sleep under a tarp between the old wall and the outer lanes. The wind smells of wet grass and coal smoke. A farmer's cart rolls past at dawn with a barrel of apples.",
+   "choices": [
+    {"label": "Offer to fix the farmer's wheel", "stat": "intelligence", "difficulty": 5, "success": {"text": "You wedge the loose spoke with a strip of metal. The farmer pays you with Cogs and a sack of apples.", "effects": {"money": 12, "essence": 2, "skills_xp": {"crafting": 1}}}, "failure": {"text": "The wheel is beyond your tools. The farmer rolls on without a second look.", "effects": {"essence": -2}}},
+    {"label": "Help load the cart for a few Cogs", "stat": "strength", "difficulty": 5, "success": {"text": "You stack the crates high and the farmer pays you in Cogs and a bent copper coin.", "effects": {"money": 8, "stats": {"strength": 1}, "essence": -2}}, "failure": {"text": "A crate slips and splits open on the stones. You spend an hour chasing apples.", "effects": {"essence": -3}}},
+    {"label": "Keep out of sight and rest", "success": {"text": "You stay under the tarp and let your body mend.", "effects": {"essence": 2}}}
+   ]
+  },
+  {
+   "id": "hd_return",
+   "title": "A Cart Back Into the City",
+   "image": "street",
+   "weight": 2,
+   "cooldown_months": 24,
+   "conditions": {"species": "half_demon", "min_age": 8, "min_year": 605, "flag": "hd_outer"},
+   "text": "A trader heading into Steam Gate stops his cart near your tarp. 'I need hands for the gate check,' he says. 'Hood up, and nobody will ask questions.' The city is grey and smoking on the horizon.",
+   "choices": [
+    {"label": "Take the trader's offer and go back in", "success": {"text": "You pull your hood low and walk back through the gate beside the cart. The lanes are the same. You are not.", "effects": {"clear_flags": ["hd_outer"], "flags": {"hd_hiding": true}, "essence": -2}}},
+    {"label": "Stay in the outer lanes", "success": {"text": "You let the cart roll on. The city has nothing for you today.", "effects": {"essence": 1}}},
+    {"label": "Ask the trader if he knows a safe house", "stat": "charisma", "difficulty": 5, "success": {"text": "He gives you a name and a street in District 3. When you return under your hood, a door opens for you without a word.", "effects": {"clear_flags": ["hd_outer"], "flags": {"hd_hiding": true}, "essence": 1, "skills_xp": {"persuasion": 1}}}, "failure": {"text": "He shrugs and snaps the reins. 'I just drive the cart, friend.'", "effects": {"essence": -1}}}
+   ]
+  },
+  {
+   "id": "parent_back",
+   "title": "{parent} Has Not Forgotten",
+   "image": "home",
+   "weight": 2,
+   "cooldown_months": 24,
+   "conditions": {"min_age": 10, "flag": "parent_healed"},
+   "text": "Your {parent} is back at the bench, humming low over the work. When you come in, they set down their tools and look at you for a moment. 'You looked after me,' they say. 'I have not forgotten.'",
+   "choices": [
+    {"label": "Give {parent} a hug", "success": {"text": "It lasts a long time. Neither of you says anything.", "effects": {"essence": 3, "rep": {"mother": 5}, "clear_flags": ["parent_healed"]}}},
+    {"label": "Ask {parent} to teach you the work", "success": {"text": "You spend the afternoon at the bench, learning how the tools are held and the metal turned.", "effects": {"stats": {"strength": 1}, "skills_xp": {"crafting": 2}, "rep": {"mother": 3}, "clear_flags": ["parent_healed"]}}},
+    {"label": "Say it was nothing", "success": {"text": "'It was something,' {parent} says, and goes back to work with a smile.", "effects": {"essence": 1, "clear_flags": ["parent_healed"]}}}
+   ]
+  },
+  {
+   "id": "smoke_dreams",
+   "title": "The Smoke Again",
+   "image": "home",
+   "weight": 2,
+   "cooldown_months": 24,
+   "conditions": {"min_age": 8, "min_year": 604, "flag": "saw_incident_smoke"},
+   "text": "You still see it some nights: the grey column over the 6th District, and the crowd by the checkpoint. You wake with your heart pounding and the shutters rattling in the wind.",
+   "choices": [
+    {"label": "Talk to {mother} about it", "success": {"text": "{mother} listens without telling you to forget it. You talk until the lamp burns low. The dream is a little smaller after.", "effects": {"essence": 3, "rep": {"mother": 4}, "clear_flags": ["saw_incident_smoke"]}}},
+    {"label": "Get up and draw what you saw", "success": {"text": "You sketch the smoke and the roofs on the back of an old bill. Once it is on paper, it stays on paper.", "effects": {"essence": 1, "stats": {"intelligence": 1}, "clear_flags": ["saw_incident_smoke"]}}},
+    {"label": "Tell yourself it was nothing", "success": {"text": "You lie back down and stare at the ceiling until morning.", "effects": {"essence": -1, "clear_flags": ["saw_incident_smoke"]}}}
+   ]
+  },
+  {
+   "id": "criers_talk",
+   "title": "What the Criers Said",
+   "image": "street",
+   "weight": 2,
+   "cooldown_months": 18,
+   "conditions": {"min_age": 8, "min_year": 604, "flag": "heard_incident"},
+   "text": "In the lane, people repeat what the criers said: Half-Demons burned the 6th District. A Half-Demon family down the street has not opened their shutters in days.",
+   "choices": [
+    {"label": "Take them bread", "requires": {"min_money": 5}, "cost_cogs": 5, "success": {"text": "A hand takes the loaf through a crack in the door. You hear a child's voice say thank you.", "effects": {"essence": 3, "add_traits": ["kind"], "clear_flags": ["heard_incident"]}}},
+    {"label": "Tell the lane that nobody knows the truth yet", "stat": "charisma", "difficulty": 5, "success": {"text": "You speak plainly, and a few people nod. 'Maybe,' one man says. 'Maybe not.'", "effects": {"stats": {"charisma": 1}, "essence": 1, "clear_flags": ["heard_incident"]}}, "failure": {"text": "Someone tells you to mind your own business. The talk moves on without you.", "effects": {"essence": -2, "clear_flags": ["heard_incident"]}}},
+    {"label": "Keep your head down and walk on", "success": {"text": "The shutters stay closed. You do not knock.", "effects": {"essence": -1, "clear_flags": ["heard_incident"]}}}
+   ]
+  }
+ ]
+}

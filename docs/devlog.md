@@ -2,6 +2,55 @@
 
 Short notes about each development step. Newest entry first.
 
+## 2026-12-28 — Skill-check mini-game, reputation, new time step, Half-Demon thread
+
+Creator feedback after the loop fix: skill checks must be a small mini-game
+that gets easier with more stats; 2 actions per advance; a reputation system
+with characters that unlocks options; drop the Dream goal proposal; choices
+must affect the game; 1-year gaps when nothing happens and 3-month gaps when
+something happens; Half-Demons are hated and chased out after the 6th
+District Incident.
+
+- **Skill-check mini-game.** A stat choice opens a bar with a marker that
+  sweeps back and forth. The player presses Stop. It passes if the marker
+  is inside the gold zone in the middle. Zone width = clamp(40 + (stat −
+  difficulty) × 8, 12, 90) % of the bar, so a higher stat makes the check
+  easier. No random roll. The event card shows the numbers and zone size
+  ("Agility check: 11/7 — zone 72%").
+- **2 actions per advance** (was 3). Strings, creation, refill, and tests
+  updated.
+- **Reputation with characters.** Each contact has a reputation value
+  0–100 (family starts at 20). Contact actions have `rep_gain`; some event
+  choices change reputation with a parent (`"rep": {"mother": 4}`).
+  Actions with `min_rep` show greyed with "Needs reputation N" until
+  reached. New actions: home recipe (45), family history (50), loan (60),
+  favour (75), and the prank (lowers reputation).
+- **Dreams removed.** `data/goals/goals.json`, the goal rules, the top-bar
+  dream line, and the tests are gone. Recorded under rejected ideas.
+- **Choices affect the game.** Every choice now has an effect on a pass and
+  on a fail (new test). Nine new events read flags set earlier: parent
+  healed, the smoke seen at the Incident, and what the criers said. Some
+  events change a parent's reputation.
+- **Time step.** 1 year when nothing happens; 3 months from 604 on, or when
+a world event is due within 12 months. A quiet year gives 3 random events,
+  a 3-month step gives 2, and world events come on top. The Incident stops
+  its step at April 604.
+- **Half-Demon thread after 604.** World events can now have conditions.
+  A Half-Demon-only world event in May 604 ("The City Turns on
+  Half-Demons") gives three paths: hide in District 3, stay visible, or
+  flee to the outer lanes. Six follow-up events cover the paths (cellar,
+  bakery, hunters, foreman, outer lanes, return). A Half-Demon worker can
+  lose the workshop job and fall back to the new Odd Jobs job (120 Cogs).
+- **Kept from the last change:** yearly growth to 18, "Listen to the
+  Essence" activity, event cooldown fallback, follow-up events.
+
+Checks: core tests 2165 checks pass (mini-game math and hit test, reputation
+and locks, Half-Demon world event only for Half-Demons, Odd Jobs fallback,
+new time step and money for 1-year and 3-month steps, every choice has an
+effect, every flag is read). UI walkthrough 24 screenshots; looked at the
+mini-game bar, the check labels, the outcome, and the locked reputation
+actions in the contact popup.
+
 ## 2026-12-28 — Loop fix: skill checks, dreams, and more to do
 
 Creator request: the gameplay loop is boring; fix it. Also, choices using

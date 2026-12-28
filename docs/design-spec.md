@@ -44,10 +44,11 @@ a historical period. Decisions can change the world and persist after death.
 
 ### C. Core gameplay
 - **Time step (updated 2026-12-28, creator):** The player presses **Advance**.
-  Before the story years, one advance is **3 months**. From year 604 on (the
-  story events begin), one advance is **1 month**. The button shows the step
-  ("Advance 3 months" or "Advance 1 month"). PROPOSAL: the switch point is
-  year 604; the creator can move it.
+  When nothing is happening, one advance is **1 year**. When something is
+  happening (the story years from 604 on, or a world event is due within the
+  next year), one advance is **3 months**. The button shows the step
+  ("Advance 1 year" or "Advance 3 months"). PROPOSAL: the story years start
+  in 604 and "due soon" means within 12 months.
 - **No skip button.** Free actions between advances are an important part of
   the game (for example: a commander can start a war, a character can attack
   another person).
@@ -69,10 +70,11 @@ a historical period. Decisions can change the world and persist after death.
   origin can be different for each age.
 - **Spawn species (CANON):** Human or Half-Demon only.
 - **Choices are skill-based (updated 2026-12-28, creator):** A choice that
-  uses a stat is a skill check, not a roll. It passes when the stat is at
-  least the choice's difficulty. The player sees both numbers before
-  choosing (for example "Run (Agility check: 11/7 — pass)"). No random
-  roll is made. Difficulty values are PROPOSAL numbers.
+  uses a stat is a small skill-check mini-game, not a roll. A marker sweeps
+  across a bar; the player presses Stop inside a target zone in the middle.
+  A higher stat makes the zone wider (easier). The numbers and zone size
+  show before the check (for example "Agility check: 11/7 — zone 72%").
+  Zone formula and difficulty values are PROPOSAL numbers.
 - **Core stats (5):** Strength, Agility, Intelligence, Attunement, Charisma.
 - **Free actions:** The player gets a few free actions each month (for
   example, training or studying), besides the events.
@@ -264,10 +266,16 @@ a historical period. Decisions can change the world and persist after death.
 - **Confirmed smaller places:** Character sheet (traits, all skills and ranks,
   titles, birthday) inside "Your life". Inventory as "Owned" inside "Market".
   Menu button (save, load, settings) always in a corner.
-- **Action pools (updated 2026-12-28, creator):** one pool: 3 activity
+- **Action pools (updated 2026-12-28, creator):** one pool: **2** activity
   actions per advance. Activities, and actions from the character popup,
-  both use this pool. Each advance refills it to 3 (PROPOSAL: refill once
-  per advance, not once per month inside a 3-month step).
+  both use this pool. Each advance refills it to 2 (PROPOSAL: refill once
+  per advance, not once per month inside a multi-month step).
+- **Character reputation (updated 2026-12-28, creator):** every character
+  (contact) has a reputation value from 0 to 100. Contact actions raise or
+  lower it, and some event choices change it with a parent. Actions that
+  need a minimum reputation stay locked until it is reached, so higher
+  reputation opens more options. PROPOSAL: family starts at 20; thresholds
+  and gains are in `data/contacts/actions.json`.
 - **Market (confirmed):** purchases cost money only. No action cost.
 - **Note:** the earlier "3 free actions per month" (Topic C and I) now means
   3 activity actions plus 3 contact actions.
@@ -280,7 +288,8 @@ a historical period. Decisions can change the world and persist after death.
   - Left sidebar: five stats with caps (e.g. 12/40), Essence-health bar,
     and main buttons (Character, Family, Actions).
   - Centre: main content. The event card shows here.
-  - Bottom: "Advance 1 month" and the 3 free action slots for the month.
+  - Bottom: the Advance button ("Advance 1 year" or "Advance 3 months") and
+    the 2 free action slots for the step.
 - **Always visible:** stats, Essence-health, money, and date.
 - **Events:** one event card at a time. The player must answer it to move on.
 - **Illustrations:** a picture area on every event card. AI-generated
@@ -297,8 +306,9 @@ a historical period. Decisions can change the world and persist after death.
   `docs/lore.md` (sections 10-11). Still open: eras II–III details, map,
   organization ranks, Under geography, exact prices and wages, and the
   confirmation questions in lore.md section 12.
-- How a stat check is calculated and shown: RESOLVED 2026-12-28. Stat must
-  reach difficulty. Shown on the choice as "Agility check: 11/7 — pass".
+- How a stat check is calculated and shown: RESOLVED 2026-12-28 (changed
+  same day to a mini-game). Zone width = clamp(40 + (stat − difficulty) × 8,
+  12, 90) percent of the bar. Shown as "Agility check: 11/7 — zone 72%".
 - Era I end year (= Era II first playable year): exact year OPEN.
 - How canon NPCs behave when the player changes their story: OPEN (Topic H).
 - Under play in Era III and later: the Gate is destroyed at the end of Era
@@ -315,12 +325,15 @@ a historical period. Decisions can change the world and persist after death.
 ### DESIGN RULE: choices have conditions and skill checks
 Every event choice can have two separate parts:
 1. **Conditions (what unlocks it):** required skill rank, trait, item,
-   relationship, wealth, location, world state.
-2. **Skill check (how it resolves):** one stat must reach the choice's
-   difficulty. Pass or fail is fixed, not rolled. (Updated 2026-12-28,
-   creator: choices that use stats are skill checks, not rolls.)
+   relationship (reputation), wealth, location, world state.
+2. **Skill check (how it resolves):** a small mini-game on one stat. A
+   higher stat makes it easier. (Updated 2026-12-28, creator: a mini-game
+   that gets easier the more stats you have.)
 
-Skills only gate choices. Stats only set the check.
+Skills only gate choices. Stats only make the mini-game easier.
+Every choice must change something in the game (a stat, skill, Cogs,
+Essence, trait, flag, job, reputation, or a later event), on a pass and on
+a fail.
 
 ### Technical proposals waiting for approval (not built)
 - **Cheap NPC monthly step (PROPOSAL):** each named NPC updates a few numbers
@@ -336,6 +349,8 @@ Skills only gate choices. Stats only set the check.
 
 - Web technology (TypeScript + React) as the build platform. Creator chose Godot.
 - Skip over quiet months. Creator rejected it: free actions every month matter.
+- Dreams (a goal system with rewards). Built, then the creator said to drop it.
+  No goal system for now.
 
 ## 5. Technical choices
 
@@ -369,10 +384,13 @@ Skills only gate choices. Stats only set the check.
 - 2026-12-28 (later): 3-month step before 604, age-banded events (15 new
   child and parent events), Contacts as pressable portraits with an action
   menu (12 actions, each costs 1 activity action). See `docs/devlog.md`.
-- 2026-12-28 (loop fix): skill checks are fixed (stat >= difficulty) and
-  show their numbers; dreams (21 goals) with rewards; yearly stat growth
-  up to 18; "Listen to the Essence" activity (age 8); 19 new events (46
-  total) with follow-up chains; event cooldown fallback. See devlog.
+- 2026-12-28 (loop rework): stat choices use a timing mini-game (wider
+  zone with a higher stat); 2 activity actions per advance; character
+  reputation with locked and unlocked actions; time step is 1 year when
+  quiet and 3 months when something happens; yearly growth up to 18;
+  28 new events (55 total) with follow-up chains; Half-Demon thread after
+  the 6th District Incident; every choice now changes the game. Dreams
+  were removed. See devlog.
 - Not yet: Under play (Phase 4–5), heir/new character in the same world
   (Phase 7), AI placeholder event images (the image service was busy; drawn
   placeholders are used), extra origins and Eras II–III.
@@ -387,23 +405,33 @@ Skills only gate choices. Stats only set the check.
 - Stat name "Attunement" for the Essence stat. (Agreed under Topic D.)
 - Health value = character's Essence amount. (Agreed under Topic D.)
 - Thin slice rules used in the build (PROPOSAL, creator can change):
-  - (Replaced 2026-12-28) Old stat-check roll: chance = clamp(50 + stat −
-    difficulty, 5, 95). Now a fixed skill check, below.
-  - Skill check (creator, 2026-12-28): a stat choice passes when
-    stat >= difficulty. No roll. The numbers show on the choice and on the
-    result. Difficulties were rescaled to 2–8 to fit real stat values.
+  - (Replaced 2026-12-28) Old stat-check roll (chance = clamp(50 + stat −
+    difficulty, 5, 95)), then a short fixed check. Now a mini-game, below.
+  - Skill-check mini-game (creator, 2026-12-28): a stat choice opens a
+    timing bar. The zone is in the middle; width = clamp(40 + (stat −
+    difficulty) × 8, 12, 90) percent of the bar. Press Stop inside the
+    zone to pass. No random roll. Difficulties are 2–8 (PROPOSAL).
+  - Action pool (creator, 2026-12-28): 2 activity actions per advance (was
+    3). Activities and contact actions share the pool.
+  - Reputation with characters (creator, 2026-12-28): each contact has a
+    reputation value 0–100 (family starts at 20). Contact actions change
+    it; some event choices change it with a parent. Actions with `min_rep`
+    stay locked until the reputation is high enough. Thresholds and gains
+    are PROPOSAL values in `data/contacts/actions.json`.
   - Yearly growth (PROPOSAL): each birthday up to age 18 gives +2 random
     stat points, the same as the growth at character creation.
-  - Dreams (goals) (PROPOSAL): one active dream at a time, picked at random
-    from age-fit dreams not done yet (`data/goals/goals.json`). A met dream
-    pays its reward, is recorded in decisions, and the next dream is
-    picked. Done dreams never repeat.
   - Event pool fallback (PROPOSAL): if every fitting event is on cooldown,
     the game reuses one anyway instead of a quiet month.
   - Follow-up events (PROPOSAL): some events read a flag set by an earlier
-    choice (the lost wallet, Rusty the dog, the thugs, the Explorer officer,
-    Half-Demon blame after 604). A new `clear_flags` effect ends one-time
+    choice (wallet, Rusty the dog, thugs, Explorer officer, the 6th
+    District Incident, the Half-Demon pogrom). `clear_flags` ends one-time
     follow-ups.
+  - Half-Demon thread after 604 (PROPOSAL, from the creator's note that
+    Half-Demons are hated and chased out after the Incident): a Half-Demon
+    world event in May 604 gives three paths: hide in the district, stay
+    visible, or flee to the outer lanes. Later Half-Demon events follow
+    each path. A Half-Demon worker can lose the workshop job and fall back
+    to Odd Jobs (new job, 120 Cogs).
   - Starting stats: 0 at birth. Each year of the chosen starting age adds
     +1 to 2 random stats, up to the cap.
   - Skill ranks at xp 1 / 4 / 10 / 20 / 35 / 55 (Novice to Grandmaster).

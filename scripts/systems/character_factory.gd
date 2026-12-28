@@ -69,10 +69,8 @@ static func create(opts: Dictionary, db: ContentDB, rng: GameRNG) -> Dictionary:
 		"inventory": {},
 		"flags": {},
 		"decisions": [],
-		"goal_id": "",
-		"goals_done": [],
 		"contacts": _make_contacts(rng),
-		"activity_actions_left": 3,
+		"activity_actions_left": 2,
 		"alive": true,
 		"death": {},
 	}
@@ -118,9 +116,10 @@ static func _make_contacts(rng: GameRNG) -> Array:
 	var fam: String = FAMILY_NAMES[rng.next_int(0, FAMILY_NAMES.size() - 1)]
 	var mother: String = MOTHER_NAMES[rng.next_int(0, MOTHER_NAMES.size() - 1)]
 	var father: String = FATHER_NAMES[rng.next_int(0, FATHER_NAMES.size() - 1)]
+	# Family starts with a little reputation (trust) built in.
 	return [
-		{"name": mother + " " + fam, "relation": "Mother", "word": "mother", "gender": "female", "look": _make_look(rng, "female")},
-		{"name": father + " " + fam, "relation": "Father", "word": "father", "gender": "male", "look": _make_look(rng, "male")},
+		{"name": mother + " " + fam, "relation": "Mother", "word": "mother", "gender": "female", "look": _make_look(rng, "female"), "rep": 20},
+		{"name": father + " " + fam, "relation": "Father", "word": "father", "gender": "male", "look": _make_look(rng, "male"), "rep": 20},
 	]
 
 

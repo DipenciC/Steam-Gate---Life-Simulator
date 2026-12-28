@@ -14,7 +14,6 @@ start. You can add or edit content without touching code for simple changes.
 | `data/market/items.json` | Market items |
 | `data/traits/traits.json` | Traits |
 | `data/jobs/jobs.json` | Work paths, pay, promotion |
-| `data/goals/goals.json` | Dreams (goals): checks and rewards |
 | `data/endings/endings.json` | Hand-written endings |
 | `data/origins/origins.json` | Origin text by age band |
 | `data/skills.json` | Skill names, rank names, xp thresholds |
@@ -90,12 +89,15 @@ action list at least 5 events for each age 0–18.
   4 Expert, 5 Master, 6 Grandmaster.
 - `cost_cogs`: paid when the choice is picked (also add `min_money` to
   `requires` so it is hidden without money).
-- Skill check (not a roll): a choice with `stat` passes when the stat is at
-  least `difficulty`. `success` is used on a pass, `failure` on a fail.
-  There is no random roll. Keep difficulties small to fit real stats:
-  about 2–4 for young children, 4–5 for children, 5–6 for teens, 6–8 for
-  adults. The player sees the numbers before choosing, for example
-  `(Strength check: 9/6 — pass)`.
+- Skill check (not a roll): a choice with `stat` opens a small timing
+  mini-game. A marker sweeps across a bar; the player presses Stop. It
+  passes when the marker is in the target zone in the middle. Zone width
+  in percent of the bar = clamp(40 + (stat − difficulty) × 8, 12, 90), so
+  a higher stat makes the zone wider and the check easier. `success` is
+  used on a pass, `failure` on a fail. Keep difficulties small to fit real
+  stats: about 2–4 for young children, 4–5 for children, 5–6 for teens,
+  6–8 for adults. The player sees the numbers before choosing, for example
+  `(Strength check: 9/6 — zone 64%)`.
 
 ## Effects (used in choices and activities)
 
@@ -107,6 +109,7 @@ action list at least 5 events for each age 0–18.
   "money": 20,
   "flags": {"saw_incident": true},
   "clear_flags": ["kept_wallet"],
+  "rep": {"mother": 4},
   "add_traits": ["brave"],
   "remove_traits": ["lazy"],
   "job": "explorer_recruit",
@@ -123,7 +126,12 @@ All fields are optional. Stats stop at the character's cap. Essence stops at
 
 Same as an event, plus `"year"` and `"month"` (1–12), and an optional
 `"news_text"` that goes to the World tab timeline. World events have no
-weights or conditions.
+weights, but they can have `"conditions"` (for example `{"species":
+"half_demon"}`). A world event whose conditions fail is skipped.
+
+Event pools: every fitting event is queued in a year step (3 for a quiet
+year, 2 for a 3-month step, plus world events). If every fitting event is
+on cooldown, the game reuses one anyway.
 
 ## Activity
 
@@ -146,29 +154,22 @@ reuses one anyway (no quiet month).
 ## Character action (Contacts popup)
 
 ```json
-{"id": "cuddle", "name": "Cuddle", "description": "A long, warm hug.",
- "min_age": 0, "max_age": 99, "cost_cogs": 0,
- "result": "You hold on tight for a while. It helps.",
- "effects": {"essence": 2, "stats": {"charisma": 1}}}
+{"id": "heart_talk", "name": "Talk about life", "description": "...",
+ "min_age": 12, "max_age": 99, "min_rep": 30, "rep_gain": 7, "cost_cogs": 0,
+ "result": "You stay up late talking...",
+ "effects": {"stats": {"charisma": 1}, "essence": 2}}
 ```
 Press a character in Contacts to open the popup. Each action costs
 1 activity action. `min_age` / `max_age` hide the action for other ages.
-`result` is the flavor line shown in the popup. Blocked if Cogs are too
-low.
+`rep_gain` changes your reputation with that character (0 to 100) when
+the action is done; it can be negative. `min_rep` locks the action until
+your reputation with that character is high enough: it shows greyed with
+"Needs reputation N". `result` is the flavor line shown in the popup.
+Blocked if Cogs are too low.
 
-## Dream (goal)
-
-```json
-{"id": "own_cloak", "text": "Own a warm cloak", "min_age": 12, "max_age": 99,
- "check": {"item": {"cloak": 1}}, "reward": {"essence": 10}}
-```
-Dreams live in `data/goals/goals.json`. The game picks one dream at random
-from the dreams that fit the character's age and are not done yet. When the
-check is met, the reward is applied and a new dream is picked. A dream that
-is already met is never handed out.
-`check` can use one or more of: `stat` (minimum value), `skill` (minimum
-rank), `money` (Cogs), `job` (id or list of ids), `item` (count), `flag`.
-`reward` uses the normal effects fields.
+Reputation with characters: contacts start at 20 (family). Event effects
+can change it with `"rep": {"mother": 4}` (the key is the contact `word`,
+`mother` or `father`).
 
 ## Item
 

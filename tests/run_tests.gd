@@ -25,11 +25,12 @@ func _initialize() -> void:
 	test_creation()
 	test_checks()
 	test_growth()
-	test_goals()
+	test_reputation()
 	test_advance_and_actions()
 	test_action_pools_and_money()
 	test_event_conditions_and_gating()
 	test_world_event()
+	test_half_demon_thread()
 	test_death_and_endings()
 	test_old_age()
 	test_save_load()
@@ -54,15 +55,9 @@ func _make_game(seed_value: int, age: int = 0) -> Game:
 	return g
 
 
-# Mark every dream as done so a test can check exact numbers.
-func _clear_goals(g: Game) -> void:
-	var ch := g.get_char()
-	if not ch.has("goals_done"):
-		ch.goals_done = []
-	for goal in db.goals:
-		if not ch.goals_done.has(goal.id):
-			ch.goals_done.append(String(goal.id))
-	ch.goal_id = ""
+func _force_world(g: Game, year: int, month: int) -> void:
+	g.state.world.year = year
+	g.state.world.month = month
 
 
 func _recap_has(lines: Array, part: String) -> bool:
@@ -79,7 +74,7 @@ func _resolve_all(g: Game) -> void:
 		if vis.is_empty():
 			g.continue_after_outcome()
 			continue
-		g.resolve_choice(vis[0])
+		g.resolve_choice(vis[0], 50.0)
 		g.continue_after_outcome()
 
 
@@ -108,58 +103,76 @@ func test_creation() -> void:
 		_check(int(ch.money_cogs) == age * 15, "starting money")
 		_check(ch.contacts.size() == 2, "two contacts")
 		_check(ch.contacts[0].has("look") and ch.contacts[1].has("look"), "contacts have a look")
+		_check(int(ch.contacts[0].get("rep", -1)) == 20 and int(ch.contacts[1].get("rep", -1)) == 20, "family starts at reputation 20")
 		_check(int(ch.essence.current) == 100 and int(ch.essence.max) == 100, "essence 100")
-		_check(int(ch.activity_actions_left) == 3, "3 activity actions")
-		_check(not g.current_goal().is_empty(), "a dream is picked at the start")
-		_check(ch.goals_done.is_empty(), "no dreams done at the start")
+		_check(int(ch.activity_actions_left) == 2, "2 activity actions")
 		var expect_job := "child" if age < 6 else ("school" if age < 16 else "apprentice")
 		_check(ch.job == expect_job, "job by age (%d -> %s got %s)" % [age, expect_job, ch.job])
 
 
 func test_checks() -> void:
-	print("skill checks")
+	print("skill check mini-game")
 	var g := _make_game(5, 18)
 	var ch := g.get_char()
-	_clear_goals(g)
 	var choice := {"label": "test", "stat": "strength", "difficulty": 6}
-	ch.stats.strength = 4
-	var ck := g.stat_check(choice)
-	_check(bool(ck.has_stat) and not bool(ck.pass) and int(ck.value) == 4 and int(ck.need) == 6, "stat 4 under 6 fails")
-	ch.stats.strength = 6
-	_check(bool(g.stat_check(choice).pass), "stat 6 meets 6 and passes")
-	ch.stats.strength = 9
-	_check(bool(g.stat_check(choice).pass), "stat 9 over 6 passes")
-	ch.stats.strength = 1001
-	_check(bool(g.stat_check(choice).pass), "huge stat passes")
 	ch.stats.strength = 0
-	choice.difficulty = 200
-	_check(not bool(g.stat_check(choice).pass), "stat 0 never passes a very high check")
-	var auto_ck := g.stat_check({"label": "auto"})
-	_check(bool(auto_ck.pass) and not bool(auto_ck.has_stat), "no stat = auto pass")
-	# The same state always gives the same result: a check is not a roll.
+	var z0: Dictionary = g.check_zone(choice)
+	ch.stats.strength = 6
+	var z6: Dictionary = g.check_zone(choice)
+	ch.stats.strength = 12
+	var z12: Dictionary = g.check_zone(choice)
+	_check(bool(z0.has_stat), "stat choice has a zone")
+	_check(float(z0.width) < float(z6.width), "zone grows from stat 0 to stat 6")
+	_check(float(z6.width) < float(z12.width), "zone grows from stat 6 to stat 12")
+	_check(is_equal_approx(float(z6.width), 40.0), "equal stat and difficulty gives zone 40 (got %s)" % str(z6.width))
+	_check(is_equal_approx(float(z0.width), 12.0), "zone stops at 12 for a very low stat")
+	ch.stats.strength = 100
+	_check(is_equal_approx(float(g.check_zone(choice).width), 90.0), "zone stops at 90 for a very high stat")
+	ch.stats.strength = 8
+	_check(is_equal_approx(float(g.check_zone(choice).width), 56.0), "stat 8 vs difficulty 6 gives zone 56")
+	_check(is_equal_approx(float(g.check_zone(choice).center), 50.0), "zone is in the middle of the bar")
+	# Hit test: inside the zone passes, outside fails.
+	ch.stats.strength = 6
+	_check(g.check_hit(choice, 50.0), "center hit passes")
+	_check(g.check_hit(choice, 30.0) and g.check_hit(choice, 70.0), "edges of the zone pass")
+	_check(not g.check_hit(choice, 29.0) and not g.check_hit(choice, 71.0), "just outside the zone fails")
+	var auto_ck: Dictionary = g.check_zone({"label": "auto"})
+	_check(not bool(auto_ck.has_stat) and g.check_hit({"label": "auto"}, 0.0), "no stat = no mini-game, always works")
+	# Resolving: a stat choice needs the marker position.
 	var thugs: Dictionary = db.event_by_id("street_thugs")
 	var run_choice: Dictionary = thugs.choices[1]
 	_check(String(run_choice.stat) == "agility" and int(run_choice.difficulty) == 7, "thugs run check is agility 7")
+	ch.caps.agility = 100
 	ch.age = 18
-	ch.stats.agility = 3
-	g.state.pending_events = [thugs.duplicate(true)]
-	g._fill_event(g.state.pending_events[0])
-	g.state.event_index = 0
-	g.state.outcome = {}
-	var res := g.resolve_choice(1)
-	_check(bool(res.ok) and not bool(res.success), "agility 3 fails the run check")
-	_check(g.has_outcome() and bool(g.state.outcome.checked) and int(g.state.outcome.had) == 3 and int(g.state.outcome.need) == 7, "outcome records the check numbers")
-	g.continue_after_outcome()
-	g.state.pending_events = [thugs.duplicate(true)]
-	g._fill_event(g.state.pending_events[0])
-	g.state.event_index = 0
-	g.state.outcome = {}
 	ch.stats.agility = 7
+	g.state.pending_events = [thugs.duplicate(true)]
+	g._fill_event(g.state.pending_events[0])
+	g.state.event_index = 0
+	g.state.outcome = {}
+	var missing: Dictionary = g.resolve_choice(1)
+	_check(not bool(missing.ok) and String(missing.get("reason", "")) == "need_check", "stat choice waits for the mini-game")
+	_check(not g.has_outcome(), "nothing is resolved without the mini-game")
 	var rng_before: int = g.rng.state
-	res = g.resolve_choice(1)
-	_check(bool(res.ok) and bool(res.success), "agility 7 passes the run check")
-	_check(g.rng.state == rng_before, "a skill check uses no random roll")
+	var res: Dictionary = g.resolve_choice(1, 50.0)
+	_check(bool(res.ok) and bool(res.success), "a center hit passes the check")
+	_check(g.rng.state == rng_before, "the mini-game uses no random roll")
+	_check(bool(g.state.outcome.checked) and int(g.state.outcome.had) == 7 and int(g.state.outcome.need) == 7, "outcome records the check numbers")
+	_check(is_equal_approx(float(g.state.outcome.zone), 40.0), "outcome records the zone")
 	g.continue_after_outcome()
+	g.state.pending_events = [thugs.duplicate(true)]
+	g._fill_event(g.state.pending_events[0])
+	g.state.event_index = 0
+	g.state.outcome = {}
+	ch.stats.agility = 0
+	res = g.resolve_choice(1, 5.0)
+	_check(bool(res.ok) and not bool(res.success), "a far miss fails the check")
+	g.continue_after_outcome()
+	# Higher stat = wider zone = easier: the same stop fails low and passes high.
+	ch.stats.agility = 0
+	var low_hit: bool = g.check_hit(run_choice, 35.0)
+	ch.stats.agility = 9
+	var high_hit: bool = g.check_hit(run_choice, 35.0)
+	_check(not low_hit and high_hit, "the same stop misses at stat 0 and hits at stat 9")
 	# Species roll is 50/50.
 	var half := 0
 	for s in range(1, 501):
@@ -175,13 +188,12 @@ func test_advance_and_actions() -> void:
 	print("advance and actions")
 	var g := _make_game(7, 18)
 	var ch := g.get_char()
-	_clear_goals(g)
 	_check(int(g.world().year) == 600 and int(g.world().month) == 1, "start date 600-01")
 	var res := g.advance_month()
 	_check(bool(res.ok), "advance ok")
 	_check(int(g.world().month) == 2, "month is 2")
 	_check(g.state.pending_events.size() >= 1 and g.state.pending_events.size() <= 3, "1-3 events queued")
-	_check(int(ch.activity_actions_left) == 3, "actions reset to 3")
+	_check(int(ch.activity_actions_left) == 2, "actions reset to 2")
 	var before_actions := int(ch.activity_actions_left)
 	var agility_before := int(ch.stats.agility)
 	var r := g.do_activity("walk")
@@ -191,16 +203,14 @@ func test_advance_and_actions() -> void:
 		_check(int(ch.stats.agility) == agility_before + 1, "walk raised agility")
 	_check(g.state.month_recap.size() >= 1, "recap recorded")
 	g.do_activity("walk")
-	g.do_activity("walk")
-	var r4 := g.do_activity("walk")
-	_check(not bool(r4.ok), "4th activity refused")
+	var r3 := g.do_activity("walk")
+	_check(not bool(r3.ok), "3rd activity refused with 2 actions")
 
 
 func test_action_pools_and_money() -> void:
 	print("pools, money, market")
 	var g := _make_game(9, 18)
 	var ch := g.get_char()
-	_clear_goals(g)
 	ch.activity_actions_left = 3
 	var t1 := g.do_contact_action(0, "cuddle")
 	_check(bool(t1.ok), "contact action ok")
@@ -267,7 +277,6 @@ func test_event_conditions_and_gating() -> void:
 	print("conditions and gating")
 	var g := _make_game(11, 5)
 	var ch := g.get_char()
-	_clear_goals(g)
 	var thugs := db.event_by_id("street_thugs")
 	_check(not thugs.is_empty(), "thugs event exists")
 	_check(not g._condition_ok(thugs.conditions), "thugs blocked at age 5")
@@ -310,8 +319,9 @@ func test_event_conditions_and_gating() -> void:
 func test_world_event() -> void:
 	print("world event 604")
 	var g := _make_game(13, 0)
+	g.get_char().species = "human"
 	var guard := 0
-	while guard < 200:
+	while guard < 300:
 		if int(g.world().year) == 604 and int(g.world().month) == 4 and g.has_pending_event():
 			break
 		if not g.has_pending_event():
@@ -322,7 +332,7 @@ func test_world_event() -> void:
 			if vis.is_empty():
 				g.continue_after_outcome()
 			else:
-				g.resolve_choice(vis[0])
+				g.resolve_choice(vis[0], 50.0)
 				g.continue_after_outcome()
 		guard += 1
 	_check(g.is_alive(), "character alive at April 604")
@@ -419,9 +429,9 @@ func test_save_load() -> void:
 				g.continue_after_outcome()
 				g2.continue_after_outcome()
 			else:
-				g.resolve_choice(vis[0])
+				g.resolve_choice(vis[0], 50.0)
 				g.continue_after_outcome()
-				g2.resolve_choice(vis2[0])
+				g2.resolve_choice(vis2[0], 50.0)
 				g2.continue_after_outcome()
 				_check(String(g.get_char().decisions.back().text) == String(g2.get_char().decisions.back().text), "same decision outcome")
 		else:
@@ -445,7 +455,6 @@ func test_explorer_path() -> void:
 	print("explorer path")
 	var g := _make_game(29, 15)
 	var ch := g.get_char()
-	_clear_goals(g)
 	_check(not g.can_enroll_explorer(), "cannot enroll at 15")
 	ch.age = 16
 	ch.job = "apprentice"
@@ -479,41 +488,67 @@ func _age_ok(ev: Dictionary, age: int) -> bool:
 func test_step_length() -> void:
 	print("time step")
 	var g := _make_game(31, 0)
-	_check(g.step_months() == 3, "3-month step in year 600")
-	_check(g.advance_label() == "Advance 3 months", "button label says 3 months")
+	_check(g.step_months() == 12, "1-year step in quiet year 600")
+	_check(g.advance_label() == "Advance 1 year", "button label says 1 year")
 	var r := g.advance_step()
-	_check(bool(r.ok) and int(r.months) == 3, "step moves 3 months")
-	_check(int(g.world().year) == 600 and int(g.world().month) == 4, "Jan 600 + 3 months = Apr 600")
-	_check(int(g.get_char().age) == 0, "still age 0")
-	_check(int(g.get_char().activity_actions_left) == 3, "actions refilled once per step")
-	var steps := 1
-	while int(g.world().year) < 604 and steps < 40:
-		_resolve_all(g)
-		g.advance_step()
+	_check(bool(r.ok) and int(r.months) == 12, "step moves 12 months")
+	_check(int(g.world().year) == 601 and int(g.world().month) == 1, "Jan 600 + 1 year = Jan 601")
+	_check(int(g.get_char().age) == 1, "age 1 after one year")
+	_check(int(g.get_char().activity_actions_left) == 2, "actions refilled once per step")
+	_check(g.state.pending_events.size() >= 2, "a quiet year still has events (got %d)" % g.state.pending_events.size())
+	# From Jan 603 the Incident (Apr 604) is more than a year away: still quiet.
+	_force_world(g, 603, 1)
+	_check(g.step_months() == 12, "Jan 603 is still a quiet year")
+	# From Jun 603 the Incident is within a year: 3-month steps.
+	_force_world(g, 603, 6)
+	_check(g.step_months() == 3, "3-month step when a world event is near")
+	_check(g.advance_label() == "Advance 3 months", "button label says 3 months")
+	# A full run from Jan 600 to Jan 604 takes 4 steps.
+	var g4 := _make_game(32, 0)
+	var steps := 0
+	while int(g4.world().year) < 604 and steps < 40:
+		_resolve_all(g4)
+		g4.advance_step()
 		steps += 1
-	_check(steps == 16, "16 steps from Jan 600 to Jan 604 (got %d)" % steps)
-	_check(int(g.world().year) == 604 and int(g.world().month) == 1, "reached Jan 604, got %d-%d" % [int(g.world().year), int(g.world().month)])
-	_check(int(g.get_char().age) == 4, "age 4 in Jan 604")
-	_check(g.step_months() == 1, "1-month step in year 604")
-	_check(g.advance_label() == "Advance 1 month", "button label says 1 month")
-	_resolve_all(g)
-	g.advance_step()
-	_check(int(g.world().month) == 2, "Feb 604 after one step")
-	# Money for a 3-month step and for a 1-month step.
+	_check(steps == 4, "4 steps from Jan 600 to Jan 604 (got %d)" % steps)
+	_check(int(g4.world().year) == 604 and int(g4.world().month) == 1, "reached Jan 604, got %d-%d" % [int(g4.world().year), int(g4.world().month)])
+	_check(int(g4.get_char().age) == 4, "age 4 in Jan 604")
+	_check(g4.step_months() == 3, "3-month step in story year 604")
+	_check(g4.advance_label() == "Advance 3 months", "label says 3 months in 604")
+	# The Incident fires in April 604 during a 3-month step and stops the step.
+	var g5 := _make_game(34, 0)
+	g5.get_char().species = "human"
+	var guard := 0
+	while int(g5.world().year) < 604 and guard < 40:
+		_resolve_all(g5)
+		g5.advance_step()
+		guard += 1
+	_resolve_all(g5)
+	_force_world(g5, 604, 1)
+	g5.advance_step()
+	_check(int(g5.world().year) == 604 and int(g5.world().month) == 4, "Jan 604 step stops at Apr 604 for the Incident, got %d-%d" % [int(g5.world().year), int(g5.world().month)])
+	var found := false
+	for ev in g5.state.pending_events:
+		if String(ev.id) == "sixth_district_incident":
+			found = true
+	_check(found, "Incident fired at the end of the step")
+	_resolve_all(g5)
+	g5.advance_step()
+	_check(int(g5.world().month) == 7, "next 3-month step after the Incident ends in Jul 604, got %d" % int(g5.world().month))
+	# Money for a 1-year step and for a 3-month step.
 	var g2 := _make_game(33, 18)
 	var ch2 := g2.get_char()
-	_clear_goals(g2)
 	ch2.money_cogs = 1000
 	g2.advance_step()
 	g2.state.pending_events = []
 	g2.state.event_index = 0
-	_check(int(ch2.money_cogs) == 1600, "3 months pay (+900) and living (-300), got %d" % int(ch2.money_cogs))
-	g2.state.world.year = 605
-	g2.state.world.month = 1
+	_check(int(ch2.money_cogs) == 3400, "1 year pay (+3600) and living (-1200), got %d" % int(ch2.money_cogs))
+	_force_world(g2, 605, 1)
+	ch2.money_cogs = 1000
 	g2.advance_step()
 	g2.state.pending_events = []
 	g2.state.event_index = 0
-	_check(int(ch2.money_cogs) == 1800, "1 month pay (+300) and living (-100) in 605, got %d" % int(ch2.money_cogs))
+	_check(int(ch2.money_cogs) == 1600, "3 months pay (+900) and living (-300) in 605, got %d" % int(ch2.money_cogs))
 	# A dead character cannot advance.
 	var g3 := _make_game(35, 18)
 	g3._apply_effects({"death": true}, [])
@@ -601,7 +636,6 @@ func test_age_events() -> void:
 func test_growth() -> void:
 	print("yearly growth")
 	var g := _make_game(43, 0)
-	_clear_goals(g)
 	var ch := g.get_char()
 	ch.stats = {"strength": 0, "agility": 0, "intelligence": 0, "attunement": 0, "charisma": 0}
 	ch.caps = {"strength": 100, "agility": 100, "intelligence": 100, "attunement": 100, "charisma": 100}
@@ -632,76 +666,161 @@ func test_growth() -> void:
 	_check(after == before, "no stat growth after 18")
 
 
-func test_goals() -> void:
-	print("dreams")
-	var g := _make_game(45, 0)
+func test_reputation() -> void:
+	print("reputation")
+	var g := _make_game(59, 18)
 	var ch := g.get_char()
-	var goal: Dictionary = g.current_goal()
-	_check(not goal.is_empty(), "a dream is active")
-	_check(g.goal_progress(goal) != "", "a dream shows its progress")
-	_check(not g.goal_met(goal), "a fresh dream is not met")
-	var c: Dictionary = goal.get("check", {})
-	for sid in c.get("stat", {}):
-		ch.caps[sid] = 100
-		ch.stats[sid] = int(c.stat[sid])
-	_check(g.goal_met(goal), "dream is met when the check is met")
-	var recap: Array = []
-	g._check_goal(recap)
-	_check(ch.goals_done.has(goal.id), "met dream is marked done")
-	_check(not g.current_goal().is_empty(), "a new dream is picked")
-	_check(_recap_has(recap, "Dream fulfilled"), "fulfilled dream is in the recap")
-	_check(_recap_has(recap, "New dream"), "new dream is in the recap")
-	_check(ch.decisions.size() >= 1, "fulfilled dream is a decision")
-	# A reward is applied.
-	var g3 := _make_game(49, 18)
-	_clear_goals(g3)
-	var ch3 := g3.get_char()
-	ch3.goals_done.erase("own_cloak")
-	ch3.goal_id = "own_cloak"
-	ch3.inventory = {"cloak": 1}
-	ch3.essence.current = 50
-	g3._check_goal([])
-	_check(ch3.goals_done.has("own_cloak"), "cloak dream fulfilled")
-	_check(int(ch3.essence.current) == 60, "cloak dream reward applied (got %d)" % int(ch3.essence.current))
-	_check(String(ch3.goal_id) == "", "no new dream when all are done")
-	# A dream that is too old for the character is dropped.
-	var g2 := _make_game(47, 18)
-	_clear_goals(g2)
-	g2.get_char().goals_done.erase("grow_strong")
-	g2.get_char().goal_id = "grow_strong"
-	g2.get_char().age = 40
-	g2._check_goal([])
-	_check(String(g2.get_char().goal_id) == "", "too-old dream is dropped")
-	# A finished dream never repeats.
-	var g4 := _make_game(50, 8)
-	var ch4 := g4.get_char()
-	ch4.goals_done = ["grow_strong", "grow_quick", "find_voice", "sharp_mind"]
-	ch4.goal_id = ""
-	g4._check_goal([])
-	_check(String(ch4.goal_id) != "", "an older child gets a new dream")
-	_check(not ch4.goals_done.has(String(ch4.goal_id)), "finished dream does not repeat")
-	# A dream can be fulfilled through a normal action.
-	var g5 := _make_game(57, 18)
-	_clear_goals(g5)
-	var ch5 := g5.get_char()
-	ch5.goals_done.erase("own_cloak")
-	ch5.goal_id = "own_cloak"
-	ch5.money_cogs = 500
-	ch5.essence.current = 40
-	var buy: Dictionary = g5.buy_item("cloak")
-	_check(bool(buy.ok), "cloak bought")
-	_check(ch5.goals_done.has("own_cloak"), "buying the cloak fulfils the dream")
-	_check(int(ch5.essence.current) == 50, "buying the cloak pays the dream reward")
-	_check(not (buy.get("lines", []) as Array).is_empty(), "buy result lists the dream lines")
+	_check(g.contact_rep(ch.contacts[0]) == 20, "family starts at reputation 20")
+	ch.activity_actions_left = 2
+	var r := g.do_contact_action(0, "cuddle")
+	_check(bool(r.ok), "cuddle ok")
+	_check(g.contact_rep(ch.contacts[0]) == 26, "cuddle raises reputation by 6 (got %d)" % g.contact_rep(ch.contacts[0]))
+	_check(g.contact_rep(ch.contacts[1]) == 20, "the other parent's reputation is unchanged")
+	# A locked action is refused below its requirement.
+	ch.contacts[0].rep = 29
+	ch.activity_actions_left = 2
+	var locked: Dictionary = g.do_contact_action(0, "heart_talk")
+	_check(not bool(locked.ok), "heart_talk refused at reputation 29")
+	_check(String(locked.get("message", "")).contains("reputation"), "message names reputation")
+	ch.contacts[0].rep = 30
+	_check(bool(g.do_contact_action(0, "heart_talk").ok), "heart_talk open at reputation 30")
+	# More actions are open at higher reputation.
+	var open_at_20 := 0
+	var open_at_60 := 0
+	for act in g.contact_actions_for_age():
+		if int(act.get("min_age", 0)) <= 18 and int(act.get("max_age", 99)) >= 18:
+			if g.contact_action_unlocked(act, {"rep": 20}):
+				open_at_20 += 1
+			if g.contact_action_unlocked(act, {"rep": 60}):
+				open_at_60 += 1
+	_check(open_at_60 > open_at_20, "higher reputation opens more actions (%d -> %d)" % [open_at_20, open_at_60])
+	# Every action gives or costs reputation.
+	for act in db.contact_actions:
+		_check(act.has("rep_gain") and int(act.rep_gain) != 0, "%s has a reputation change" % String(act.id))
+		if int(act.get("min_rep", 0)) > 0:
+			_check(int(act.min_rep) <= 100, "%s reputation requirement in range" % String(act.id))
+	# Reputation stops at 100.
+	ch.contacts[0].rep = 98
+	ch.activity_actions_left = 2
+	g.do_contact_action(0, "cuddle")
+	_check(g.contact_rep(ch.contacts[0]) == 100, "reputation stops at 100")
+	# A negative action lowers reputation.
+	ch.age = 10
+	ch.contacts[1].rep = 10
+	ch.activity_actions_left = 2
+	var pr := g.do_contact_action(1, "prank")
+	_check(bool(pr.ok), "prank ok at age 10")
+	_check(g.contact_rep(ch.contacts[1]) == 5, "prank lowers reputation by 5 (got %d)" % g.contact_rep(ch.contacts[1]))
+	# Event effects can change reputation with a parent (by word).
+	ch.contacts[0].rep = 10
+	var lines: Array = []
+	g._apply_effects({"rep": {"mother": 4}}, lines)
+	_check(g.contact_rep(ch.contacts[0]) == 14, "rep effect raises mother reputation")
+	_check(lines.size() == 1 and String(lines[0]).contains("reputation"), "rep effect adds a line")
+	# Reputation survives save and load.
+	var dir := "user://test_saves"
+	_check(g.save_slot(2, dir), "save with reputation")
+	var g2 := Game.new(db)
+	_check(g2.load_slot(2, dir), "load with reputation")
+	_check(g2.contact_rep(g2.get_char().contacts[0]) == 14, "reputation loaded")
+	var p := SaveSystem.slot_path(2, dir)
+	if FileAccess.file_exists(p):
+		DirAccess.remove_absolute(p)
+
+
+func _run_to(g: Game, target_year: int, target_month: int) -> void:
+	var guard := 0
+	while not (int(g.world().year) == target_year and int(g.world().month) == target_month) and guard < 400:
+		if not g.has_pending_event():
+			g.advance_step()
+		elif g.has_outcome():
+			g.continue_after_outcome()
+		else:
+			var vis := g.visible_choices()
+			if vis.is_empty():
+				g.continue_after_outcome()
+			else:
+				g.resolve_choice(vis[0], 50.0)
+				g.continue_after_outcome()
+		guard += 1
+
+
+func test_half_demon_thread() -> void:
+	print("half-demon thread")
+	var g := _make_game(61, 10)
+	var ch := g.get_char()
+	ch.species = "half_demon"
+	_run_to(g, 604, 5)
+	_check(int(g.world().year) == 604 and int(g.world().month) == 5, "reached May 604")
+	var pogrom: Dictionary = {}
+	for ev in g.state.pending_events:
+		if String(ev.id) == "half_demon_pogrom":
+			pogrom = ev
+	_check(not pogrom.is_empty(), "Half-Demon world event fires in May 604")
+	_check(g.world().fired_world_events.has("half_demon_pogrom"), "pogrom marked fired")
+	var choices: Array = pogrom.get("choices", [])
+	_check(choices.size() == 3, "three ways through the pogrom")
+	var ci: int = -1
+	for i in choices.size():
+		if String(choices[i].label).begins_with("Pull your hood"):
+			ci = i
+	_check(ci >= 0, "hiding choice exists")
+	g.resolve_choice(ci, 0.0)
+	_check(bool(ch.flags.get("hd_hiding", false)), "hiding sets the hiding flag")
+	g.continue_after_outcome()
+	# The hiding follow-up event fits only while hiding, after 604.
+	ch.age = 8
+	ch.flags.hd_hiding = true
+	_check(g._condition_ok(db.event_by_id("hd_cellar").conditions), "hd_cellar fits a hiding Half-Demon after 604")
+	ch.flags.hd_hiding = false
+	_check(not g._condition_ok(db.event_by_id("hd_cellar").conditions), "hd_cellar hidden without the flag")
+	# A human does not get the Half-Demon world event.
+	var gh := _make_game(62, 10)
+	gh.get_char().species = "human"
+	var human_saw := false
+	var guard := 0
+	while not (int(gh.world().year) == 604 and int(gh.world().month) == 6) and guard < 400:
+		for ev in gh.state.pending_events:
+			if String(ev.id) == "half_demon_pogrom":
+				human_saw = true
+		if not gh.has_pending_event():
+			gh.advance_step()
+		else:
+			var vis2 := gh.visible_choices()
+			if vis2.is_empty():
+				gh.continue_after_outcome()
+			else:
+				gh.resolve_choice(vis2[0], 50.0)
+				gh.continue_after_outcome()
+		guard += 1
+	_check(not human_saw, "a human does not get the Half-Demon pogrom")
+	_check(not gh.world().fired_world_events.has("half_demon_pogrom"), "pogrom not marked for a human")
+	# The foreman event moves a Half-Demon worker to Odd Jobs.
+	var gw := _make_game(63, 20)
+	_force_world(gw, 605, 3)
+	var cw := gw.get_char()
+	cw.species = "half_demon"
+	cw.job = "apprentice"
+	var fm: Dictionary = db.event_by_id("hd_foreman")
+	_check(gw._condition_ok(fm.conditions), "foreman event fits a Half-Demon apprentice in 605")
+	gw.state.pending_events = [fm.duplicate(true)]
+	gw._fill_event(gw.state.pending_events[0])
+	gw.state.event_index = 0
+	gw.state.outcome = {}
+	var take: int = -1
+	for i in fm.choices.size():
+		if String(fm.choices[i].label).begins_with("Take your tools"):
+			take = i
+	gw.resolve_choice(take, 0.0)
+	_check(cw.job == "odd_jobs", "losing the workshop job moves to Odd Jobs (got %s)" % String(cw.job))
+	gw.continue_after_outcome()
+	_check(not db.jobs_by_id.get("odd_jobs", {}).is_empty(), "odd_jobs job exists")
+	_check(int(db.jobs_by_id["odd_jobs"].income_cogs) < int(db.jobs_by_id["apprentice"].income_cogs), "odd jobs pays less than the bench")
 
 
 func test_event_data() -> void:
 	print("event data")
-	_check(db.goals.size() >= 10, "goals loaded")
-	for goal in db.goals:
-		_check(goal.has("id") and goal.has("text") and goal.has("check"), "goal has id, text, check")
-		_check(not String(goal.text).is_empty(), "goal %s has text" % String(goal.id))
-	_check(db.events.size() >= 40, "event library is bigger (%d)" % db.events.size())
+	_check(db.events.size() >= 50, "event library is bigger (%d)" % db.events.size())
 	for ev in db.events:
 		for ch in ev.get("choices", []):
 			if ch.has("stat"):
@@ -710,23 +829,48 @@ func test_event_data() -> void:
 				var d: int = int(ch.get("difficulty", 0))
 				_check(d >= 1 and d <= 10, "%s difficulty %d in 1..10" % [String(ev.id), d])
 				_check(ch.has("failure"), "%s check has a failure branch" % String(ev.id))
-	# A flag set by one event is read by a later one (consequence chain).
-	var readers := 0
+			# Every choice changes something, on a pass and on a fail.
+			var ok_eff: Dictionary = ch.get("success", {}).get("effects", {})
+			_check(not ok_eff.is_empty(), "%s choice '%s' has an effect" % [String(ev.id), String(ch.label)])
+			if ch.has("failure"):
+				var bad_eff: Dictionary = ch.get("failure", {}).get("effects", {})
+				_check(not bad_eff.is_empty(), "%s choice '%s' failure has an effect" % [String(ev.id), String(ch.label)])
+	# Every flag that is set is read by a later event (consequence chain).
+	var set_flags: Array = []
+	var all_raw := ""
+	for ev in db.events:
+		all_raw += JSON.stringify(ev)
+		for ch in ev.get("choices", []):
+			for key in ["success", "failure"]:
+				var eff: Dictionary = ch.get(key, {}).get("effects", {})
+				for f in eff.get("flags", {}):
+					if not set_flags.has(String(f)):
+						set_flags.append(String(f))
+	for we in db.world_events:
+		all_raw += JSON.stringify(we)
+		for ch in we.get("choices", []):
+			var eff2: Dictionary = ch.get("success", {}).get("effects", {})
+			for f in eff2.get("flags", {}):
+				if not set_flags.has(String(f)):
+					set_flags.append(String(f))
+	_check(set_flags.size() >= 8, "many flags are set (%d)" % set_flags.size())
+	for f in set_flags:
+		_check(all_raw.contains("\"flag\":\"" + String(f) + "\"") or all_raw.contains("\"not_flag\":\"" + String(f) + "\""), "flag %s is read by an event" % String(f))
+	# Some events change reputation with a parent.
+	var rep_uses := 0
 	for ev in db.events:
 		var raw: String = JSON.stringify(ev)
-		if raw.contains("\"flag\"") and not raw.contains("\"flags\""):
-			readers += 1
-	_check(readers >= 4, "follow-up events read flags (%d)" % readers)
+		if raw.contains("\"rep\":"):
+			rep_uses += 1
+	_check(rep_uses >= 3, "some events change reputation (%d)" % rep_uses)
 	# clear_flags works.
 	var g := _make_game(53, 18)
-	_clear_goals(g)
 	var lines: Array = []
 	g.get_char().flags = {"kept_wallet": true}
 	g._apply_effects({"clear_flags": ["kept_wallet"]}, lines)
 	_check(not bool(g.get_char().flags.get("kept_wallet", false)), "clear_flags removes a flag")
 	# When every fitting event is on cooldown, one is still queued.
 	var g2 := _make_game(51, 18)
-	_clear_goals(g2)
 	for ev2 in db.events:
 		if g2._condition_ok(ev2.get("conditions", {})):
 			g2.state.event_last_used[ev2.id] = g2.abs_month()

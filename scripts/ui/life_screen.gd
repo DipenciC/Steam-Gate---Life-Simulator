@@ -16,6 +16,13 @@ var menu_message: String = ""
 var popup_contact: int = -1
 var popup_message: String = ""
 var centre_box: VBoxContainer
+var check_choice: int = -1
+var check_pos: float = 0.0
+var check_dir: float = 1.0
+var _bar_area: Control = null
+var _zone_rect: ColorRect = null
+var _marker: ColorRect = null
+const CHECK_SPEED := 85.0
 
 
 func _ready() -> void:
@@ -23,13 +30,18 @@ func _ready() -> void:
 	refresh()
 
 
-func refresh() -> void:
+func refresh(keep_check: bool = false) -> void:
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
 	overlay = null
 	popup_contact = -1
 	popup_message = ""
+	_bar_area = null
+	_zone_rect = null
+	_marker = null
+	if not keep_check:
+		check_choice = -1
 	_build()
 
 
@@ -84,12 +96,9 @@ func _build() -> void:
 
 func _build_topbar(ch: Dictionary) -> Control:
 	var p := Ui.panel()
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 4)
-	p.add_child(v)
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 16)
-	v.add_child(hb)
+	p.add_child(hb)
 	hb.add_child(Ui.label(String(ch.name), 26, Ui.COL_BRASS, true))
 	hb.add_child(Ui.label(UiText.t("life.age") % int(ch.age), 18))
 	hb.add_child(Ui.label("·", 18, Ui.COL_MUTED))
@@ -99,19 +108,6 @@ func _build_topbar(ch: Dictionary) -> Control:
 	var mb := Ui.button(UiText.t("life.menu"))
 	mb.pressed.connect(_open_menu)
 	hb.add_child(mb)
-	# Current dream, always visible under the date row.
-	var gb := HBoxContainer.new()
-	gb.add_theme_constant_override("separation", 8)
-	v.add_child(gb)
-	gb.add_child(Ui.label(UiText.t("life.dream") + ":", 15, Ui.COL_MUTED))
-	var goal: Dictionary = game.current_goal()
-	if goal.is_empty():
-		gb.add_child(Ui.label(UiText.t("life.dream_none"), 15, Ui.COL_MUTED))
-	else:
-		gb.add_child(Ui.label(String(goal.get("text", "")), 16, Ui.COL_BRASS))
-		var prog: String = game.goal_progress(goal)
-		if prog != "":
-			gb.add_child(Ui.label("— " + prog, 15, Ui.COL_TEXT))
 	return p
 
 
@@ -188,7 +184,9 @@ func _build_centre() -> void:
 	if not flash.is_empty():
 		var fl := Ui.wrap_label(flash, 17, Ui.COL_GREEN)
 		centre_box.add_child(fl)
-	if game.has_outcome():
+	if check_choice >= 0 and game.has_pending_event() and not game.has_outcome():
+		_build_check_card()
+	elif game.has_outcome():
 		_build_outcome_card()
 	elif game.has_pending_event():
 		_build_event_card()
@@ -210,9 +208,8 @@ func _build_event_card() -> void:
 		var c: Dictionary = choices[int(i)]
 		var text: String = String(c.get("label", ""))
 		if c.has("stat"):
-			var ck: Dictionary = game.stat_check(c)
-			var key: String = "event.need_pass" if bool(ck.pass) else "event.need_fail"
-			text += "    (" + (UiText.t(key) % [game.db.stat_name(String(c.stat)), int(ck.value), int(ck.need)]) + ")"
+			var z: Dictionary = game.check_zone(c)
+			text += "    (" + (UiText.t("event.check") % [game.db.stat_name(String(c.stat)), int(z.value), int(z.need), int(round(float(z.width)))]) + ")"
 		var b := Ui.button(text)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -245,6 +242,86 @@ func _build_outcome_card() -> void:
 	b.custom_minimum_size = Vector2(0, 48)
 	b.pressed.connect(_on_continue)
 	centre_box.add_child(b)
+
+
+# ------------------------------------------------------------ skill check --
+
+func _build_check_card() -> void:
+	var ev: Dictionary = game.current_event()
+	var choices: Array = ev.get("choices", [])
+	if check_choice < 0 or check_choice >= choices.size():
+		return
+	var c: Dictionary = choices[check_choice]
+	var z: Dictionary = game.check_zone(c)
+	centre_box.add_child(Ui.label(UiText.t("event.counter") % [int(game.state.event_index) + 1, game.state.pending_events.size()], 15, Ui.COL_MUTED))
+	centre_box.add_child(_h2(String(ev.get("title", ""))))
+	centre_box.add_child(_h3(UiText.t("check.heading")))
+	centre_box.add_child(Ui.wrap_label(String(c.get("label", "")), 20, Ui.COL_TEXT))
+	centre_box.add_child(Ui.label(UiText.t("event.check") % [game.db.stat_name(String(c.stat)), int(z.value), int(z.need), int(round(float(z.width)))], 18, Ui.COL_BRASS))
+	centre_box.add_child(Ui.wrap_label(UiText.t("check.help"), 16, Ui.COL_MUTED))
+	centre_box.add_child(Ui.spacer(false, 6))
+	_bar_area = Control.new()
+	_bar_area.custom_minimum_size = Vector2(0, 46)
+	_bar_area.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_bar_area.clip_contents = true
+	centre_box.add_child(_bar_area)
+	var bg := ColorRect.new()
+	bg.color = Ui.COL_DARK
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_bar_area.add_child(bg)
+	_zone_rect = ColorRect.new()
+	_zone_rect.color = Color("b98f3a")
+	_bar_area.add_child(_zone_rect)
+	_marker = ColorRect.new()
+	_marker.color = Ui.COL_TEXT
+	_bar_area.add_child(_marker)
+	centre_box.add_child(Ui.spacer(false, 6))
+	var stop_b := Ui.button(UiText.t("check.stop"), true)
+	stop_b.custom_minimum_size = Vector2(0, 52)
+	stop_b.pressed.connect(_on_check_stop)
+	centre_box.add_child(stop_b)
+
+
+func _process(delta: float) -> void:
+	if check_choice < 0 or _bar_area == null or not is_instance_valid(_bar_area):
+		return
+	check_pos += check_dir * CHECK_SPEED * delta
+	if check_pos >= 100.0:
+		check_pos = 100.0
+		check_dir = -1.0
+	elif check_pos <= 0.0:
+		check_pos = 0.0
+		check_dir = 1.0
+	_layout_check()
+
+
+func _layout_check() -> void:
+	if _bar_area == null or _zone_rect == null or _marker == null:
+		return
+	var w: float = maxf(1.0, _bar_area.size.x)
+	var h: float = _bar_area.size.y
+	var choices: Array = game.current_event().get("choices", [])
+	if check_choice < 0 or check_choice >= choices.size():
+		return
+	var z: Dictionary = game.check_zone(choices[check_choice])
+	var zw: float = w * float(z.width) / 100.0
+	_zone_rect.position = Vector2(w * (float(z.center) / 100.0) - zw / 2.0, 0.0)
+	_zone_rect.size = Vector2(zw, h)
+	_marker.position = Vector2(w * check_pos / 100.0 - 3.0, 0.0)
+	_marker.size = Vector2(6.0, h)
+
+
+func _on_check_stop() -> void:
+	if check_choice < 0:
+		return
+	var idx: int = check_choice
+	check_choice = -1
+	var res: Dictionary = game.resolve_choice(idx, check_pos)
+	if not bool(res.get("ok", false)):
+		refresh()
+		return
+	main.autosave()
+	refresh()
 
 
 func _h2(text: String) -> Label:
@@ -426,6 +503,7 @@ func _tab_contacts() -> void:
 		hb.add_child(v)
 		v.add_child(Ui.label(String(c.name), 24, Ui.COL_BRASS, true))
 		v.add_child(Ui.label("%s — %s" % [String(c.relation), UiText.t("contacts.family")], 16, Ui.COL_MUTED))
+		v.add_child(Ui.label(UiText.t("contacts.rep") % [game.contact_rep(c), Game.REP_MAX], 15, Ui.COL_TEXT))
 		var ob := Ui.button(UiText.t("contacts.open"))
 		ob.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var idx: int = i
@@ -617,6 +695,14 @@ func _on_advance() -> void:
 
 func _on_choice(choice_index: int) -> void:
 	flash = ""
+	var choices: Array = game.current_event().get("choices", [])
+	if choice_index >= 0 and choice_index < choices.size() and choices[choice_index].has("stat"):
+		# A stat choice opens the skill-check mini-game.
+		check_choice = choice_index
+		check_pos = 0.0
+		check_dir = 1.0
+		refresh(true)
+		return
 	var res: Dictionary = game.resolve_choice(choice_index)
 	if not bool(res.get("ok", false)):
 		return
@@ -648,9 +734,6 @@ func _on_buy(item_id: String) -> void:
 	if bool(res.get("ok", false)):
 		var item: Dictionary = game.db.item_by_id(item_id)
 		flash = UiText.t("market.bought") % String(item.get("name", item_id))
-		var extra: Array = res.get("lines", [])
-		if not extra.is_empty():
-			flash += " " + ", ".join(extra) + "."
 		main.autosave()
 	else:
 		flash = String(res.get("message", ""))
@@ -741,6 +824,7 @@ func _build_contact_popup() -> void:
 	head.add_child(hv)
 	hv.add_child(Ui.label(String(contact.name), 30, Ui.COL_BRASS, true))
 	hv.add_child(Ui.label(String(contact.relation), 17, Ui.COL_MUTED))
+	hv.add_child(Ui.label(UiText.t("contacts.rep") % [game.contact_rep(contact), Game.REP_MAX], 17, Ui.COL_TEXT))
 	var left: int = int(ch.activity_actions_left)
 	hv.add_child(Ui.label(UiText.t("contacts.actions_left") % left, 17, Ui.COL_GREEN if left > 0 else Ui.COL_RED))
 	if left <= 0:
@@ -759,7 +843,16 @@ func _build_contact_popup() -> void:
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 6)
 	scroll.add_child(list)
+	# Unlocked actions first, then the ones that need more reputation.
+	var ordered: Array = []
 	for act in actions:
+		if game.contact_action_unlocked(act, contact):
+			ordered.append(act)
+	for act in actions:
+		if not game.contact_action_unlocked(act, contact):
+			ordered.append(act)
+	for act in ordered:
+		var unlocked: bool = game.contact_action_unlocked(act, contact)
 		var row := Ui.panel()
 		var rh := HBoxContainer.new()
 		rh.add_theme_constant_override("separation", 12)
@@ -768,6 +861,16 @@ func _build_contact_popup() -> void:
 		rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		rv.add_theme_constant_override("separation", 2)
 		rh.add_child(rv)
+		if not unlocked:
+			rv.add_child(Ui.label(String(act.name), 20, Color("7d7462")))
+			rv.add_child(Ui.wrap_label(String(act.description), 15, Ui.COL_MUTED))
+			rv.add_child(Ui.label(UiText.t("contacts.rep_locked") % [game.contact_action_lock_rep(act), game.contact_rep(contact)], 15, Ui.COL_RED))
+			var lb := Ui.button(UiText.t("contacts.rep_locked_btn"))
+			lb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			lb.disabled = true
+			rh.add_child(lb)
+			list.add_child(row)
+			continue
 		rv.add_child(Ui.label(String(act.name), 20, Ui.COL_BRASS))
 		rv.add_child(Ui.wrap_label(String(act.description), 15, Ui.COL_MUTED))
 		var cost: int = int(act.get("cost_cogs", 0))
@@ -775,6 +878,11 @@ func _build_contact_popup() -> void:
 		if cost > 0:
 			meta = UiText.t("activities.cost") % cost + "   ·   "
 		meta += _effects_summary(act.get("effects", {}))
+		var gain: int = int(act.get("rep_gain", 0))
+		if gain > 0:
+			meta += "   ·   Reputation +%d" % gain
+		elif gain < 0:
+			meta += "   ·   Reputation %d" % gain
 		rv.add_child(Ui.label(meta, 15, Ui.COL_TEXT))
 		var b := Ui.button(UiText.t("activities.do"))
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
