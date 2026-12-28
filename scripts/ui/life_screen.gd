@@ -84,9 +84,12 @@ func _build() -> void:
 
 func _build_topbar(ch: Dictionary) -> Control:
 	var p := Ui.panel()
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	p.add_child(v)
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 16)
-	p.add_child(hb)
+	v.add_child(hb)
 	hb.add_child(Ui.label(String(ch.name), 26, Ui.COL_BRASS, true))
 	hb.add_child(Ui.label(UiText.t("life.age") % int(ch.age), 18))
 	hb.add_child(Ui.label("·", 18, Ui.COL_MUTED))
@@ -96,6 +99,19 @@ func _build_topbar(ch: Dictionary) -> Control:
 	var mb := Ui.button(UiText.t("life.menu"))
 	mb.pressed.connect(_open_menu)
 	hb.add_child(mb)
+	# Current dream, always visible under the date row.
+	var gb := HBoxContainer.new()
+	gb.add_theme_constant_override("separation", 8)
+	v.add_child(gb)
+	gb.add_child(Ui.label(UiText.t("life.dream") + ":", 15, Ui.COL_MUTED))
+	var goal: Dictionary = game.current_goal()
+	if goal.is_empty():
+		gb.add_child(Ui.label(UiText.t("life.dream_none"), 15, Ui.COL_MUTED))
+	else:
+		gb.add_child(Ui.label(String(goal.get("text", "")), 16, Ui.COL_BRASS))
+		var prog: String = game.goal_progress(goal)
+		if prog != "":
+			gb.add_child(Ui.label("— " + prog, 15, Ui.COL_TEXT))
 	return p
 
 
@@ -194,7 +210,9 @@ func _build_event_card() -> void:
 		var c: Dictionary = choices[int(i)]
 		var text: String = String(c.get("label", ""))
 		if c.has("stat"):
-			text += "    (%s · %s)" % [game.db.stat_name(String(c.stat)), game.chance_label(game.success_chance(c))]
+			var ck: Dictionary = game.stat_check(c)
+			var key: String = "event.need_pass" if bool(ck.pass) else "event.need_fail"
+			text += "    (" + (UiText.t(key) % [game.db.stat_name(String(c.stat)), int(ck.value), int(ck.need)]) + ")"
 		var b := Ui.button(text)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -210,11 +228,11 @@ func _build_outcome_card() -> void:
 	var out: Dictionary = game.state.outcome
 	centre_box.add_child(PlaceholderArt.new(String(out.get("image", "street"))))
 	centre_box.add_child(_h2(String(out.get("title", ""))))
-	if bool(out.get("rolled", false)):
+	if bool(out.get("checked", false)):
 		var stat_name: String = game.db.stat_name(String(out.get("stat", "")))
 		var ok: bool = bool(out.get("success", false))
 		var key: String = "event.check_pass" if ok else "event.check_fail"
-		centre_box.add_child(Ui.label(UiText.t(key) % stat_name, 16, Ui.COL_GREEN if ok else Ui.COL_RED))
+		centre_box.add_child(Ui.label(UiText.t(key) % [stat_name, int(out.get("had", 0)), int(out.get("need", 0))], 16, Ui.COL_GREEN if ok else Ui.COL_RED))
 	centre_box.add_child(Ui.wrap_label(String(out.get("text", "")), 20, Ui.COL_TEXT))
 	var lines: Array = out.get("lines", [])
 	if not lines.is_empty():
@@ -591,6 +609,9 @@ func _on_advance() -> void:
 	if not game.is_alive():
 		main.show_ending()
 		return
+	# With no events, show the recap of what changed.
+	if not game.has_pending_event():
+		tab = "life"
 	refresh()
 
 
@@ -627,6 +648,9 @@ func _on_buy(item_id: String) -> void:
 	if bool(res.get("ok", false)):
 		var item: Dictionary = game.db.item_by_id(item_id)
 		flash = UiText.t("market.bought") % String(item.get("name", item_id))
+		var extra: Array = res.get("lines", [])
+		if not extra.is_empty():
+			flash += " " + ", ".join(extra) + "."
 		main.autosave()
 	else:
 		flash = String(res.get("message", ""))

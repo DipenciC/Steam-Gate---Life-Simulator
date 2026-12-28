@@ -41,6 +41,14 @@
    "effects": {"skills_xp": {"crafting": 2}}
   },
   {
+   "id": "breathe",
+   "name": "Listen to the Essence",
+   "description": "Sit by the warm pipes, breathe slowly, and feel the Essence move.",
+   "min_age": 8,
+   "cost_cogs": 0,
+   "effects": {"stats": {"attunement": 1}, "essence": 2}
+  },
+  {
    "id": "restaurant",
    "name": "Eat at the Copper Pot",
    "description": "A hot meal and a seat by the window.",

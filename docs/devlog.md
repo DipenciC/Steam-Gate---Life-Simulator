@@ -2,6 +2,46 @@
 
 Short notes about each development step. Newest entry first.
 
+## 2026-12-28 — Loop fix: skill checks, dreams, and more to do
+
+Creator request: the gameplay loop is boring; fix it. Also, choices using
+stats must be a skill-check, not a roll.
+
+**Skill checks, not rolls**
+- A choice with a `stat` now passes when the stat is at least `difficulty`.
+  No random roll. The button shows the check before you pick:
+  "Run (Agility check: 11/7 — pass)". The outcome shows the numbers too.
+- Old difficulties (5–20) were rescaled to 2–8 so checks fit real stats.
+  Test: the same state always gives the same result, and a check does not
+  move the RNG state.
+
+**Why the loop was boring, and the fixes**
+1. **No direction.** Each character now has a Dream (goal), always shown
+   under the date. Age-fit dreams come from `data/goals/goals.json` (21
+   today). A met dream pays its reward, goes into the decisions list, and
+   the next dream is picked. Done dreams never repeat.
+2. **Choices had no later effect.** 19 new events were added in
+   `data/events/district3_extra.json` (46 events total). Five are follow-up
+   events that read a flag from an earlier choice: Rusty the dog, the kept
+   wallet, the thugs, the Explorer officer, and Half-Demon blame after the
+   6th District Incident. A new `clear_flags` effect ends a one-time
+   follow-up. New job events cover Apprentices, Journeymen, and Explorers;
+   new Half-Demon and adult events add variety.
+3. **Quiet months.** If every fitting event was on cooldown, the step was
+   empty. Now the game reuses a fitting event instead. Every JSON file in
+   `data/events/` is loaded.
+4. **Stats stopped growing after creation.** A child now gains +2 random
+   stat points on each birthday up to age 18, the same as creation growth.
+   Attunement was never raised by anything; two new events and the new
+   "Listen to the Essence" activity (age 8) raise it.
+5. **Small things.** After an advance with no events, the game switches to
+   the Your Life tab so the recap is seen. Buying an item shows dream
+   lines in the flash.
+
+Checks: core tests 1900 checks pass (new: skill checks, yearly growth,
+dreams, event data, cooldown fallback, clear_flags). UI walkthrough 21
+screenshots; looked at the dream line, the skill-check card and outcome.
+
 ## 2026-12-28 — Species roll is 50/50
 
 Creator request: being a Half-Demon is a simple 50/50 roll. Changed from

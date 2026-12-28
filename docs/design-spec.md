@@ -68,10 +68,11 @@ a historical period. Decisions can change the world and persist after death.
 - **Starting age (CONFIRMED):** The player chooses an age from 0 to 18. The
   origin can be different for each age.
 - **Spawn species (CANON):** Human or Half-Demon only.
-- **Choices are skill-based:** A choice is easier to pass with a higher
-  related stat. There is always some chance to succeed or fail. (CONFIRMED:
-  stat checks work like skill checks: the higher the related stat, the
-  easier the check. Exact numbers and display: OPEN, see Topic F.)
+- **Choices are skill-based (updated 2026-12-28, creator):** A choice that
+  uses a stat is a skill check, not a roll. It passes when the stat is at
+  least the choice's difficulty. The player sees both numbers before
+  choosing (for example "Run (Agility check: 11/7 — pass)"). No random
+  roll is made. Difficulty values are PROPOSAL numbers.
 - **Core stats (5):** Strength, Agility, Intelligence, Attunement, Charisma.
 - **Free actions:** The player gets a few free actions each month (for
   example, training or studying), besides the events.
@@ -296,7 +297,8 @@ a historical period. Decisions can change the world and persist after death.
   `docs/lore.md` (sections 10-11). Still open: eras II–III details, map,
   organization ranks, Under geography, exact prices and wages, and the
   confirmation questions in lore.md section 12.
-- How a stat check is calculated and shown: OPEN (Topic C/F).
+- How a stat check is calculated and shown: RESOLVED 2026-12-28. Stat must
+  reach difficulty. Shown on the choice as "Agility check: 11/7 — pass".
 - Era I end year (= Era II first playable year): exact year OPEN.
 - How canon NPCs behave when the player changes their story: OPEN (Topic H).
 - Under play in Era III and later: the Gate is destroyed at the end of Era
@@ -310,14 +312,15 @@ a historical period. Decisions can change the world and persist after death.
   monthly wages; answers to lore.md section 12 (Gate of Steel logic, Liam,
   Mainland start, Kyce spelling, Feeling, dreams, Under memory).
 
-### DESIGN RULE: choices have conditions and rolls
+### DESIGN RULE: choices have conditions and skill checks
 Every event choice can have two separate parts:
 1. **Conditions (what unlocks it):** required skill rank, trait, item,
    relationship, wealth, location, world state.
-2. **Roll (how it resolves):** skill check on one or two stats, plus a
-   chance to succeed or fail.
+2. **Skill check (how it resolves):** one stat must reach the choice's
+   difficulty. Pass or fail is fixed, not rolled. (Updated 2026-12-28,
+   creator: choices that use stats are skill checks, not rolls.)
 
-Skills only gate choices. Stats only set the roll.
+Skills only gate choices. Stats only set the check.
 
 ### Technical proposals waiting for approval (not built)
 - **Cheap NPC monthly step (PROPOSAL):** each named NPC updates a few numbers
@@ -366,6 +369,10 @@ Skills only gate choices. Stats only set the roll.
 - 2026-12-28 (later): 3-month step before 604, age-banded events (15 new
   child and parent events), Contacts as pressable portraits with an action
   menu (12 actions, each costs 1 activity action). See `docs/devlog.md`.
+- 2026-12-28 (loop fix): skill checks are fixed (stat >= difficulty) and
+  show their numbers; dreams (21 goals) with rewards; yearly stat growth
+  up to 18; "Listen to the Essence" activity (age 8); 19 new events (46
+  total) with follow-up chains; event cooldown fallback. See devlog.
 - Not yet: Under play (Phase 4–5), heir/new character in the same world
   (Phase 7), AI placeholder event images (the image service was busy; drawn
   placeholders are used), extra origins and Eras II–III.
@@ -380,9 +387,23 @@ Skills only gate choices. Stats only set the roll.
 - Stat name "Attunement" for the Essence stat. (Agreed under Topic D.)
 - Health value = character's Essence amount. (Agreed under Topic D.)
 - Thin slice rules used in the build (PROPOSAL, creator can change):
-  - Stat check: chance = clamp(50 + stat - difficulty, 5, 95). Shown only
-    as a risk label (Very likely / Likely / Even chance / Unlikely / Very
-    unlikely).
+  - (Replaced 2026-12-28) Old stat-check roll: chance = clamp(50 + stat −
+    difficulty, 5, 95). Now a fixed skill check, below.
+  - Skill check (creator, 2026-12-28): a stat choice passes when
+    stat >= difficulty. No roll. The numbers show on the choice and on the
+    result. Difficulties were rescaled to 2–8 to fit real stat values.
+  - Yearly growth (PROPOSAL): each birthday up to age 18 gives +2 random
+    stat points, the same as the growth at character creation.
+  - Dreams (goals) (PROPOSAL): one active dream at a time, picked at random
+    from age-fit dreams not done yet (`data/goals/goals.json`). A met dream
+    pays its reward, is recorded in decisions, and the next dream is
+    picked. Done dreams never repeat.
+  - Event pool fallback (PROPOSAL): if every fitting event is on cooldown,
+    the game reuses one anyway instead of a quiet month.
+  - Follow-up events (PROPOSAL): some events read a flag set by an earlier
+    choice (the lost wallet, Rusty the dog, the thugs, the Explorer officer,
+    Half-Demon blame after 604). A new `clear_flags` effect ends one-time
+    follow-ups.
   - Starting stats: 0 at birth. Each year of the chosen starting age adds
     +1 to 2 random stats, up to the cap.
   - Skill ranks at xp 1 / 4 / 10 / 20 / 35 / 55 (Novice to Grandmaster).

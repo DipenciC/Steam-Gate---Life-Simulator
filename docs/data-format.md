@@ -7,13 +7,14 @@ start. You can add or edit content without touching code for simple changes.
 
 | File | Content |
 | --- | --- |
-| `data/events/district3.json` | Random events (year 600+, District 3) |
+| `data/events/*.json` | Random events (year 600+, District 3). Every JSON file in this folder is loaded. |
 | `data/world/world_events.json` | Fixed world events on a date (year + month) |
 | `data/activities/activities.json` | Activities tab actions |
 | `data/contacts/actions.json` | Actions when you press a character |
 | `data/market/items.json` | Market items |
 | `data/traits/traits.json` | Traits |
 | `data/jobs/jobs.json` | Work paths, pay, promotion |
+| `data/goals/goals.json` | Dreams (goals): checks and rewards |
 | `data/endings/endings.json` | Hand-written endings |
 | `data/origins/origins.json` | Origin text by age band |
 | `data/skills.json` | Skill names, rank names, xp thresholds |
@@ -89,7 +90,12 @@ action list at least 5 events for each age 0–18.
   4 Expert, 5 Master, 6 Grandmaster.
 - `cost_cogs`: paid when the choice is picked (also add `min_money` to
   `requires` so it is hidden without money).
-- Roll: chance = 50 + stat − difficulty, clamped to 5–95%.
+- Skill check (not a roll): a choice with `stat` passes when the stat is at
+  least `difficulty`. `success` is used on a pass, `failure` on a fail.
+  There is no random roll. Keep difficulties small to fit real stats:
+  about 2–4 for young children, 4–5 for children, 5–6 for teens, 6–8 for
+  adults. The player sees the numbers before choosing, for example
+  `(Strength check: 9/6 — pass)`.
 
 ## Effects (used in choices and activities)
 
@@ -100,6 +106,7 @@ action list at least 5 events for each age 0–18.
   "essence": -5,
   "money": 20,
   "flags": {"saw_incident": true},
+  "clear_flags": ["kept_wallet"],
   "add_traits": ["brave"],
   "remove_traits": ["lazy"],
   "job": "explorer_recruit",
@@ -128,8 +135,13 @@ Each activity costs 1 activity action. Blocked if Cogs are too low. An
 activity stays visible in the Activities tab as a greyed locked card
 ("Locked — from age N") until the character reaches `min_age`. Today:
 walk and rest from age 4, the Copper Pot from 6, the reading room from 7,
-and the yard, wooden sword, and brass bench from 8. Ages 0–3 have every
-activity locked.
+and the yard, wooden sword, brass bench, and Listen to the Essence from 8.
+Ages 0–3 have every activity locked.
+
+Events: every JSON file in `data/events/` is loaded. `conditions.flag`
+reads a flag set by an earlier choice; use `clear_flags` in the effects to
+end a one-time follow-up. If every fitting event is on cooldown, the game
+reuses one anyway (no quiet month).
 
 ## Character action (Contacts popup)
 
@@ -143,6 +155,20 @@ Press a character in Contacts to open the popup. Each action costs
 1 activity action. `min_age` / `max_age` hide the action for other ages.
 `result` is the flavor line shown in the popup. Blocked if Cogs are too
 low.
+
+## Dream (goal)
+
+```json
+{"id": "own_cloak", "text": "Own a warm cloak", "min_age": 12, "max_age": 99,
+ "check": {"item": {"cloak": 1}}, "reward": {"essence": 10}}
+```
+Dreams live in `data/goals/goals.json`. The game picks one dream at random
+from the dreams that fit the character's age and are not done yet. When the
+check is met, the reward is applied and a new dream is picked. A dream that
+is already met is never handed out.
+`check` can use one or more of: `stat` (minimum value), `skill` (minimum
+rank), `money` (Cogs), `job` (id or list of ids), `item` (count), `flag`.
+`reward` uses the normal effects fields.
 
 ## Item
 

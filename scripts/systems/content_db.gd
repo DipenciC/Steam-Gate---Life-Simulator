@@ -39,6 +39,7 @@ var jobs: Array = []
 var jobs_by_id: Dictionary = {}
 var endings: Array = []
 var origins: Array = []
+var goals: Array = []
 var skills: Array = []
 var skill_ranks: Array = []
 var skill_thresholds: Array = []
@@ -46,7 +47,10 @@ var skill_names: Dictionary = {}
 
 
 func load_all() -> void:
-	events = _load_json("events/district3.json").get("events", [])
+	events = []
+	for path in _event_files():
+		for ev in _load_json(path).get("events", []):
+			events.append(ev)
 	world_events = _load_json("world/world_events.json").get("events", [])
 	activities = _load_json("activities/activities.json").get("activities", [])
 	contact_actions = _load_json("contacts/actions.json").get("actions", [])
@@ -59,12 +63,26 @@ func load_all() -> void:
 		jobs_by_id[j["id"]] = j
 	endings = _load_json("endings/endings.json").get("endings", [])
 	origins = _load_json("origins/origins.json").get("origins", [])
+	goals = _load_json("goals/goals.json").get("goals", [])
 	var sk = _load_json("skills.json")
 	skills = sk.get("skills", [])
 	skill_ranks = sk.get("ranks", [])
 	skill_thresholds = sk.get("thresholds", [])
 	for s in skills:
 		skill_names[s["id"]] = s["name"]
+
+
+# Every JSON file in data/events/ is an event file.
+func _event_files() -> Array:
+	var out: Array = []
+	var dir := DirAccess.open(DATA_ROOT + "events")
+	if dir == null:
+		return out
+	for f in dir.get_files():
+		if f.ends_with(".json"):
+			out.append("events/" + f)
+	out.sort()
+	return out
 
 
 func _load_json(rel_path: String):

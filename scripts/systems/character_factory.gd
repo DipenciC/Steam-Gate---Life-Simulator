@@ -69,6 +69,8 @@ static func create(opts: Dictionary, db: ContentDB, rng: GameRNG) -> Dictionary:
 		"inventory": {},
 		"flags": {},
 		"decisions": [],
+		"goal_id": "",
+		"goals_done": [],
 		"contacts": _make_contacts(rng),
 		"activity_actions_left": 3,
 		"alive": true,

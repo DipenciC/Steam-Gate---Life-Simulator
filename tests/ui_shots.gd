@@ -99,6 +99,25 @@ func _initialize() -> void:
 	await _settle(2)
 	await _shot("11_activities_age6_mixed")
 
+	# Skill check card: a stat choice shows the numbers it needs.
+	main.game.new_game({
+		"name": "Rowan Vell", "gender": "female", "skin": "fair",
+		"hair_style": "braided", "hair_color": "brown", "accessory": "glasses", "age": 18,
+	}, 131)
+	main.game.get_char().skills = {"swordsmanship": 1}
+	main.game.state.pending_events = [main.db.event_by_id("street_thugs").duplicate(true)]
+	main.game._fill_event(main.game.state.pending_events[0])
+	main.game.state.event_index = 0
+	main.game.state.outcome = {}
+	main.show_life()
+	await _settle(3)
+	await _shot("12_skill_check_card")
+	main.current_screen._on_choice(1)
+	await _settle(3)
+	await _shot("13_skill_check_outcome")
+	main.current_screen._on_continue()
+	await _settle(2)
+
 	main.game._apply_effects({"essence": -999}, [])
 	main.show_ending()
 	await _settle(3)

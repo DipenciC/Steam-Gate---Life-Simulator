@@ -46,6 +46,8 @@
  "life.advance_one": "Advance 1 month",
  "life.advance_many": "Advance %d months",
  "life.activities_left": "Activities: %d/3",
+ "life.dream": "Dream",
+ "life.dream_none": "No dream yet.",
 
  "life_tab.this_month": "Since your last advance",
  "life_tab.empty": "Nothing has happened yet.",
@@ -114,8 +116,10 @@
  "event.continue": "Continue",
  "event.finish": "See your ending",
  "event.hidden_hint": "Some choices are hidden. They need skills, traits, or Cogs you do not have yet.",
- "event.check_pass": "%s check: passed",
- "event.check_fail": "%s check: failed",
+ "event.check_pass": "%s check: passed (%d/%d)",
+ "event.check_fail": "%s check: failed (%d/%d)",
+ "event.need_pass": "%s check: %d/%d — pass",
+ "event.need_fail": "%s check: %d/%d — fail",
 
  "menu_overlay.title": "Menu",
  "menu_overlay.save_heading": "Save game",

@@ -47,6 +47,7 @@ func new_game(opts: Dictionary, seed_value: int = -1) -> void:
 		ch.origin_text,
 		"You are %s, age %d, living in %s of Steam Gate. The year is %d." % [ch.name, int(ch.age), origin.get("name", "the city"), START_YEAR],
 	]
+	_check_goal(state.last_recap)
 	_sync_rng()
 
 
@@ -146,6 +147,7 @@ func _advance_months(n: int) -> Dictionary:
 			recap.append("Money is short. Food and rent go unpaid this month.")
 		else:
 			recap.append("Money is short. Food and rent go unpaid for %d months." % unpaid)
+	_check_goal(recap)
 	state.last_recap = recap
 	if not is_alive():
 		_sync_rng()
@@ -179,6 +181,8 @@ func _tick_month(recap: Array) -> Dictionary:
 	if int(state.world.month) == int(ch.birth_month):
 		ch.age = int(ch.age) + 1
 		recap.append("You turn %d years old." % int(ch.age))
+		if int(ch.age) <= 18:
+			_grow_for_age(ch, recap)
 		_check_old_age()
 		if not is_alive():
 			return out
@@ -215,6 +219,22 @@ func _tick_month(recap: Array) -> Dictionary:
 	# 7. Promotion check.
 	_check_promotion(recap)
 	return out
+
+
+# Children gain a little each year. This matches the growth at creation.
+func _grow_for_age(ch: Dictionary, recap: Array) -> void:
+	var gains: Dictionary = {}
+	for k in 2:
+		var sid: String = ContentDB.STAT_IDS[rng.next_int(0, ContentDB.STAT_IDS.size() - 1)]
+		if int(ch.stats[sid]) < int(ch.caps[sid]):
+			ch.stats[sid] = int(ch.stats[sid]) + 1
+			gains[sid] = int(gains.get(sid, 0)) + 1
+	var parts: Array = []
+	for sid in ContentDB.STAT_IDS:
+		if gains.has(sid):
+			parts.append("%s +%d" % [db.stat_name(String(sid)), int(gains[sid])])
+	if not parts.is_empty():
+		recap.append("You grew: %s." % ", ".join(parts))
 
 
 func _auto_path_for_age() -> void:
@@ -402,14 +422,19 @@ func _queue_world_events() -> void:
 
 func _queue_random_event() -> bool:
 	var pool: Array = []
+	var any_pool: Array = []
 	for ev in db.events:
 		if not _condition_ok(ev.get("conditions", {})):
 			continue
-		if not _cooldown_ok(ev):
-			continue
 		if _in_pending(String(ev.id)):
 			continue
-		pool.append(ev)
+		any_pool.append(ev)
+		if _cooldown_ok(ev):
+			pool.append(ev)
+	# If every fitting event is still on cooldown, reuse one anyway. This
+	# avoids long quiet stretches that stop the story.
+	if pool.is_empty():
+		pool = any_pool
 	if pool.is_empty():
 		return false
 	var chosen: Dictionary = rng.weighted_pick(pool)
@@ -466,26 +491,16 @@ func visible_choices() -> Array:
 	return out
 
 
-func success_chance(choice: Dictionary) -> float:
+# A choice with a stat is a skill check, not a roll. The stat must reach
+# the choice's difficulty. The player sees both numbers before choosing.
+func stat_check(choice: Dictionary) -> Dictionary:
 	var ch := get_char()
 	var stat: String = String(choice.get("stat", ""))
 	if stat == "":
-		return 100.0
+		return {"has_stat": false, "pass": true, "value": 0, "need": 0}
 	var value: int = int(ch.stats.get(stat, 0))
-	var difficulty: int = int(choice.get("difficulty", 15))
-	return clampf(50.0 + float(value - difficulty), 5.0, 95.0)
-
-
-func chance_label(pct: float) -> String:
-	if pct >= 85.0:
-		return "Very likely"
-	if pct >= 65.0:
-		return "Likely"
-	if pct >= 45.0:
-		return "Even chance"
-	if pct >= 25.0:
-		return "Unlikely"
-	return "Very unlikely"
+	var need: int = int(choice.get("difficulty", 5))
+	return {"has_stat": true, "pass": value >= need, "value": value, "need": need}
 
 
 func resolve_choice(choice_index: int) -> Dictionary:
@@ -501,10 +516,15 @@ func resolve_choice(choice_index: int) -> Dictionary:
 	var ch := get_char()
 	var lines: Array = []
 	var success: bool = true
-	var chance := 100.0
+	var checked: bool = false
+	var had: int = 0
+	var need: int = 0
 	if choice.has("stat"):
-		chance = success_chance(choice)
-		success = rng.next_float() * 100.0 < chance
+		checked = true
+		var ck: Dictionary = stat_check(choice)
+		success = bool(ck.pass)
+		had = int(ck.value)
+		need = int(ck.need)
 	if int(choice.get("cost_cogs", 0)) > 0:
 		var cost := int(choice.cost_cogs)
 		ch.money_cogs = maxi(0, int(ch.money_cogs) - cost)
@@ -517,10 +537,13 @@ func resolve_choice(choice_index: int) -> Dictionary:
 		"text": "%s: %s" % [ev.title, choice.label],
 	})
 	state.event_last_used[ev.id] = abs_month()
+	_check_goal(lines)
 	state.outcome = {
 		"success": success,
-		"rolled": choice.has("stat"),
+		"checked": checked,
 		"stat": String(choice.get("stat", "")),
+		"had": had,
+		"need": need,
 		"image": String(ev.get("image", "street")),
 		"title": ev.title,
 		"text": String(outcome.get("text", "")),
@@ -529,7 +552,7 @@ func resolve_choice(choice_index: int) -> Dictionary:
 		"choice_label": String(choice.label),
 	}
 	_sync_rng()
-	return {"ok": true, "success": success, "chance": chance}
+	return {"ok": true, "success": success, "had": had, "need": need}
 
 
 func continue_after_outcome() -> void:
@@ -585,6 +608,9 @@ func _apply_effects(effects: Dictionary, lines: Array) -> void:
 	if effects.has("flags"):
 		for k in effects.flags:
 			ch.flags[k] = effects.flags[k]
+	if effects.has("clear_flags"):
+		for k in effects.clear_flags:
+			ch.flags.erase(String(k))
 	if effects.has("add_traits"):
 		for tid in effects.add_traits:
 			if not ch.traits.has(tid) and ch.traits.size() < MAX_TRAITS:
@@ -598,6 +624,8 @@ func _apply_effects(effects: Dictionary, lines: Array) -> void:
 	if effects.has("job"):
 		ch.job = String(effects.job)
 		ch.months_in_job = 0
+		var jn: String = String(db.jobs_by_id.get(ch.job, {}).get("name", ch.job))
+		lines.append("New work: %s" % jn)
 	if not is_alive():
 		return
 	var cause := ""
@@ -647,6 +675,7 @@ func do_activity(activity_id: String) -> Dictionary:
 		ch.money_cogs = int(ch.money_cogs) - cost
 	var lines: Array = []
 	_apply_effects(act.get("effects", {}), lines)
+	_check_goal(lines)
 	ch.activity_actions_left = int(ch.activity_actions_left) - 1
 	var text: String = ", ".join(lines) if not lines.is_empty() else "nothing changes"
 	state.month_recap.append("%s: %s." % [act.name, text])
@@ -667,7 +696,12 @@ func buy_item(item_id: String) -> Dictionary:
 	ch.money_cogs = int(ch.money_cogs) - price
 	ch.inventory[item_id] = int(ch.inventory.get(item_id, 0)) + 1
 	state.month_recap.append("Bought %s (-%d Cogs)." % [item.name, price])
-	return {"ok": true}
+	var lines: Array = []
+	_check_goal(lines)
+	for l in lines:
+		state.month_recap.append(String(l))
+	_sync_rng()
+	return {"ok": true, "lines": lines}
 
 
 # ------------------------------------------------------- character actions --
@@ -705,6 +739,7 @@ func do_contact_action(contact_index: int, action_id: String) -> Dictionary:
 	var contact: Dictionary = ch.contacts[contact_index]
 	var lines: Array = []
 	_apply_effects(act.get("effects", {}), lines)
+	_check_goal(lines)
 	ch.activity_actions_left = int(ch.activity_actions_left) - 1
 	var msg: String = String(act.get("result", ""))
 	if not lines.is_empty():
@@ -736,6 +771,151 @@ func enroll_explorer() -> Dictionary:
 	})
 	state.month_recap.append("You enrolled in the Explorers. Welcome, recruit.")
 	return {"ok": true}
+
+
+# ------------------------------------------------------------------- goals --
+
+# Dreams: one active goal at a time. A met dream gives its reward and a
+# short line, then a new dream is picked for the character's age.
+
+func _goal_by_id(id: String) -> Dictionary:
+	for g in db.goals:
+		if String(g.id) == id:
+			return g
+	return {}
+
+
+func current_goal() -> Dictionary:
+	return _goal_by_id(String(get_char().get("goal_id", "")))
+
+
+func goal_met(g: Dictionary) -> bool:
+	var ch := get_char()
+	var c: Dictionary = g.get("check", {})
+	if c.has("stat"):
+		for sid in c.stat:
+			if int(ch.stats.get(String(sid), 0)) < int(c.stat[sid]):
+				return false
+	if c.has("skill"):
+		for sid in c.skill:
+			if skill_rank(String(sid)) < int(c.skill[sid]):
+				return false
+	if c.has("money"):
+		if int(ch.money_cogs) < int(c.money):
+			return false
+	if c.has("job"):
+		if c.job is String:
+			if String(ch.job) != String(c.job):
+				return false
+		elif not c.job.has(ch.job):
+			return false
+	if c.has("item"):
+		for iid in c.item:
+			if int(ch.inventory.get(String(iid), 0)) < int(c.item[iid]):
+				return false
+	if c.has("flag"):
+		if not bool(ch.flags.get(String(c.flag), false)):
+			return false
+	return true
+
+
+func goal_progress(g: Dictionary) -> String:
+	var ch := get_char()
+	var c: Dictionary = g.get("check", {})
+	var parts: Array = []
+	if c.has("stat"):
+		for sid in c.stat:
+			parts.append("%s %d/%d" % [db.stat_name(String(sid)), int(ch.stats.get(String(sid), 0)), int(c.stat[sid])])
+	if c.has("skill"):
+		for sid in c.skill:
+			var have: String = db.rank_name(skill_rank(String(sid)))
+			if skill_rank(String(sid)) <= 0:
+				have = "none"
+			parts.append("%s: need %s (now: %s)" % [db.skill_name(String(sid)), db.rank_name(int(c.skill[sid])), have])
+	if c.has("money"):
+		parts.append("Cogs %d/%d" % [int(ch.money_cogs), int(c.money)])
+	if c.has("job"):
+		var want: String = ""
+		if c.job is String:
+			want = String(db.jobs_by_id.get(String(c.job), {}).get("name", c.job))
+		else:
+			for j in c.job:
+				if want == "":
+					want = String(db.jobs_by_id.get(String(j), {}).get("name", j))
+		parts.append("%s (now: %s)" % [want, occupation_name()])
+	if c.has("item"):
+		for iid in c.item:
+			var it: Dictionary = db.item_by_id(String(iid))
+			parts.append("%s %d/%d" % [String(it.get("name", iid)), int(ch.inventory.get(String(iid), 0)), int(c.item[iid])])
+	if c.has("flag"):
+		parts.append("Done" if bool(ch.flags.get(String(c.flag), false)) else "Not done yet")
+	return ", ".join(parts)
+
+
+func _assign_goal(recap: Array) -> void:
+	var ch := get_char()
+	if not ch.has("goals_done"):
+		ch.goals_done = []
+	var age: int = int(ch.age)
+	var pool: Array = []
+	for g in db.goals:
+		if ch.goals_done.has(g.id):
+			continue
+		if age < int(g.get("min_age", 0)) or age > int(g.get("max_age", 99)):
+			continue
+		# Never hand out a dream that is already met.
+		if goal_met(g):
+			continue
+		pool.append(g)
+	if pool.is_empty():
+		ch.goal_id = ""
+		return
+	var chosen: Dictionary = pool[rng.next_int(0, pool.size() - 1)]
+	ch.goal_id = String(chosen.id)
+	recap.append("New dream: %s." % String(chosen.text))
+
+
+func _complete_goal(g: Dictionary, recap: Array) -> void:
+	var ch := get_char()
+	ch.goals_done.append(String(g.id))
+	ch.goal_id = ""
+	var lines: Array = []
+	_apply_effects(g.get("reward", {}), lines)
+	var text: String = String(g.text)
+	recap.append("Dream fulfilled: %s." % text)
+	if not lines.is_empty():
+		recap.append("Reward: %s." % ", ".join(lines))
+	ch.decisions.append({
+		"year": int(state.world.year),
+		"month": int(state.world.month),
+		"text": "Dream fulfilled: %s." % text,
+	})
+	_assign_goal(recap)
+
+
+func _check_goal(recap: Array) -> void:
+	if not is_alive():
+		return
+	var ch := get_char()
+	if not ch.has("goals_done"):
+		ch.goals_done = []
+	if not ch.has("goal_id"):
+		ch.goal_id = ""
+	var guard := 0
+	while guard < 40:
+		guard += 1
+		var g := current_goal()
+		if g.is_empty():
+			_assign_goal(recap)
+			g = current_goal()
+			if g.is_empty():
+				return
+		if int(ch.age) > int(g.get("max_age", 99)):
+			ch.goal_id = ""
+			continue
+		if not goal_met(g):
+			return
+		_complete_goal(g, recap)
 
 
 # ------------------------------------------------------------------ skills --
