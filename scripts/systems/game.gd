@@ -784,5 +784,6 @@ func _load_path(path: String) -> bool:
 	if data.is_empty() or not data.has("character"):
 		return false
 	state = data
-	rng = GameRNG.new(int(data.get("rng_state", 1)))
+	rng = GameRNG.new()
+	rng.set_state(int(data.get("rng_state", 1)))
 	return true

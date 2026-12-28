@@ -9,6 +9,12 @@ Creator request: being a Half-Demon is a simple 50/50 roll. Changed from
 Half-Demons are rare. Test: 500 characters rolled, half-demons must be
 between 200 and 300.
 
+Bug found by that test: with plain xorshift32, seeds that are close
+together (5001–5500) gave 500 Half-Demons out of 500. The first number was
+the same for all of them. Fix: `GameRNG.set_seed()` now mixes the seed and
+warms up 4 steps. Loading a save uses `set_state()` so the saved stream
+stays exact. With the fix the 500 rolls split evenly.
+
 ## 2026-12-28 — Locked activities
 
 Creator request: some activities should be locked, and all should be locked

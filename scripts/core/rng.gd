@@ -12,8 +12,21 @@ func _init(seed_value: int = 12345) -> void:
 	set_seed(seed_value)
 
 
+# Set a new game seed. The seed is mixed first so that nearby seeds give very
+# different first numbers (plain xorshift32 does not do this).
 func set_seed(seed_value: int) -> void:
-	state = seed_value & 0xFFFFFFFF
+	var s: int = (seed_value ^ 0x9E3779B9) & 0xFFFFFFFF
+	s = ((s ^ (s >> 16)) * 0x45d9f3b) & 0xFFFFFFFF
+	s = ((s ^ (s >> 16)) * 0x45d9f3b) & 0xFFFFFFFF
+	s = (s ^ (s >> 16)) & 0xFFFFFFFF
+	set_state(s)
+	for i in 4:
+		next_u32()
+
+
+# Set a raw state, for loading a saved game exactly.
+func set_state(raw: int) -> void:
+	state = raw & 0xFFFFFFFF
 	if state == 0:
 		state = 0x9E3779B9
 
