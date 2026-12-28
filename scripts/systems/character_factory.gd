@@ -16,7 +16,7 @@ static func create(opts: Dictionary, db: ContentDB, rng: GameRNG) -> Dictionary:
 	var name: String = String(opts.get("name", "")).strip_edges()
 	if name == "":
 		name = "Rowan"
-	var species: String = "half_demon" if rng.next_float() < 0.10 else "human"
+	var species: String = "half_demon" if rng.next_float() < 0.5 else "human"
 	var caps := _roll_caps(rng)
 
 	# 1 to 3 random traits

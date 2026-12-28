@@ -2,6 +2,13 @@
 
 Short notes about each development step. Newest entry first.
 
+## 2026-12-28 — Species roll is 50/50
+
+Creator request: being a Half-Demon is a simple 50/50 roll. Changed from
+10% to 50% in `character_factory.gd`. The creation note no longer says
+Half-Demons are rare. Test: 500 characters rolled, half-demons must be
+between 200 and 300.
+
 ## 2026-12-28 — Locked activities
 
 Creator request: some activities should be locked, and all should be locked

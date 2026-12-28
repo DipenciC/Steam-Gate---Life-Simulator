@@ -397,8 +397,9 @@ Skills only gate choices. Stats only set the roll.
   - Old age: each birthday, chance = 2% per year over 65 (max 92%).
   - 6th District Incident event month: April 604 (month is a placeholder;
     canon gives the year only).
-  - Species roll: 10% Half-Demon, 90% Human. Caps roll 20/40/60/80/100 with
-    total 230-370 and at most one cap of 20.
+  - Species roll (creator, 2026-12-28): a simple 50/50 roll, Human or
+    Half-Demon. Caps roll 20/40/60/80/100 with total 230-370 and at most one
+    cap of 20.
   - Parents' names are random (mother and father).
   - Time step: 3 months per advance while the year is under 604, 1 month
     from 604 on. Action pool refills once per advance.

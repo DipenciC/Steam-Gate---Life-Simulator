@@ -111,6 +111,15 @@ func test_rolls() -> void:
 	_check(g.chance_label(90.0) == "Very likely", "label very likely")
 	_check(g.chance_label(50.0) == "Even chance", "label even")
 	_check(g.chance_label(10.0) == "Very unlikely", "label very unlikely")
+	# Species roll is 50/50.
+	var half := 0
+	for s in range(1, 501):
+		var gx := _make_game(5000 + s, 0)
+		var sp: String = String(gx.get_char().species)
+		_check(sp == "human" or sp == "half_demon", "species is human or half-demon")
+		if sp == "half_demon":
+			half += 1
+	_check(half >= 200 and half <= 300, "species is about 50/50 (half-demons %d of 500)" % half)
 
 
 func test_advance_and_actions() -> void:
