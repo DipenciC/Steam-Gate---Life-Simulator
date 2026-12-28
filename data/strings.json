@@ -89,6 +89,9 @@
  "activities.cost": "Cost: %d Cogs",
  "activities.free": "Free",
  "activities.do": "Do (1 action)",
+ "activities.locked": "Locked — from age %d",
+ "activities.locked_btn": "Locked",
+ "activities.all_locked": "You are too young for activities. They unlock as you grow older.",
 
  "market.buy": "Buy",
  "market.owned": "Owned",

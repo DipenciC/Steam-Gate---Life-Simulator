@@ -613,11 +613,18 @@ func _apply_effects(effects: Dictionary, lines: Array) -> void:
 
 # ----------------------------------------------------------------- actions --
 
+func activity_unlocked(act: Dictionary) -> bool:
+	return int(get_char().age) >= int(act.get("min_age", 0))
+
+
+func activity_lock_age(act: Dictionary) -> int:
+	return int(act.get("min_age", 0))
+
+
 func activities_for_age() -> Array:
 	var out: Array = []
-	var age: int = int(get_char().age)
 	for act in db.activities:
-		if age >= int(act.get("min_age", 0)):
+		if activity_unlocked(act):
 			out.append(act)
 	return out
 

@@ -405,4 +405,9 @@ Skills only gate choices. Stats only set the roll.
   - Age bands for events: 0–1, 2–5, 6–12, 13–17, 18+. Events for ages 0–5
     always involve a parent. Each age 0–18 has at least 5 events.
   - Character actions (Contacts popup): 12 actions, filtered by age.
-    Activities also have a minimum age.
+  - Activities (creator, 2026-12-28): locked activities stay visible as
+    greyed cards ("Locked — from age N"). Ages 0–3: all activities are
+    locked. Walk and Rest open at 4, Eat at the Copper Pot at 6, Study at
+    the Reading Room at 7, Train at the Yard / Wooden Sword / Brass Bench
+    at 8. Ages are PROPOSAL values, easy to change in
+    `data/activities/activities.json`.

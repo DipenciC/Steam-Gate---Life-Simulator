@@ -73,6 +73,32 @@ func _initialize() -> void:
 	await _settle(3)
 	await _shot("09_child_event")
 
+	# Finish the child events, then look at Activities at age 1 (all locked).
+	while main.game.is_alive() and main.game.has_pending_event():
+		var vc: Array = main.game.visible_choices()
+		if vc.is_empty():
+			main.game.continue_after_outcome()
+		else:
+			main.game.resolve_choice(vc[0])
+			main.game.continue_after_outcome()
+	if main.game.is_alive():
+		main.current_screen.refresh()
+		await _settle(2)
+		main.current_screen._on_tab("activities")
+		await _settle(2)
+		await _shot("10_activities_age1_all_locked")
+
+	# Age 6: some activities open, some still locked.
+	main.game.new_game({
+		"name": "Rowan Vell", "gender": "female", "skin": "fair",
+		"hair_style": "braided", "hair_color": "brown", "accessory": "glasses", "age": 6,
+	}, 101)
+	main.show_life()
+	await _settle(3)
+	main.current_screen._on_tab("activities")
+	await _settle(2)
+	await _shot("11_activities_age6_mixed")
+
 	main.game._apply_effects({"essence": -999}, [])
 	main.show_ending()
 	await _settle(3)

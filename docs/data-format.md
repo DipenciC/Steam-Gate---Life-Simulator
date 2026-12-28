@@ -125,7 +125,11 @@ weights or conditions.
  "min_age": 0, "cost_cogs": 0, "effects": {"stats": {"agility": 1}}}
 ```
 Each activity costs 1 activity action. Blocked if Cogs are too low. An
-activity with `min_age` is hidden until the character is old enough.
+activity stays visible in the Activities tab as a greyed locked card
+("Locked — from age N") until the character reaches `min_age`. Today:
+walk and rest from age 4, the Copper Pot from 6, the reading room from 7,
+and the yard, wooden sword, and brass bench from 8. Ages 0–3 have every
+activity locked.
 
 ## Character action (Contacts popup)
 

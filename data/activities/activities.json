@@ -4,7 +4,7 @@
    "id": "walk",
    "name": "Walk the Workshop Lanes",
    "description": "A slow walk past the steam carts, brass signs, and shop windows of District 3.",
-   "min_age": 0,
+   "min_age": 4,
    "cost_cogs": 0,
    "effects": {"stats": {"agility": 1}, "skills_xp": {"athletics": 1}}
   },
@@ -52,7 +52,7 @@
    "id": "rest",
    "name": "Rest at Home",
    "description": "Sleep early, eat well, and let your body mend.",
-   "min_age": 0,
+   "min_age": 4,
    "cost_cogs": 0,
    "effects": {"essence": 8}
   }

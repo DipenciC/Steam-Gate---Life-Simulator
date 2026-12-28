@@ -504,6 +504,28 @@ func test_age_events() -> void:
 		_check(int(a.get("min_age", 0)) <= 5, "activity %s fits age 5" % String(a.id))
 	_check(acts.size() < db.activities.size(), "some activities wait for older ages")
 	_check(not bool(g2.do_activity("yard").ok), "yard refused at age 5")
+	# At a very young age every activity is locked; all open by age 8.
+	var g3 := _make_game(41, 0)
+	_check(g3.activities_for_age().is_empty(), "all activities locked at age 0")
+	for a in db.activities:
+		_check(not g3.activity_unlocked(a), "activity %s locked at age 0" % String(a.id))
+		_check(int(a.get("min_age", 0)) >= 4, "activity %s has a min age of 4 or more" % String(a.id))
+		_check(not bool(g3.do_activity(String(a.id)).ok), "activity %s refused at age 0" % String(a.id))
+	_check(g3.activity_lock_age(db.activity_by_id("walk")) == 4, "walk lock age is 4")
+	g3.get_char().age = 4
+	_check(g3.activity_unlocked(db.activity_by_id("walk")), "walk unlocked at 4")
+	_check(g3.activity_unlocked(db.activity_by_id("rest")), "rest unlocked at 4")
+	_check(not g3.activity_unlocked(db.activity_by_id("sword")), "wooden sword still locked at 4")
+	_check(g3.activities_for_age().size() == 2, "two activities open at 4, got %d" % g3.activities_for_age().size())
+	g3.get_char().age = 5
+	_check(g3.activities_for_age().size() == 2, "two activities open at 5")
+	g3.get_char().age = 6
+	_check(g3.activities_for_age().size() == 3, "restaurant opens at 6")
+	g3.get_char().age = 7
+	_check(g3.activities_for_age().size() == 4, "study opens at 7")
+	g3.get_char().age = 8
+	for a in db.activities:
+		_check(g3.activity_unlocked(a), "activity %s unlocked at 8" % String(a.id))
 	# Placeholders for parent names fill from the contacts.
 	g2.state.pending_events = [db.event_by_id("first_smile").duplicate(true)]
 	g2.state.event_index = 0

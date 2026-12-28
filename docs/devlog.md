@@ -2,6 +2,21 @@
 
 Short notes about each development step. Newest entry first.
 
+## 2026-12-28 — Locked activities
+
+Creator request: some activities should be locked, and all should be locked
+at a young age.
+
+- The Activities tab now lists every activity. Locked ones show after the
+  open ones as a greyed card with "Locked — from age N" and a disabled
+  Locked button. The game refuses them too.
+- Minimum ages: Walk and Rest at 4, Copper Pot at 6, Reading Room at 7,
+  Yard, Wooden Sword, and Brass Bench at 8. Ages 0–3: all activities locked.
+  A note says "You are too young for activities."
+- Tests: all activities refused and locked at age 0; counts open at 4, 5,
+  6, 7; all open at 8. UI walkthrough adds two screenshots (age 1 all
+  locked, age 6 mixed) and I looked at both.
+
 ## 2026-12-28 — Time step, events by age, character actions
 
 Creator changes after the first play test:

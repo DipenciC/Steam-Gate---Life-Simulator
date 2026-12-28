@@ -426,7 +426,18 @@ func _tab_activities() -> void:
 	_p(UiText.t("activities.left") % int(ch.activity_actions_left), Ui.COL_MUTED, 16)
 	if int(ch.activity_actions_left) <= 0:
 		_p(UiText.t("activities.none_left"), Ui.COL_RED, 16)
-	for act in game.activities_for_age():
+	if game.activities_for_age().is_empty():
+		_p(UiText.t("activities.all_locked"), Ui.COL_MUTED, 16)
+	# Unlocked activities first, then locked ones (greyed, with the age they open).
+	var ordered: Array = []
+	for act in game.db.activities:
+		if game.activity_unlocked(act):
+			ordered.append(act)
+	for act in game.db.activities:
+		if not game.activity_unlocked(act):
+			ordered.append(act)
+	for act in ordered:
+		var unlocked: bool = game.activity_unlocked(act)
 		var card := Ui.panel()
 		var hb := HBoxContainer.new()
 		hb.add_theme_constant_override("separation", 12)
@@ -435,17 +446,25 @@ func _tab_activities() -> void:
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		v.add_theme_constant_override("separation", 2)
 		hb.add_child(v)
-		v.add_child(Ui.label(String(act.name), 20, Ui.COL_BRASS))
-		v.add_child(Ui.wrap_label(String(act.description), 16, Ui.COL_MUTED))
-		var cost: int = int(act.get("cost_cogs", 0))
-		var meta: String = (UiText.t("activities.cost") % cost if cost > 0 else UiText.t("activities.free")) + "   ·   " + _effects_summary(act.get("effects", {}))
-		v.add_child(Ui.label(meta, 15, Ui.COL_TEXT))
-		var b := Ui.button(UiText.t("activities.do"))
-		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		b.disabled = int(ch.activity_actions_left) <= 0 or int(ch.money_cogs) < cost
-		var aid: String = String(act.id)
-		b.pressed.connect(func(): _on_activity(aid))
-		hb.add_child(b)
+		if unlocked:
+			v.add_child(Ui.label(String(act.name), 20, Ui.COL_BRASS))
+			v.add_child(Ui.wrap_label(String(act.description), 16, Ui.COL_MUTED))
+			var cost: int = int(act.get("cost_cogs", 0))
+			var meta: String = (UiText.t("activities.cost") % cost if cost > 0 else UiText.t("activities.free")) + "   ·   " + _effects_summary(act.get("effects", {}))
+			v.add_child(Ui.label(meta, 15, Ui.COL_TEXT))
+			var b := Ui.button(UiText.t("activities.do"))
+			b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			b.disabled = int(ch.activity_actions_left) <= 0 or int(ch.money_cogs) < cost
+			var aid: String = String(act.id)
+			b.pressed.connect(func(): _on_activity(aid))
+			hb.add_child(b)
+		else:
+			v.add_child(Ui.label(String(act.name), 20, Color("7d7462")))
+			v.add_child(Ui.wrap_label(UiText.t("activities.locked") % game.activity_lock_age(act), 16, Ui.COL_MUTED))
+			var lb := Ui.button(UiText.t("activities.locked_btn"))
+			lb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			lb.disabled = true
+			hb.add_child(lb)
 		centre_box.add_child(card)
 
 
