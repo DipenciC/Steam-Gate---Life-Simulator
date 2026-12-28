@@ -391,6 +391,12 @@ a fail.
   28 new events (55 total) with follow-up chains; Half-Demon thread after
   the 6th District Incident; every choice now changes the game. Dreams
   were removed. See devlog.
+- 2026-12-28 (adult arcs): 52 new events for ages 18–70 in 13 story arcs
+  (`data/events/adult_arcs.json`): foreman's favour, lender's paper, lane
+  watch, storm, rival shop, wedding, sick parent, guild vote, Explorer map,
+  friend at the door, own apprentice, Half-Demon work paper, pension. Each
+  arc has a start, two middle events, and an end that clears its flag.
+  107 events total. See devlog.
 - Not yet: Under play (Phase 4–5), heir/new character in the same world
   (Phase 7), AI placeholder event images (the image service was busy; drawn
   placeholders are used), extra origins and Eras II–III.
@@ -426,6 +432,12 @@ a fail.
     choice (wallet, Rusty the dog, thugs, Explorer officer, the 6th
     District Incident, the Half-Demon pogrom). `clear_flags` ends one-time
     follow-ups.
+  - Adult story arcs (PROPOSAL): 13 arcs of 4 events for ages 18–70. A
+    start event sets a flag when the player takes part; two middle events
+    read it; an end event clears it with `clear_flags`. Arcs: foreman,
+    lender, lane watch, storm, rival shop, wedding, sick parent, guild vote,
+    Explorer map, friend at the door, own apprentice, Half-Demon work paper,
+    pension (55+).
   - Half-Demon thread after 604 (PROPOSAL, from the creator's note that
     Half-Demons are hated and chased out after the Incident): a Half-Demon
     world event in May 604 gives three paths: hide in the district, stay

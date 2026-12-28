@@ -38,6 +38,7 @@ func _initialize() -> void:
 	test_step_length()
 	test_age_events()
 	test_event_data()
+	test_adult_arcs()
 	print("")
 	if failures == 0:
 		print("ALL TESTS PASSED (%d checks)" % checks)
@@ -880,3 +881,84 @@ func test_event_data() -> void:
 	var id: String = String(g2.state.pending_events[0].id)
 	var base: Dictionary = db.event_by_id(id)
 	_check(not base.is_empty() and g2._condition_ok(base.get("conditions", {})), "fallback event fits the age")
+
+
+func test_adult_arcs() -> void:
+	print("adult arcs")
+	var arcs := {
+		"arc_foreman_": "foreman_problem", "arc_lender_": "lender_debt", "arc_watch_": "night_watch",
+		"arc_storm_": "storm_duty", "arc_rival_": "rival_shop", "arc_court_": "courting",
+		"arc_parent_ill_": "parent_ill", "arc_guild_": "guild_vote", "arc_map_": "strange_map",
+		"arc_friend_": "friend_trouble", "arc_apprentice_": "my_apprentice",
+		"arc_hd_paper_": "hd_adult_paper", "arc_pension_": "pension_claim",
+	}
+	var arc_events: Array = []
+	for ev in db.events:
+		if String(ev.id).begins_with("arc_"):
+			arc_events.append(ev)
+			var c: Dictionary = ev.get("conditions", {})
+			_check(int(c.get("min_age", 0)) >= 18, "%s is for adults" % String(ev.id))
+			_check(int(c.get("max_age", 99)) <= 70, "%s ends by age 70" % String(ev.id))
+	_check(arc_events.size() >= 40 and arc_events.size() <= 60, "40 to 60 new adult arc events (got %d)" % arc_events.size())
+	var adult_only := 0
+	for ev in db.events:
+		if int(ev.get("conditions", {}).get("min_age", 0)) >= 18:
+			adult_only += 1
+	_check(adult_only >= 50, "adult-only events grew to %d" % adult_only)
+	# Each arc has a start, at least two middles, and an end that clears its flag.
+	for prefix in arcs:
+		var flag: String = arcs[prefix]
+		var starts := 0
+		var middles := 0
+		var ends := 0
+		var sets := false
+		for ev in arc_events:
+			if not String(ev.id).begins_with(prefix):
+				continue
+			var c: Dictionary = ev.get("conditions", {})
+			var is_start := String(ev.id).ends_with("_start")
+			var is_end := String(ev.id).ends_with("_end")
+			if is_start:
+				starts += 1
+				_check(not c.has("flag"), "%s has no flag condition" % String(ev.id))
+			else:
+				_check(String(c.get("flag", "")) == flag, "%s reads %s" % [String(ev.id), flag])
+				if is_end:
+					ends += 1
+				else:
+					middles += 1
+			for ch in ev.get("choices", []):
+				for key in ["success", "failure"]:
+					if not ch.has(key):
+						continue
+					var eff: Dictionary = ch[key].get("effects", {})
+					if is_start and bool(eff.get("flags", {}).get(flag, false)):
+						sets = true
+					if is_end:
+						_check((eff.get("clear_flags", []) as Array).has(flag), "%s clears %s on %s" % [String(ev.id), flag, key])
+		_check(starts == 1, "%s has one start" % prefix)
+		_check(middles >= 2, "%s has at least two middle events (got %d)" % [prefix, middles])
+		_check(ends == 1, "%s has one end" % prefix)
+		_check(sets, "%s flag is set by its start" % prefix)
+	# An end event clears its flag when played.
+	var g := _make_game(71, 30)
+	var ch := g.get_char()
+	ch.age = 30
+	ch.flags = {"parent_ill": true}
+	var end_ev: Dictionary = db.event_by_id("arc_parent_ill_end")
+	g.state.pending_events = [end_ev.duplicate(true)]
+	g._fill_event(g.state.pending_events[0])
+	g.state.event_index = 0
+	g.state.outcome = {}
+	g.resolve_choice(0, 50.0)
+	_check(not bool(ch.flags.get("parent_ill", false)), "playing an arc end clears its flag")
+	g.continue_after_outcome()
+	# A middle event stays hidden without its flag and for a teen.
+	var g2 := _make_game(72, 30)
+	g2.get_char().age = 30
+	var mid: Dictionary = db.event_by_id("arc_guild_bribe")
+	_check(not g2._condition_ok(mid.conditions), "middle event hidden without its flag")
+	g2.get_char().flags.guild_vote = true
+	_check(g2._condition_ok(mid.conditions), "middle event fits an adult with the flag")
+	g2.get_char().age = 17
+	_check(not g2._condition_ok(mid.conditions), "middle event hidden for a teen")

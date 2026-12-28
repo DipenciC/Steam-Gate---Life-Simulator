@@ -1,0 +1,732 @@
+{
+ "events": [
+  {
+   "id": "arc_foreman_start",
+   "title": "The Foreman's Favour",
+   "image": "workshop",
+   "weight": 2,
+   "cooldown_months": 24,
+   "conditions": {"min_age": 18, "max_age": 70, "job": ["apprentice", "journeyman"]},
+   "text": "The foreman pulls you aside behind the great press. A crate of fittings came out undersized, and the customer will notice. 'Stamp them as passed,' he says quietly, 'and I will remember it. Refuse, and I will remember that too.'",
+   "choices": [
+    {"label": "Stamp the crate as passed", "success": {"text": "You press the brass stamp into the wax. The foreman claps your shoulder and walks away whistling.", "effects": {"flags": {"foreman_problem": true}, "money": 15, "essence": -2}}},
+    {"label": "Refuse and write to the guild", "stat": "intelligence", "difficulty": 6, "success": {"text": "You write a careful letter to the guild office and keep a copy. The foreman reads it and goes pale.", "effects": {"flags": {"foreman_problem": true}, "skills_xp": {"literacy": 1}}}, "failure": {"text": "The foreman sees the letter before it leaves the bench. He tears it in half.", "effects": {"flags": {"foreman_problem": true}, "essence": -3}}},
+    {"label": "Stay out of it and say nothing", "success": {"text": "You keep your eyes on your work. The foreman stamps the crate himself.", "effects": {"essence": 1, "stats": {"intelligence": 1}}}}
+   ]
+  },
+  {
+   "id": "arc_foreman_fittings",
+   "title": "The Fittings Fail",
+   "image": "workshop",
+   "weight": 3,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 18, "max_age": 70, "flag": "foreman_problem"},
+   "text": "Two weeks later the fittings crack on the customer's boiler. The foreman stands in the yard with the broken pieces in his hands. 'One of us signed for these,' he says, loud enough for the whole shop to hear.",
+   "choices": [
+    {"label": "Take the blame to keep your job", "success": {"text": "You say it was your hand on the stamp. The foreman nods slowly. The pay dock is light, but the bench is still yours.", "effects": {"money": -25, "essence": -2}}},
+    {"label": "Show the copy of your letter", "stat": "intelligence", "difficulty": 6, "success": {"text": "You put the copy of your letter on the bench. The shop goes quiet. The foreman cannot meet the master's eye.", "effects": {"skills_xp": {"persuasion": 1}, "essence": 2}}, "failure": {"text": "You pat your pockets. The copy is at home, and the foreman knows it.", "effects": {"essence": -4, "money": -15}}},
+    {"label": "Blame the carrier who brought the brass", "stat": "charisma", "difficulty": 6, "success": {"text": "You tell the story well. The carrier is sent away without pay, and nobody asks you another question.", "effects": {"stats": {"charisma": 1}, "essence": -1}}, "failure": {"text": "The carrier has worked this lane for twenty years. Nobody believes you.", "effects": {"essence": -4}}}
+   ]
+  },
+  {
+   "id": "arc_foreman_inspector",
+   "title": "The Inspector from the Guild",
+   "image": "news",
+   "weight": 2,
+   "cooldown_months": 18,
+   "conditions": {"min_age": 18, "max_age": 70, "flag": "foreman_problem"},
+   "text": "Word of the bad fittings reaches the guild office. An inspector arrives in a black coat and asks to speak with every hand at the bench. The foreman watches you from across the shop.",
+   "choices": [
+    {"label": "Tell the inspector everything", "success": {"text": "You tell it plainly, from the first crate to the last. The inspector writes it all down and seals the page.", "effects": {"essence": -2, "skills_xp": {"persuasion": 1}}}},
+    {"label": "Cover for the shop", "stat": "charisma", "difficulty": 6, "success": {"text": "You say the brass was bad from the foundry. The inspector leaves with a warning for the foundry and nothing for the shop.", "effects": {"stats": {"charisma": 1}, "money": 10}}, "failure": {"text": "You stumble over the dates. The inspector writes something long and closes her book.", "effects": {"essence": -3, "money": -10}}},
+    {"label": "Say nothing at all", "success": {"text": "You answer every question with 'I only worked the press.' The inspector moves on.", "effects": {"essence": -1}}}
+   ]
+  },
+  {
+   "id": "arc_foreman_end",
+   "title": "The Bench Without Him",
+   "image": "workshop",
+   "weight": 3,
+   "cooldown_months": 99,
+   "conditions": {"min_age": 18, "max_age": 70, "flag": "foreman_problem"},
+   "text": "The guild finishes its inquiry. The foreman packs his tools into a wooden box and stops by your bench on his way out. 'You did well for yourself,' he says. His voice is flat.",
+   "choices": [
+    {"label": "Offer him a handshake", "success": {"text": "He takes your hand once, firmly, and walks out into the lane.", "effects": {"clear_flags": ["foreman_problem"], "skills_xp": {"crafting": 1}, "essence": 2}}},
+    {"label": "Ask the master for the foreman's place", "stat": "charisma", "difficulty": 7, "success": {"text": "The master looks at you for a long moment, then nods. The foreman's stool is yours, and the pay with it.", "effects": {"clear_flags": ["foreman_problem"], "money": 40, "stats": {"charisma": 1}}}, "failure": {"text": "The master says the shop needs a foreman with gray hair, not good intentions.", "effects": {"clear_flags": ["foreman_problem"], "essence": -2}}},
+    {"label": "Get back to your bench", "success": {"text": "You turn the wheel of the press and let the day go on.", "effects": {"clear_flags": ["foreman_problem"], "skills_xp": {"crafting": 2}}}}
+   ]
+  },
+  {
+   "id": "arc_lender_start",
+   "title": "The Lender's Paper",
+   "image": "street",
+   "weight": 2,
+   "cooldown_months": 30,
+   "conditions": {"min_age": 18, "max_age": 70},
+   "text": "A man in a good coat stops you outside the Copper Pot. 'Short of Cogs?' he asks. 'A small paper, a small mark, and the money is yours today.'",
+   "choices": [
+    {"label": "Take twenty Cogs and sign", "success": {"text": "You sign your name and he counts the coins into your palm. The paper disappears into his coat.", "effects": {"money": 20, "flags": {"lender_debt": true}}}},
+    {"label": "Ask for a better rate", "stat": "charisma", "difficulty": 6, "success": {"text": "You talk him up without blinking. He laughs and gives you forty.", "effects": {"money": 40, "flags": {"lender_debt": true}}}, "failure": {"text": "He puts the paper away. 'Twenty or nothing.' You take the twenty.", "effects": {"money": 20, "flags": {"lender_debt": true}, "essence": -1}}},
+    {"label": "Walk on", "success": {"text": "You keep walking. Behind you, he calls the same offer to the next man in the lane.", "effects": {"stats": {"intelligence": 1}}}}
+   ]
+  },
+  {
+   "id": "arc_lender_collector",
+   "title": "The Collector at the Door",
+   "image": "home",
+   "weight": 3,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 18, "max_age": 70, "flag": "lender_debt"},
+   "text": "A knock at your door before the lamps are lit. A broad man with a ledger in his hand taps the page. 'The paper says fifty Cogs,' he says. 'Today.'",
+   "choices": [
+    {"label": "Pay the fifty", "requires": {"min_money": 50}, "success": {"text": "You count out fifty Cogs. He marks the page and wishes you a good morning.", "effects": {"money": -50}}},
+    {"label": "Argue that the paper says twenty", "stat": "intelligence", "difficulty": 6, "success": {"text": "You read the small print aloud. He squints at the page, mutters, and takes thirty.", "effects": {"money": -30, "skills_xp": {"persuasion": 1}}}, "failure": {"text": "He turns the page around. Your name is on it, and the number is fifty.", "effects": {"money": -30, "essence": -3}}},
+    {"label": "Slam the door and bolt it", "success": {"text": "The bolt slides home. He hammers on the wood, then shouts that the debt grows with the next knock.", "effects": {"essence": -3}}}
+   ]
+  },
+  {
+   "id": "arc_lender_notice",
+   "title": "The Notice in the Lane",
+   "image": "street",
+   "weight": 2,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 18, "max_age": 70, "flag": "lender_debt"},
+   "text": "A paper is nailed to the door of the Copper Pot with your name on it. People stop to read it as they pass. The innkeeper is not pleased.",
+   "choices": [
+    {"label": "Tear it down", "success": {"text": "You rip the paper from the nails and push it into the furnace of the nearest workshop.", "effects": {"essence": -1, "stats": {"strength": 1}}}},
+    {"label": "Pay what you owe where all can see", "requires": {"min_money": 45}, "success": {"text": "You drop the Cogs on a table by the door and tear the paper in half yourself. The innkeeper pours you a mug.", "effects": {"money": -45, "essence": 3, "stats": {"charisma": 1}}}},
+    {"label": "Ask the innkeeper to speak for you", "stat": "charisma", "difficulty": 6, "success": {"text": "She tells the crowd the debt is being settled. They lose interest and go back inside.", "effects": {"stats": {"charisma": 1}}}, "failure": {"text": "She says she cannot speak for a man who does not pay his debts. Someone laughs.", "effects": {"essence": -3}}}
+   ]
+  },
+  {
+   "id": "arc_lender_end",
+   "title": "The Last Payment",
+   "image": "street",
+   "weight": 3,
+   "cooldown_months": 99,
+   "conditions": {"min_age": 18, "max_age": 70, "flag": "lender_debt"},
+   "text": "The lender sits in the back room of the Copper Pot, a stack of papers at his elbow. He looks up as you come in. 'Ah,' he says. 'My favorite customer.'",
+   "choices": [
+    {"label": "Pay in full and burn the paper", "requires": {"min_money": 50}, "success": {"text": "You count out the Cogs one by one and hold the paper to the lamp until it curls into ash.", "effects": {"clear_flags": ["lender_debt"], "money": -50, "essence": 3}}},
+    {"label": "Work off the debt at his warehouse", "stat": "strength", "difficulty": 6, "success": {"text": "You haul crates for a month of mornings. He marks the page closed with a stub of pencil.", "effects": {"clear_flags": ["lender_debt"], "skills_xp": {"athletics": 2}, "stats": {"strength": 1}, "essence": -3}}, "failure": {"text": "After a week he throws you out and sells the paper to someone worse. It takes everything you have to buy it back.", "effects": {"clear_flags": ["lender_debt"], "money": -30, "essence": -5}}},
+    {"label": "Threaten him in his own back room", "stat": "strength", "difficulty": 7, "success": {"text": "You lean over the table and speak very quietly. He tears the paper in two with his own hands.", "effects": {"clear_flags": ["lender_debt"], "stats": {"strength": 1}, "essence": 1}}, "failure": {"text": "Two men come out of the back before you finish the sentence. The innkeeper buys your debt for a favour and tears it up herself.", "effects": {"clear_flags": ["lender_debt"], "essence": -6}}}
+   ]
+  },
+  {
+   "id": "arc_watch_start",
+   "title": "The Lane Watch",
+   "image": "street",
+   "weight": 2,
+   "cooldown_months": 24,
+   "conditions": {"min_age": 20, "max_age": 70},
+   "text": "A meeting is held in the workshop yard. The lanes have had too many break-ins, and the neighbours want a watch at night. The captain holds out a list for names.",
+   "choices": [
+    {"label": "Put your name down", "success": {"text": "You write your name at the bottom of the list. The captain gives you a tin whistle and a stout stick.", "effects": {"flags": {"night_watch": true}, "essence": 1}}},
+    {"label": "Ask what the pay is first", "stat": "charisma", "difficulty": 5, "success": {"text": "You get two Cogs a night and a warm mug after each shift. You sign.", "effects": {"flags": {"night_watch": true}, "money": 10, "skills_xp": {"persuasion": 1}}}, "failure": {"text": "The captain says it is volunteer work. You sign anyway, a little less happy.", "effects": {"flags": {"night_watch": true}, "essence": -1}}},
+    {"label": "Say the watch is not your problem", "success": {"text": "You leave them to their meeting. Through your window you hear the captain read names for a long time.", "effects": {"essence": 1}}}
+   ]
+  },
+  {
+   "id": "arc_watch_roof",
+   "title": "The Watch on the Roof",
+   "image": "street",
+   "weight": 3,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 20, "max_age": 70, "flag": "night_watch"},
+   "text": "Your shift is the middle of the night, on the roof of the tannery. Below you, a shutter creaks open in the lane. Two shapes slip out with a sack between them.",
+   "choices": [
+    {"label": "Blow the whistle", "success": {"text": "The whistle cuts the night. Lamps come on in three windows, and the two shapes drop the sack and run.", "effects": {"essence": 2, "skills_xp": {"athletics": 1}}}},
+    {"label": "Climb down and chase them", "stat": "agility", "difficulty": 7, "success": {"text": "You take the drainpipe two rungs at a time and cut them off at the corner. They leave the sack and most of their pride behind.", "effects": {"stats": {"agility": 1}, "skills_xp": {"athletics": 2}, "essence": -2}}, "failure": {"text": "You slip on the last rung and land hard. By the time you stand up they are gone.", "effects": {"essence": -5}}},
+    {"label": "Stay low and watch where they go", "stat": "intelligence", "difficulty": 6, "success": {"text": "You keep your head down and memorize the lane they turn into. The captain knows the house.", "effects": {"stats": {"intelligence": 1}, "essence": 1}}, "failure": {"text": "You lean too far over the edge and knock a loose tile into the lane. They look up and vanish.", "effects": {"essence": -2}}}
+   ]
+  },
+  {
+   "id": "arc_watch_neighbour",
+   "title": "A Neighbour Asks a Favour",
+   "image": "street",
+   "weight": 2,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 20, "max_age": 70, "flag": "night_watch"},
+   "text": "Old Mara from the corner shop waits for you at the end of your shift. Her son has been running with a rough crowd, and she fears the watch will break his nose before the year is out.",
+   "choices": [
+    {"label": "Talk to the boy yourself", "stat": "charisma", "difficulty": 6, "success": {"text": "You find him by the steam pipes and talk about the watch, the fines, and his mother's face. He comes home before dark.", "effects": {"stats": {"charisma": 1}, "essence": 2, "skills_xp": {"persuasion": 1}}}, "failure": {"text": "He laughs in your face and calls you the old man of the lane. You go home tired.", "effects": {"essence": -2}}},
+    {"label": "Give her a turn on the quiet shifts", "success": {"text": "You put her name down for the quiet shifts by the shop. She does not have to watch her own door alone.", "effects": {"essence": 2}}},
+    {"label": "Tell her the watch only reports crimes", "success": {"text": "You say the watch cannot choose who it stops. She nods and says nothing more.", "effects": {"essence": -1}}}
+   ]
+  },
+  {
+   "id": "arc_watch_end",
+   "title": "The Watch Captain Steps Down",
+   "image": "street",
+   "weight": 3,
+   "cooldown_months": 99,
+   "conditions": {"min_age": 20, "max_age": 70, "flag": "night_watch"},
+   "text": "After a year of night work, the captain calls the watch into the yard. His back is bad and he wants to hand over the whistle. He looks at you first.",
+   "choices": [
+    {"label": "Take the whistle", "stat": "charisma", "difficulty": 6, "success": {"text": "You stand in front of the watch and give the first orders of the year. They listen.", "effects": {"clear_flags": ["night_watch"], "stats": {"charisma": 1}, "add_traits": ["brave"], "money": 15}}, "failure": {"text": "You speak too quietly, and someone at the back coughs. The captain gives the whistle to another.", "effects": {"clear_flags": ["night_watch"], "essence": -2}}},
+    {"label": "Step back and let someone else take it", "success": {"text": "You hand your stick to the youngest hand in the yard and walk home with the dawn.", "effects": {"clear_flags": ["night_watch"], "add_traits": ["kind"], "essence": 2}}},
+    {"label": "Ask for a paid post at the guild hall", "stat": "intelligence", "difficulty": 6, "success": {"text": "You write a short letter on the watch's good work, and the guild finds a small wage for a night warden.", "effects": {"clear_flags": ["night_watch"], "money": 30, "skills_xp": {"literacy": 1}}}, "failure": {"text": "The guild clerk reads your letter and says there is no money for lanes that keep their own peace.", "effects": {"clear_flags": ["night_watch"], "essence": -1}}}
+   ]
+  },
+  {
+   "id": "arc_storm_start",
+   "title": "Black Clouds Over the Pipes",
+   "image": "news",
+   "weight": 2,
+   "cooldown_months": 30,
+   "conditions": {"min_age": 20, "max_age": 70},
+   "text": "The sky over the chimneys turns green and then black. Rain comes down like thrown gravel. In the street, water already runs knee-deep over the cobbles. The watch is calling for help.",
+   "choices": [
+    {"label": "Help stack sandbags at the drain", "success": {"text": "You lift sandbags until your arms burn. The water turns aside from the row of houses, for now.", "effects": {"flags": {"storm_duty": true}, "essence": -2, "stats": {"strength": 1}}}},
+    {"label": "Run to the school and move the children upstairs", "stat": "agility", "difficulty": 6, "success": {"text": "You carry two small children up the stairs, one under each arm. The schoolmaster barricades the door behind you.", "effects": {"flags": {"storm_duty": true}, "essence": -1, "add_traits": ["kind"]}}, "failure": {"text": "You slip on the wet steps and twist your ankle. A teacher reaches the children first.", "effects": {"flags": {"storm_duty": true}, "essence": -4}}},
+    {"label": "Stay inside and wait for the rain to stop", "success": {"text": "You watch the water rise past your window and thank the walls that hold.", "effects": {"essence": -1}}}
+   ]
+  },
+  {
+   "id": "arc_storm_main",
+   "title": "The Burst Main",
+   "image": "street",
+   "weight": 3,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 20, "max_age": 70, "flag": "storm_duty"},
+   "text": "A steam main under the lane splits with a roar. Hot white clouds pour up through the cobbles. Somewhere in the mist, a cart is stuck on the rails with a mule between the shafts.",
+   "choices": [
+    {"label": "Shut the valve at the junction", "stat": "strength", "difficulty": 7, "success": {"text": "You wrap your coat around your hands and turn the wheel until it stops. The steam thins, and the mule stops screaming.", "effects": {"stats": {"strength": 1}, "essence": -3, "skills_xp": {"crafting": 1}}}, "failure": {"text": "The wheel is white with heat. You drop it with burned palms, and a fitter from the yard takes over.", "effects": {"essence": -6}}},
+    {"label": "Lead the mule out of the steam", "stat": "charisma", "difficulty": 6, "success": {"text": "You cover the mule's eyes and speak softly until it moves. The cart rolls clear.", "effects": {"essence": 1, "stats": {"charisma": 1}}}, "failure": {"text": "The mule kicks and will not move for you. Its owner gets it out with a rope.", "effects": {"essence": -3}}},
+    {"label": "Shout for the fire pump", "success": {"text": "You run the lane shouting until a dozen doors open. The pump arrives in time to save the row.", "effects": {"essence": -1, "skills_xp": {"persuasion": 1}}}}
+   ]
+  },
+  {
+   "id": "arc_storm_shelter",
+   "title": "The Shelter at the School",
+   "image": "home",
+   "weight": 2,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 20, "max_age": 70, "flag": "storm_duty"},
+   "text": "The school has become a shelter for families whose homes are under water. It is crowded, wet, and running out of bread. The schoolmaster looks around for hands.",
+   "choices": [
+    {"label": "Hand out bread until it runs out", "success": {"text": "You cut the loaves thin, so every child gets a piece. There is just enough.", "effects": {"essence": -1, "add_traits": ["kind"]}}},
+    {"label": "Mend the leaking roof", "stat": "agility", "difficulty": 6, "success": {"text": "You climb out on the slates with a pot of tar and find the gap in an hour.", "effects": {"skills_xp": {"crafting": 2}, "stats": {"agility": 1}, "essence": -2}}, "failure": {"text": "You slip on the wet slates and slide to the gutter. A roofer takes over, laughing at your hands.", "effects": {"essence": -4}}},
+    {"label": "Sit with the old people and keep them calm", "stat": "charisma", "difficulty": 5, "success": {"text": "You tell stories until the shaking stops. An old man falls asleep on your shoulder.", "effects": {"essence": 2, "stats": {"charisma": 1}}}, "failure": {"text": "Your own nerves show in your voice. Someone else takes over the story.", "effects": {"essence": -1}}}
+   ]
+  },
+  {
+   "id": "arc_storm_end",
+   "title": "After the Water",
+   "image": "street",
+   "weight": 3,
+   "cooldown_months": 99,
+   "conditions": {"min_age": 20, "max_age": 70, "flag": "storm_duty"},
+   "text": "The rain stops at last. The lane is brown with mud and wrecked crates. The guild sends a man to write down the damage, and the watch hands out small sums for the people who helped.",
+   "choices": [
+    {"label": "Claim the pay for the work you did", "success": {"text": "You sign for twelve Cogs and put them in your pocket. Your back still aches.", "effects": {"clear_flags": ["storm_duty"], "money": 12, "essence": -1}}},
+    {"label": "Ask the guild man to pay the school fund first", "stat": "charisma", "difficulty": 6, "success": {"text": "He listens, and writes the school at the top of the list.", "effects": {"clear_flags": ["storm_duty"], "add_traits": ["kind"], "skills_xp": {"persuasion": 1}, "essence": 2}}, "failure": {"text": "He says the list is already written. You get your twelve Cogs and a stiff nod.", "effects": {"clear_flags": ["storm_duty"], "money": 12}}},
+    {"label": "Go home and sleep for a day", "success": {"text": "You are asleep before your head hits the pillow. When you wake, the sun is out and the lane smells of wet ash.", "effects": {"clear_flags": ["storm_duty"], "essence": 4}}}
+   ]
+  },
+  {
+   "id": "arc_rival_start",
+   "title": "A New Sign Across the Lane",
+   "image": "workshop",
+   "weight": 2,
+   "cooldown_months": 24,
+   "conditions": {"min_age": 18, "max_age": 70, "job": ["apprentice", "journeyman"]},
+   "text": "A new workshop opens across the lane with a fresh brass sign and a younger master. Within a month, two of your customers have gone there. The older hands at your bench are worried.",
+   "choices": [
+    {"label": "Go over and wish them luck", "stat": "charisma", "difficulty": 5, "success": {"text": "The young master is surprised, then pleased. You share a cup and talk about the price of brass.", "effects": {"flags": {"rival_shop": true}, "stats": {"charisma": 1}, "essence": 1}}, "failure": {"text": "He takes your visit for a threat and keeps his hand on the door. You leave with nothing.", "effects": {"flags": {"rival_shop": true}, "essence": -1}}},
+    {"label": "Cut your prices to keep the customers", "success": {"text": "You take the thin margin and keep the orders. Your master frowns at the ledger.", "effects": {"flags": {"rival_shop": true}, "money": -10}}},
+    {"label": "Ignore them and work harder", "success": {"text": "You stay late at the bench every evening. The orders you still have are finished early.", "effects": {"flags": {"rival_shop": true}, "essence": -2, "skills_xp": {"crafting": 2}}}}
+   ]
+  },
+  {
+   "id": "arc_rival_order",
+   "title": "The Missing Order",
+   "image": "workshop",
+   "weight": 3,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 18, "max_age": 70, "flag": "rival_shop"},
+   "text": "A big order for the watch house goes to the new shop, and then comes back. Their brass louvers leak at every joint. The watch sergeant brings a broken piece to your bench. 'Can you do better?'",
+   "choices": [
+    {"label": "Fix it and finish the whole order", "stat": "agility", "difficulty": 6, "success": {"text": "You work through two nights. The louvers leave your bench tight as a drum, and the sergeant pays on the spot.", "effects": {"money": 35, "skills_xp": {"crafting": 3}, "essence": -3}}, "failure": {"text": "You are too tired to file the joints right. The sergeant takes back only his deposit.", "effects": {"essence": -4, "skills_xp": {"crafting": 1}}}},
+    {"label": "Send the sergeant to the new shop", "success": {"text": "You tell him where the work came from. He thanks you and goes to make trouble there.", "effects": {"essence": 1, "stats": {"intelligence": 1}}}},
+    {"label": "Borrow the old master's tools for the job", "stat": "intelligence", "difficulty": 6, "success": {"text": "The old master's gauges show you exactly where the leak is. You fix it in half the time.", "effects": {"money": 25, "skills_xp": {"crafting": 2}}}, "failure": {"text": "You misread a gauge and file a whole plate the wrong size.", "effects": {"money": -10, "essence": -2}}}
+   ]
+  },
+  {
+   "id": "arc_rival_customer",
+   "title": "The Customer at the Gate",
+   "image": "workshop",
+   "weight": 2,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 18, "max_age": 70, "flag": "rival_shop"},
+   "text": "A woman who has bought from your shop for ten years comes to the gate. She is not angry. 'The new master says you are leaving the lane,' she says. 'Is it true?'",
+   "choices": [
+    {"label": "Tell her the truth and invite her in", "stat": "charisma", "difficulty": 5, "success": {"text": "You show her the bench and the work in hand. She leaves an order twice the size of her last.", "effects": {"money": 20, "stats": {"charisma": 1}}}, "failure": {"text": "You say too much and sound unsure. She says she may come back next season.", "effects": {"essence": -1}}},
+    {"label": "Laugh and say the new master dreams", "success": {"text": "You make her laugh, and she puts her name on the order book before she goes.", "effects": {"money": 10, "essence": 2}}},
+    {"label": "Ask her to spread a good word", "stat": "charisma", "difficulty": 6, "success": {"text": "She does more than that. By the end of the month, two of her friends come to your gate.", "effects": {"money": 15, "skills_xp": {"persuasion": 1}}}, "failure": {"text": "She says she only speaks for work she can see. The gate swings shut.", "effects": {"essence": -1}}}
+   ]
+  },
+  {
+   "id": "arc_rival_end",
+   "title": "The Best Bench in the Lane",
+   "image": "workshop",
+   "weight": 3,
+   "cooldown_months": 99,
+   "conditions": {"min_age": 18, "max_age": 70, "flag": "rival_shop"},
+   "text": "The guild inspects both shops for the new season. The young master and your old master stand side by side in the yard. The guild man holds up one piece from each bench and turns them in the light.",
+   "choices": [
+    {"label": "Let your work speak", "success": {"text": "He sets your piece down gently and the other one down hard. The yard breaks into a cheer.", "effects": {"clear_flags": ["rival_shop"], "skills_xp": {"crafting": 2}, "essence": 2, "money": 20}}},
+    {"label": "Point out the crack in their piece", "stat": "intelligence", "difficulty": 6, "success": {"text": "You put a finger on the seam the guild man missed. He looks closer and writes a note in his book.", "effects": {"clear_flags": ["rival_shop"], "stats": {"intelligence": 1}, "skills_xp": {"persuasion": 1}, "money": 15}}, "failure": {"text": "You point at a mark that is only a scratch. The guild man raises an eyebrow.", "effects": {"clear_flags": ["rival_shop"], "essence": -2}}},
+    {"label": "Ask the young master to share a measure of brass after", "stat": "charisma", "difficulty": 6, "success": {"text": "He laughs and shakes his head. The two shops start buying brass together, and both benches stay busy.", "effects": {"clear_flags": ["rival_shop"], "stats": {"charisma": 1}, "money": 10}}, "failure": {"text": "He says he buys his own brass. The guild man calls for the next piece.", "effects": {"clear_flags": ["rival_shop"], "essence": -1}}}
+   ]
+  },
+  {
+   "id": "arc_court_start",
+   "title": "The Question by the Canal",
+   "image": "street",
+   "weight": 2,
+   "cooldown_months": 30,
+   "conditions": {"min_age": 22, "max_age": 70},
+   "text": "You have walked with the same person every Ninth Day for half a year. Tonight, by the canal, the lamps shake in the water and the talk turns serious. They are waiting for you to say something.",
+   "choices": [
+    {"label": "Ask them to marry you", "stat": "charisma", "difficulty": 5, "success": {"text": "You get the words out badly, and they laugh and say yes before you finish.", "effects": {"flags": {"courting": true}, "stats": {"charisma": 1}, "essence": 4}}, "failure": {"text": "You stumble over the words. They smile and say, 'Ask me again when you are sure.' You walk on together.", "effects": {"flags": {"courting": true}, "essence": -1}}},
+    {"label": "Say nothing and keep walking", "success": {"text": "You walk on in silence. The moment closes, and the night is still warm.", "effects": {"essence": 1, "stats": {"intelligence": 1}}}},
+    {"label": "Make a joke of it", "stat": "charisma", "difficulty": 6, "success": {"text": "You say something foolish and they laugh until they lean on the rail. Then they take your arm.", "effects": {"flags": {"courting": true}, "essence": 2, "stats": {"charisma": 1}}}, "failure": {"text": "The joke lands flat. They let go of your arm and walk a little ahead.", "effects": {"essence": -2}}}
+   ]
+  },
+  {
+   "id": "arc_court_family",
+   "title": "Dinner with Their People",
+   "image": "home",
+   "weight": 3,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 22, "max_age": 70, "flag": "courting"},
+   "text": "A table is laid in a crowded kitchen across the district. Their mother is a small woman with sharp eyes, and their brother keeps asking about your wages. The soup is very hot.",
+   "choices": [
+    {"label": "Answer every question honestly", "stat": "charisma", "difficulty": 6, "success": {"text": "You tell them what you earn, what you owe, and what you hope for. The sharp eyes soften by dessert.", "effects": {"stats": {"charisma": 1}, "essence": 3}}, "failure": {"text": "The wages question makes you stammer. Their brother studies the ceiling.", "effects": {"essence": -2}}},
+    {"label": "Compliment the soup three times", "success": {"text": "The mother is not fooled, but she is pleased. She sends you home with the rest of the loaf.", "effects": {"essence": 2}}},
+    {"label": "Get their brother alone and talk about work", "stat": "charisma", "difficulty": 5, "success": {"text": "You find you had a neighbour in common all along. He claps your shoulder at the door.", "effects": {"essence": 2, "skills_xp": {"persuasion": 1}}}, "failure": {"text": "He only nods at your stories and looks at the clock.", "effects": {"essence": -1}}}
+   ]
+  },
+  {
+   "id": "arc_court_ring",
+   "title": "The Ring at the Brass Bench",
+   "image": "workshop",
+   "weight": 2,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 22, "max_age": 70, "flag": "courting"},
+   "text": "You want a ring for the wedding, but a jeweler wants six Cogs and two weeks. A friend at the bench says it could be made from a scrap of brass, if your hands are steady enough.",
+   "choices": [
+    {"label": "Make the ring yourself", "stat": "agility", "difficulty": 6, "success": {"text": "You file and polish the brass for three evenings. The ring comes out warm and plain and right.", "effects": {"skills_xp": {"crafting": 2}, "stats": {"agility": 1}, "essence": 2}}, "failure": {"text": "You bend the band twice and burn your thumb. In the end you buy the jeweler's ring.", "effects": {"money": -6, "essence": -1}}},
+    {"label": "Buy the jeweler's ring", "requires": {"min_money": 6}, "success": {"text": "The ring is thin and bright in its paper box. It costs six Cogs and most of your nerve.", "effects": {"money": -6, "essence": 2}}},
+    {"label": "Ask the jeweler for a cheaper one", "stat": "charisma", "difficulty": 5, "success": {"text": "He shows you a plain band from the back of the drawer. It is better than the one in the window.", "effects": {"money": -3, "skills_xp": {"persuasion": 1}}}, "failure": {"text": "He says cheap rings are none of his making. You leave with your Cogs still in your pocket.", "effects": {"essence": -1}}}
+   ]
+  },
+  {
+   "id": "arc_court_end",
+   "title": "The Wedding Day",
+   "image": "home",
+   "weight": 3,
+   "cooldown_months": 99,
+   "conditions": {"min_age": 22, "max_age": 70, "flag": "courting"},
+   "text": "The morning comes bright and smoky. The hall is small and full of neighbours, and the two families sit carefully on opposite benches. Someone has strung old bottles with ribbons over the door.",
+   "choices": [
+    {"label": "Give a speech from the heart", "stat": "charisma", "difficulty": 5, "success": {"text": "You thank them all for coming and tell the truth about how you feel. Even the stern ones from the other bench raise their mugs.", "effects": {"clear_flags": ["courting"], "stats": {"charisma": 1}, "add_traits": ["cheerful"], "essence": 4, "rep": {"mother": 4}}}, "failure": {"text": "You lose the words halfway. Your new family laughs kindly and fills the gap for you.", "effects": {"clear_flags": ["courting"], "essence": 2}}},
+    {"label": "Keep it quiet and hold their hand", "success": {"text": "You hold on tight through the whole room. The music starts, and the day is yours.", "effects": {"clear_flags": ["courting"], "essence": 4, "add_traits": ["kind"]}}},
+    {"label": "Spend the day worrying about the cost", "success": {"text": "You count the Cogs in your head in the middle of the toast. It is a good day, but you are tired by the end.", "effects": {"clear_flags": ["courting"], "money": -10, "essence": 1}}}
+   ]
+  },
+  {
+   "id": "arc_parent_ill_start",
+   "title": "A Cough That Will Not Go",
+   "image": "home",
+   "weight": 2,
+   "cooldown_months": 30,
+   "conditions": {"min_age": 25, "max_age": 70},
+   "text": "{mother} has been coughing since the winter rains. She waves it away and says it is only the steam from the wash pot. But you hear her at night, and the sound is getting worse.",
+   "choices": [
+    {"label": "Take her to the doctor yourself", "success": {"text": "You walk {mother} to the doctor's room and pay for the visit yourself. He says the lungs are weak and writes a list.", "effects": {"flags": {"parent_ill": true}, "money": -8, "rep": {"mother": 3}}}},
+    {"label": "Ask the doctor to come to her, whatever it costs", "stat": "charisma", "difficulty": 6, "success": {"text": "The doctor grumbles but comes, and gives her a tincture from his own bag.", "effects": {"flags": {"parent_ill": true}, "money": -10, "skills_xp": {"persuasion": 1}, "rep": {"mother": 4}}}, "failure": {"text": "The doctor says his rooms are for people who can walk to them. You go back to her door alone.", "effects": {"flags": {"parent_ill": true}, "essence": -2, "rep": {"mother": 2}}}},
+    {"label": "Wait for it to pass on its own", "success": {"text": "You tell yourself she will be better in the spring. The cough goes on through the night.", "effects": {"flags": {"parent_ill": true}, "essence": -2}}}
+   ]
+  },
+  {
+   "id": "arc_parent_ill_bill",
+   "title": "The Doctor's Bill",
+   "image": "home",
+   "weight": 3,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 25, "max_age": 70, "flag": "parent_ill"},
+   "text": "The medicine helps, but the bill arrives on a slip of paper with figures that make you sit down. {mother} says she can work a little longer. You tell her she cannot.",
+   "choices": [
+    {"label": "Pay the bill from your savings", "requires": {"min_money": 15}, "success": {"text": "You count out the Cogs at the doctor's door and put the receipt away in the drawer.", "effects": {"money": -15, "rep": {"mother": 3}}}},
+    {"label": "Ask the doctor to wait a season", "stat": "charisma", "difficulty": 6, "success": {"text": "He writes 'paid' on the slip with a sigh. He likes {mother} too well to push.", "effects": {"rep": {"mother": 2}, "skills_xp": {"persuasion": 1}}}, "failure": {"text": "He says his own rent does not wait for seasons. You borrow a little from a neighbour and pay the half you can.", "effects": {"money": -8, "essence": -2}}},
+    {"label": "Take extra shifts to pay", "stat": "strength", "difficulty": 6, "success": {"text": "You work nights at the yard and carry the load without a word. The bill is paid and your hands are raw.", "effects": {"money": 15, "essence": -5, "stats": {"strength": 1}}}, "failure": {"text": "You fall asleep on your feet at the second shift. The foreman sends you home with half pay.", "effects": {"essence": -4}}}
+   ]
+  },
+  {
+   "id": "arc_parent_ill_night",
+   "title": "The Long Night",
+   "image": "home",
+   "weight": 2,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 25, "max_age": 70, "flag": "parent_ill"},
+   "text": "The fever comes back on a cold night. {mother} will not keep the blanket on and asks for the window open. You sit by the bed with a bowl of water and a cloth.",
+   "choices": [
+    {"label": "Stay awake with her until morning", "success": {"text": "You cool her face through the dark hours. As the sky greys she falls asleep at last, breathing easier.", "effects": {"essence": -3, "rep": {"mother": 4}, "add_traits": ["loyal"]}}},
+    {"label": "Call the neighbour who nursed her own mother", "stat": "charisma", "difficulty": 5, "success": {"text": "The neighbour comes in her nightshirt with a bag of herbs and takes the chair beside the bed.", "effects": {"essence": 1, "rep": {"mother": 2}}}, "failure": {"text": "The neighbour's house is dark and no one answers. You sit back down alone.", "effects": {"essence": -3}}},
+    {"label": "Keep the tincture ready and rest your eyes", "success": {"text": "You do not sleep, but you close your eyes for a while and feel less afraid.", "effects": {"essence": -1}}}
+   ]
+  },
+  {
+   "id": "arc_parent_ill_end",
+   "title": "The Cough Goes Quiet",
+   "image": "home",
+   "weight": 3,
+   "cooldown_months": 99,
+   "conditions": {"min_age": 25, "max_age": 70, "flag": "parent_ill"},
+   "text": "Spring comes, and {mother} sits in the window with the sun on her face. The cough has stopped. She is thinner and slower, but she asks for her tea and complains about the price of fish.",
+   "choices": [
+    {"label": "Sit with her and tell her about your week", "success": {"text": "You talk until the tea is cold. She listens with her eyes half shut and smiles at the right parts.", "effects": {"clear_flags": ["parent_ill"], "essence": 4, "rep": {"mother": 4}}}},
+    {"label": "Ask her to teach you her recipes while she can", "stat": "intelligence", "difficulty": 5, "success": {"text": "She walks you through the kitchen by memory, hands still sure on the knife. You write it all down.", "effects": {"clear_flags": ["parent_ill"], "skills_xp": {"literacy": 1}, "rep": {"mother": 3}, "add_traits": ["kind"]}}, "failure": {"text": "You keep asking questions half a step early. She sighs and says you will learn it with time.", "effects": {"clear_flags": ["parent_ill"], "rep": {"mother": 2}}}},
+    {"label": "Tell her you are sorry you were not there more", "success": {"text": "She takes your hand and says you were there when it mattered.", "effects": {"clear_flags": ["parent_ill"], "essence": 3, "rep": {"mother": 3}}}}
+   ]
+  },
+  {
+   "id": "arc_guild_start",
+   "title": "The Guild Wants a Voice",
+   "image": "news",
+   "weight": 2,
+   "cooldown_months": 30,
+   "conditions": {"min_age": 25, "max_age": 70},
+   "text": "The old guild warden has died, and the guild needs someone to speak for the small workshops of District 3. At the Copper Pot, three masters are already talking about who should stand.",
+   "choices": [
+    {"label": "Stand for the guild yourself", "stat": "charisma", "difficulty": 6, "success": {"text": "You stand and say a few plain words about fair prices. Heads turn. They ask for your name.", "effects": {"flags": {"guild_vote": true}, "stats": {"charisma": 1}, "essence": 2}}, "failure": {"text": "You stumble through your words, but an old master pats your arm and says he will teach you the rules.", "effects": {"flags": {"guild_vote": true}, "essence": -1}}},
+    {"label": "Support the old master Barrett", "success": {"text": "You shake Barrett's hand and promise to bring the votes of your lane. He writes your name in his little book.", "effects": {"flags": {"guild_vote": true}, "essence": 1, "add_traits": ["loyal"]}}},
+    {"label": "Stay out of guild talk", "success": {"text": "You finish your mug and leave. The talk goes on without you.", "effects": {"essence": 2}}}
+   ]
+  },
+  {
+   "id": "arc_guild_bribe",
+   "title": "A Brass Box",
+   "image": "street",
+   "weight": 3,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 25, "max_age": 70, "flag": "guild_vote"},
+   "text": "A master from the big foundry finds you at the yard. He sets a small brass box on a barrel between you. 'A gift,' he says, 'from people who want a sensible warden.' Inside, there are twenty Cogs.",
+   "choices": [
+    {"label": "Take the box", "success": {"text": "You pocket the Cogs and say nothing. He smiles and walks away.", "effects": {"money": 20, "essence": -1}}},
+    {"label": "Push the box back", "stat": "charisma", "difficulty": 5, "success": {"text": "You slide the box back across the barrel. 'I will be no one's warden,' you say. He shrugs and takes his box away.", "effects": {"add_traits": ["stubborn"], "essence": 2}}, "failure": {"text": "You push too hard and the box tips over, spilling Cogs across the yard. A crowd gathers, and the story spreads before nightfall.", "effects": {"essence": -2, "stats": {"charisma": 1}}}},
+    {"label": "Report him to the guild", "stat": "intelligence", "difficulty": 6, "success": {"text": "You carry the box to the guild office and put it on the table. The clerk writes a careful report and keeps the box.", "effects": {"skills_xp": {"persuasion": 1}, "essence": 2}}, "failure": {"text": "The guild clerk locks your letter in a drawer and says nobody wants a scandal before the vote.", "effects": {"essence": -2}}}
+   ]
+  },
+  {
+   "id": "arc_guild_speech",
+   "title": "The Speech at the Copper Pot",
+   "image": "news",
+   "weight": 2,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 25, "max_age": 70, "flag": "guild_vote"},
+   "text": "The evening before the vote, every candidate gets one turn to speak in the back room of the Copper Pot. The room smells of ale and hot brass. The foundry men sit in the front row with their arms crossed.",
+   "choices": [
+    {"label": "Speak about fair prices for small benches", "stat": "charisma", "difficulty": 6, "success": {"text": "You name the price of brass and the price of a loaf side by side. The small masters bang on the tables.", "effects": {"stats": {"charisma": 1}, "skills_xp": {"persuasion": 2}, "essence": 2}}, "failure": {"text": "You lose your place in the figures. The foundry men smile at one another.", "effects": {"essence": -2}}},
+    {"label": "Speak about safety at the presses", "stat": "intelligence", "difficulty": 5, "success": {"text": "You read out the names of the two hands lost at the presses last year. Nobody bangs the tables. Nobody speaks.", "effects": {"stats": {"intelligence": 1}, "add_traits": ["brave"], "essence": 1}}, "failure": {"text": "You hurry through the list, and the room's attention drifts.", "effects": {"essence": -1}}},
+    {"label": "Say nothing and watch the others", "success": {"text": "You sit at the back and learn exactly who wants what. Before the night ends, you know how the votes will go.", "effects": {"stats": {"intelligence": 1}, "essence": 1}}}
+   ]
+  },
+  {
+   "id": "arc_guild_end",
+   "title": "The Count of Hands",
+   "image": "news",
+   "weight": 3,
+   "cooldown_months": 99,
+   "conditions": {"min_age": 25, "max_age": 70, "flag": "guild_vote"},
+   "text": "The guild hall is full. The votes go into a tin box, and an old clerk counts them slowly at the table with the lamps lit behind him. Someone says your name.",
+   "choices": [
+    {"label": "Accept your part in the guild", "success": {"text": "Whether you stand as warden or as a voice by the door, the guild makes room for you. The small benches have a friend.", "effects": {"clear_flags": ["guild_vote"], "add_traits": ["hardworking"], "skills_xp": {"persuasion": 1}, "money": 15, "essence": 2}}},
+    {"label": "Ask for a fair price on brass for the small benches", "stat": "charisma", "difficulty": 7, "success": {"text": "The new warden agrees to a fixed price for brass for a year. The small masters say your name with respect.", "effects": {"clear_flags": ["guild_vote"], "money": 25, "stats": {"charisma": 1}}}, "failure": {"text": "The new warden says the brass price is the foundry's business. The meeting moves on.", "effects": {"clear_flags": ["guild_vote"], "essence": -2}}},
+    {"label": "Slip out before the result", "success": {"text": "You leave the hall before the clerk finishes counting. On the walk home, a neighbour tells you how it ended.", "effects": {"clear_flags": ["guild_vote"], "essence": 2}}}
+   ]
+  },
+  {
+   "id": "arc_map_start",
+   "title": "The Map with No Name",
+   "image": "news",
+   "weight": 2,
+   "cooldown_months": 30,
+   "conditions": {"min_age": 18, "max_age": 70, "job": ["explorer_recruit", "explorer_officer"]},
+   "text": "In the back of the Explorers' archive, a rolled map falls from a shelf and lands at your feet. It shows a stretch of coastline with a cove that is not in the new charts. An old hand has written 'not found' across it in red ink.",
+   "choices": [
+    {"label": "Copy the map and keep it", "success": {"text": "You copy the lines by lamplight and hide the copy inside your coat. The old map goes back on its shelf.", "effects": {"flags": {"strange_map": true}, "skills_xp": {"literacy": 1}, "essence": 1}}},
+    {"label": "Take the map to the officer on duty", "success": {"text": "The officer looks at the red ink for a long time. 'We stopped searching for that cove,' she says. 'But I will keep your name on it.'", "effects": {"flags": {"strange_map": true}, "stats": {"intelligence": 1}}}},
+    {"label": "Put it back and forget it", "success": {"text": "You push the map back into the dark of the shelf. The dust settles.", "effects": {"essence": 1}}}
+   ]
+  },
+  {
+   "id": "arc_map_boat",
+   "title": "The Boat at the Old Pier",
+   "image": "street",
+   "weight": 3,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 18, "max_age": 70, "flag": "strange_map"},
+   "text": "At the old pier, a fisherman with a patched boat agrees to take you down the coast at dawn. The cove on the map is a day's sail past the last marker stone.",
+   "choices": [
+    {"label": "Go at dawn and steer by the map", "stat": "intelligence", "difficulty": 6, "success": {"text": "You count the headlands as they pass and find the cove exactly where the old hand drew it.", "effects": {"stats": {"intelligence": 1}, "essence": 2, "skills_xp": {"literacy": 1}}}, "failure": {"text": "The headlands all look the same in the morning fog. The fisherman turns the boat back at noon.", "effects": {"essence": -3}}},
+    {"label": "Ask the fisherman about the coast", "stat": "charisma", "difficulty": 6, "success": {"text": "He tells you about a cove his father used to fish, and draws it with a wet finger on the gunwale. It matches the map.", "effects": {"skills_xp": {"persuasion": 1}, "stats": {"charisma": 1}}}, "failure": {"text": "He shakes his head and says there is nothing out there but rocks and seals.", "effects": {"essence": -1}}},
+    {"label": "Pay him extra to wait for the tide", "requires": {"min_money": 10}, "success": {"text": "He waits, and the tide turns fair. You make good time along the cliffs.", "effects": {"money": -10, "essence": 1}}}
+   ]
+  },
+  {
+   "id": "arc_map_fog",
+   "title": "Fog on the Cove",
+   "image": "news",
+   "weight": 2,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 18, "max_age": 70, "flag": "strange_map"},
+   "text": "The cove is real. Grey water, black rocks, and the ribs of an old ship lying in the shallows like the bones of a whale. Something glints in the sand as the water pulls back.",
+   "choices": [
+    {"label": "Climb down to the sand and take it", "stat": "agility", "difficulty": 7, "success": {"text": "You scramble down the wet black rock and pick up a brass compass, its needle still turning.", "effects": {"stats": {"agility": 1}, "skills_xp": {"athletics": 1}, "essence": 1}}, "failure": {"text": "A wave sweeps the ledge. You cling to the rock with wet boots and come away with nothing.", "effects": {"essence": -4}}},
+    {"label": "Mark the spot on the chart first", "stat": "intelligence", "difficulty": 6, "success": {"text": "You take the bearings from two headlands and write them neatly. The cove will not be lost again.", "effects": {"skills_xp": {"literacy": 1}, "stats": {"intelligence": 1}, "essence": 1}}, "failure": {"text": "Salt spray smears the ink across the page. You copy it from memory, half sure.", "effects": {"essence": -2}}},
+    {"label": "Stay in the boat and watch the water", "success": {"text": "You watch the waves come and go over the wreck. In the evening light, you see a second shape under the hull.", "effects": {"essence": 2, "stats": {"intelligence": 1}}}}
+   ]
+  },
+  {
+   "id": "arc_map_end",
+   "title": "What the Map Showed",
+   "image": "news",
+   "weight": 3,
+   "cooldown_months": 99,
+   "conditions": {"min_age": 18, "max_age": 70, "flag": "strange_map"},
+   "text": "Back at the Explorers' Headquarters, you spread the copy on the big table. The officer leans over it and taps the cove with one finger. 'So it is real,' she says.",
+   "choices": [
+    {"label": "Hand over your notes and claim the find", "success": {"text": "The officer enters the cove in the new charts with your name beside it. There is a small purse for a first survey.", "effects": {"clear_flags": ["strange_map"], "money": 30, "skills_xp": {"literacy": 1}, "essence": 2}}},
+    {"label": "Ask to lead the next survey to the cove", "stat": "charisma", "difficulty": 7, "success": {"text": "She writes your name at the top of the survey list. The next ship that sails will carry you.", "effects": {"clear_flags": ["strange_map"], "stats": {"charisma": 1}, "add_traits": ["curious"], "essence": 3}}, "failure": {"text": "She says the next survey needs someone older at the rail. You keep your notes and your hope.", "effects": {"clear_flags": ["strange_map"], "essence": -2}}},
+    {"label": "Keep the compass and say nothing", "success": {"text": "You put the brass compass in your pocket. It is yours, and so is the memory of the grey cove.", "effects": {"clear_flags": ["strange_map"], "add_traits": ["curious"], "essence": 3}}}
+   ]
+  },
+  {
+   "id": "arc_friend_start",
+   "title": "A Knock After Midnight",
+   "image": "home",
+   "weight": 2,
+   "cooldown_months": 30,
+   "conditions": {"min_age": 22, "max_age": 70},
+   "text": "Someone knocks at your door long after the lamps are out. It is an old friend from the lanes, soaked to the skin and breathing hard. 'I did something stupid,' they say. 'The watch is looking for me. Let me stay a night.'",
+   "choices": [
+    {"label": "Let them in and bolt the door", "success": {"text": "They are inside in a moment, dripping on your floor. You put the bolt across the door and hope nobody saw.", "effects": {"flags": {"friend_trouble": true}, "add_traits": ["loyal"], "essence": 1}}},
+    {"label": "Ask what they did before you open the door", "stat": "intelligence", "difficulty": 5, "success": {"text": "They tell you the whole story through the gap in the door. It is bad, but not as bad as you feared.", "effects": {"flags": {"friend_trouble": true}, "stats": {"intelligence": 1}}}, "failure": {"text": "They are too scared to speak straight. You open the door anyway.", "effects": {"flags": {"friend_trouble": true}, "essence": -1}}},
+    {"label": "Send them away", "success": {"text": "You tell them to try the old cellar by the tannery. They nod and vanish into the rain.", "effects": {"essence": -2}}}
+   ]
+  },
+  {
+   "id": "arc_friend_stairs",
+   "title": "Footsteps on the Stairs",
+   "image": "home",
+   "weight": 3,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 22, "max_age": 70, "flag": "friend_trouble"},
+   "text": "Two sets of boots stop outside your door, and a fist knocks hard. 'Watch business!' a voice calls. Behind you, your friend is sitting on the stairs with their head in their hands.",
+   "choices": [
+    {"label": "Say you have not seen them", "stat": "charisma", "difficulty": 6, "success": {"text": "You open the door a crack and yawn in the watchman's face. He looks at your empty room and goes away.", "effects": {"essence": -1, "stats": {"charisma": 1}}}, "failure": {"text": "Your voice shakes. The watchman looks past you at the wet footprints on the floor, and you have to talk twice as hard to send him away.", "effects": {"essence": -4}}},
+    {"label": "Offer the watchmen a bribe", "requires": {"min_money": 12}, "success": {"text": "You slip twelve Cogs into the first man's palm. He studies the ceiling and says they will check the next lane.", "effects": {"money": -12, "essence": 1}}},
+    {"label": "Stand in the doorway and say nothing", "stat": "strength", "difficulty": 6, "success": {"text": "You plant yourself in the frame and do not move. The two watchmen look at each other and decide the lane can wait.", "effects": {"stats": {"strength": 1}, "essence": -1}}, "failure": {"text": "One of them shoves the door hard. You hold it, barely, and take a bruise for it.", "effects": {"essence": -4}}}
+   ]
+  },
+  {
+   "id": "arc_friend_saw",
+   "title": "The Neighbour Who Saw",
+   "image": "street",
+   "weight": 2,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 22, "max_age": 70, "flag": "friend_trouble"},
+   "text": "The neighbour from across the landing stops you by the pump. She does not look angry. 'I saw the rain on your floor that night,' she says quietly. 'The watch has been asking.'",
+   "choices": [
+    {"label": "Ask her to keep it quiet", "stat": "charisma", "difficulty": 6, "success": {"text": "You speak low and plain about loyalty and old friends. She nods slowly and goes back inside.", "effects": {"essence": 1, "skills_xp": {"persuasion": 1}}}, "failure": {"text": "She says she will not lie to the watch. You go back inside with a cold feeling.", "effects": {"essence": -3}}},
+    {"label": "Give her a small gift for her trouble", "requires": {"min_money": 8}, "success": {"text": "She takes the Cogs with a sigh and says she never saw anything.", "effects": {"money": -8}}},
+    {"label": "Tell her the whole truth", "success": {"text": "She listens, then says her own son once needed a door to hide behind. She will keep quiet.", "effects": {"essence": 2, "add_traits": ["kind"]}}}
+   ]
+  },
+  {
+   "id": "arc_friend_end",
+   "title": "The Lane at Dawn",
+   "image": "street",
+   "weight": 3,
+   "cooldown_months": 99,
+   "conditions": {"min_age": 22, "max_age": 70, "flag": "friend_trouble"},
+   "text": "By the next week the watch has found no one, and the search moves to another district. Your friend stands at the door with a coat and a small bag. 'I am leaving the city for a while,' they say.",
+   "choices": [
+    {"label": "Walk them to the road and wish them well", "success": {"text": "You walk out to the last marker stone. They clasp your hand hard, and then they are gone down the coast road.", "effects": {"clear_flags": ["friend_trouble"], "add_traits": ["loyal"], "essence": 4}}},
+    {"label": "Give them what Cogs you can spare", "requires": {"min_money": 10}, "success": {"text": "You press ten Cogs into their hand. They cannot speak, and walk away quickly.", "effects": {"clear_flags": ["friend_trouble"], "money": -10, "essence": 5, "add_traits": ["kind"]}}},
+    {"label": "Tell them to pay back what they owe the watch", "stat": "charisma", "difficulty": 6, "success": {"text": "You talk them into staying and paying the fine. They do, and the matter is finished.", "effects": {"clear_flags": ["friend_trouble"], "stats": {"charisma": 1}, "essence": 2}}, "failure": {"text": "They laugh and say the watch can come and get them. They leave all the same.", "effects": {"clear_flags": ["friend_trouble"], "essence": -1}}}
+   ]
+  },
+  {
+   "id": "arc_apprentice_start",
+   "title": "A Young Worker at the Bench Door",
+   "image": "workshop",
+   "weight": 2,
+   "cooldown_months": 30,
+   "conditions": {"min_age": 26, "max_age": 70, "job": ["journeyman"]},
+   "text": "A young worker stands at the workshop door with a bundle of tools and a letter from the school. They want to learn the trade, and they ask for you by name. The other masters say the bench is too small for two.",
+   "choices": [
+    {"label": "Take them on", "success": {"text": "You clear a corner of the bench and set out the tools you do not use. They thank you three times before noon.", "effects": {"flags": {"my_apprentice": true}, "add_traits": ["kind"], "essence": 2}}},
+    {"label": "Set them a trial task first", "stat": "intelligence", "difficulty": 6, "success": {"text": "You hand them a set of drawings full of mistakes. They find most of them and explain the rest. You take them on.", "effects": {"flags": {"my_apprentice": true}, "stats": {"intelligence": 1}}}, "failure": {"text": "They stare at the drawings and get most of them wrong. You take them on anyway, with a sigh.", "effects": {"flags": {"my_apprentice": true}, "essence": -1}}},
+    {"label": "Send them to another bench", "success": {"text": "You point them to old Barrett across the lane. They go with a polite nod.", "effects": {"essence": 1}}}
+   ]
+  },
+  {
+   "id": "arc_apprentice_mistake",
+   "title": "The Wasted Brass",
+   "image": "workshop",
+   "weight": 3,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 26, "max_age": 70, "flag": "my_apprentice"},
+   "text": "Your apprentice has cut a whole plate of brass to the wrong measure. The piece is ruined, and it cost good Cogs. They stand very still and wait for you to shout.",
+   "choices": [
+    {"label": "Show them how to measure again", "stat": "charisma", "difficulty": 6, "success": {"text": "You take the rule and show them the trick with the thumb and the line. They get it the second time.", "effects": {"skills_xp": {"crafting": 1}, "stats": {"charisma": 1}, "essence": 2}}, "failure": {"text": "Your patience runs thin halfway through. They flinch and learn nothing new.", "effects": {"essence": -2}}},
+    {"label": "Make them pay for the plate", "success": {"text": "They hand over what little they have without a word. The bench is quiet for the rest of the day.", "effects": {"money": 5, "essence": -1}}},
+    {"label": "Take the loss yourself and say nothing", "success": {"text": "You throw the plate on the scrap heap and start again. They work harder after that.", "effects": {"money": -10, "add_traits": ["kind"], "essence": 1}}}
+   ]
+  },
+  {
+   "id": "arc_apprentice_laugh",
+   "title": "The Other Masters Laugh",
+   "image": "workshop",
+   "weight": 2,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 26, "max_age": 70, "flag": "my_apprentice"},
+   "text": "At the guild dinner, the other masters tease you about your apprentice. 'Teaching the trade for free,' one says. 'Giving away your bread.' Your apprentice sits two seats down and studies the table.",
+   "choices": [
+    {"label": "Say the apprentice is worth more than the lot of them", "stat": "charisma", "difficulty": 6, "success": {"text": "You say it calmly and plainly. The table goes quiet, then laughs at the other master.", "effects": {"stats": {"charisma": 1}, "essence": 2}}, "failure": {"text": "You say it too hotly, and the laugh turns on you.", "effects": {"essence": -2}}},
+    {"label": "Laugh it off", "success": {"text": "You raise your mug and say the trade needs more hands than faces. The evening moves on.", "effects": {"essence": 1}}},
+    {"label": "Leave the dinner early with your apprentice", "success": {"text": "You walk out together. On the way home you tell them what you really think of the other masters.", "effects": {"add_traits": ["loyal"], "essence": 2}}}
+   ]
+  },
+  {
+   "id": "arc_apprentice_end",
+   "title": "Your Name on the Piece",
+   "image": "workshop",
+   "weight": 3,
+   "cooldown_months": 99,
+   "conditions": {"min_age": 26, "max_age": 70, "flag": "my_apprentice"},
+   "text": "A season later, your apprentice finishes a piece on their own: a small brass valve, tight and clean. The buyer turns it over and asks whose hands made it. Your apprentice looks at you.",
+   "choices": [
+    {"label": "Say their name", "stat": "charisma", "difficulty": 5, "success": {"text": "You give the buyer your apprentice's name. The buyer smiles and asks for two more.", "effects": {"clear_flags": ["my_apprentice"], "stats": {"charisma": 1}, "essence": 3, "skills_xp": {"crafting": 1}}}, "failure": {"text": "The buyer is not listening closely. Your apprentice lowers their eyes, and you say it again, louder.", "effects": {"clear_flags": ["my_apprentice"], "essence": 1}}},
+    {"label": "Say the bench made it", "success": {"text": "You say it came from your bench, where both of you work. The apprentice hides a smile.", "effects": {"clear_flags": ["my_apprentice"], "add_traits": ["kind"], "essence": 2}}},
+    {"label": "Ask the guild to mark the apprentice a journeyman", "stat": "intelligence", "difficulty": 6, "success": {"text": "The guild man checks the valve himself and writes the letter. Your apprentice is a journeyman.", "effects": {"clear_flags": ["my_apprentice"], "skills_xp": {"persuasion": 1}, "add_traits": ["hardworking"], "essence": 3}}, "failure": {"text": "The guild man says the rule demands three years. You let your apprentice down gently.", "effects": {"clear_flags": ["my_apprentice"], "essence": -1}}}
+   ]
+  },
+  {
+   "id": "arc_hd_paper_start",
+   "title": "The Clerk's Window",
+   "image": "news",
+   "weight": 3,
+   "cooldown_months": 30,
+   "conditions": {"min_age": 18, "max_age": 70, "species": "half_demon", "min_year": 605},
+   "text": "The guild office has a new rule: every worker in the district must carry a work paper with their species wrote on it. The clerk at the window frowns at your horns. 'Half-Demons need two stamps,' she says. 'And a witness.'",
+   "choices": [
+    {"label": "Ask what the stamps cost", "stat": "charisma", "difficulty": 6, "success": {"text": "She lowers her voice and tells you which stamp can be had cheaply from the man at the back desk. She writes your name down.", "effects": {"flags": {"hd_adult_paper": true}, "stats": {"charisma": 1}, "essence": 1}}, "failure": {"text": "She repeats the fee loud enough for the whole queue: 'The full price, for your kind.' You take a step back.", "effects": {"flags": {"hd_adult_paper": true}, "essence": -2}}},
+    {"label": "Pay the full fee", "requires": {"min_money": 20}, "success": {"text": "You put the Cogs on the counter. She stamps the paper once, twice, and slides it over.", "effects": {"flags": {"hd_adult_paper": true}, "money": -20, "essence": 1}}},
+    {"label": "Walk out and work without a paper", "success": {"text": "You leave the queue. The rule is written down, but so far it is only paper.", "effects": {"flags": {"hd_adult_paper": true}, "add_traits": ["stubborn"], "essence": -1}}}
+   ]
+  },
+  {
+   "id": "arc_hd_paper_queue",
+   "title": "The Long Queue",
+   "image": "street",
+   "weight": 3,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 18, "max_age": 70, "flag": "hd_adult_paper"},
+   "text": "Word goes round that the guild office is taking witness names on Ninth Day only, and the queue starts before dawn. Half-Demons stand at the back of it, separated from the rest by a rope.",
+   "choices": [
+    {"label": "Wait in line all morning", "success": {"text": "You stand from dark until noon. When you reach the window, the clerk takes your name and gives you a chit.", "effects": {"essence": -3, "add_traits": ["stubborn"]}}},
+    {"label": "Ask a Human neighbour to stand witness for you", "stat": "charisma", "difficulty": 6, "success": {"text": "Old Marta from the bakery comes to the window with you. 'I have known this one since they were small,' she tells the clerk.", "effects": {"stats": {"charisma": 1}, "essence": 2, "skills_xp": {"persuasion": 1}}}, "failure": {"text": "The neighbour you ask finds an excuse before you finish the sentence. You take your place at the back of the line.", "effects": {"essence": -3}}},
+    {"label": "Sit on the steps and wait for the crowd to thin", "stat": "intelligence", "difficulty": 5, "success": {"text": "Around noon the rope comes down and the queue moves fast. You are out by the afternoon.", "effects": {"stats": {"intelligence": 1}, "essence": 1}}, "failure": {"text": "The office closes at the bell, and you are still on the steps.", "effects": {"essence": -2}}}
+   ]
+  },
+  {
+   "id": "arc_hd_paper_witness",
+   "title": "The Witness",
+   "image": "news",
+   "weight": 2,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 18, "max_age": 70, "flag": "hd_adult_paper"},
+   "text": "The clerk calls your name at last. Beside the window stands a Human official with a ledger and a thin smile. 'A witness must swear you are honest and hardworking,' he says. 'I am sure we can find someone.'",
+   "choices": [
+    {"label": "Ask your old master to swear for you", "stat": "charisma", "difficulty": 7, "success": {"text": "Old Barrett walks to the window without being asked. He swears it in a steady voice, and the official has nothing to say.", "effects": {"stats": {"charisma": 1}, "add_traits": ["loyal"], "essence": 2}}, "failure": {"text": "Your master is ill at home and no other master will come to the window.", "effects": {"essence": -3}}},
+    {"label": "Swear to it yourself", "success": {"text": "You put your hand on the ledger and say it plainly, looking the official in the eye. He marks the page and moves on.", "effects": {"add_traits": ["brave"], "essence": -1}}},
+    {"label": "Offer the official a fee to sign it himself", "requires": {"min_money": 15}, "success": {"text": "He signs with a flourish and pockets the fee. The stamp comes down on your paper.", "effects": {"money": -15, "essence": 1}}}
+   ]
+  },
+  {
+   "id": "arc_hd_paper_end",
+   "title": "The Paper in Your Pocket",
+   "image": "workshop",
+   "weight": 3,
+   "cooldown_months": 99,
+   "conditions": {"min_age": 18, "max_age": 70, "flag": "hd_adult_paper"},
+   "text": "The work paper is stamped and folded in your coat. It says what you are, in small letters, next to your name. At the workshop, the foreman looks at it, then at you, then nods toward your bench.",
+   "choices": [
+    {"label": "Keep it folded and get to work", "success": {"text": "You put the paper away and take up your tools. The bench is warm, and the work is yours.", "effects": {"clear_flags": ["hd_adult_paper"], "skills_xp": {"crafting": 1}, "essence": 2}}},
+    {"label": "Show it proudly to the whole shop", "success": {"text": "You hold the paper up where everyone can see it. A few hands stop. An old worker nods slowly, and then another.", "effects": {"clear_flags": ["hd_adult_paper"], "add_traits": ["brave"], "stats": {"charisma": 1}, "essence": 2}}},
+    {"label": "Ask the foreman to note it in the ledger too", "stat": "intelligence", "difficulty": 5, "success": {"text": "He writes your name in the pay ledger himself, paper and all. Nobody can say you were not on the books.", "effects": {"clear_flags": ["hd_adult_paper"], "stats": {"intelligence": 1}, "money": 5}}, "failure": {"text": "He says the ledger is his business. You let it go and go back to work.", "effects": {"clear_flags": ["hd_adult_paper"], "essence": -1}}}
+   ]
+  },
+  {
+   "id": "arc_pension_start",
+   "title": "The Pension Paper",
+   "image": "news",
+   "weight": 2,
+   "cooldown_months": 30,
+   "conditions": {"min_age": 55, "max_age": 70},
+   "text": "A letter arrives from the guild with a seal on it. After thirty years of work, it says, a hand may claim a small pension. The clerk at the hall will need proof of your years at the bench.",
+   "choices": [
+    {"label": "Go to the hall to claim it", "success": {"text": "You put on your good coat and walk to the guild hall. The clerk looks tired, but he waves you to a chair.", "effects": {"flags": {"pension_claim": true}, "essence": 1}}},
+    {"label": "Ask a younger worker to help you with the papers", "stat": "charisma", "difficulty": 5, "success": {"text": "A young hand from the lane reads the letter aloud and writes down the dates for you. You march to the hall together.", "effects": {"flags": {"pension_claim": true}, "stats": {"charisma": 1}, "essence": 1}}, "failure": {"text": "The young worker is too busy and forgets. You go to the hall alone and read the letter twice on the way.", "effects": {"flags": {"pension_claim": true}, "essence": -1}}},
+    {"label": "Put the letter in a drawer", "success": {"text": "You fold the letter away and think about other things for a while.", "effects": {"essence": 1, "stats": {"intelligence": 1}}}}
+   ]
+  },
+  {
+   "id": "arc_pension_file",
+   "title": "The Clerk Who Lost the File",
+   "image": "news",
+   "weight": 3,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 55, "max_age": 70, "flag": "pension_claim"},
+   "text": "The clerk shuffles through a drawer of yellow papers and frowns. 'I have your name,' he says, 'but not your years. The record of your first workshop is missing.'",
+   "choices": [
+    {"label": "Find an old pay slip at home", "stat": "intelligence", "difficulty": 5, "success": {"text": "In a box under the bed you find a pay slip from your first year with the workshop mark in the corner. The clerk accepts it.", "effects": {"stats": {"intelligence": 1}, "essence": 1}}, "failure": {"text": "You turn the whole room over and find only old buttons and a bootlace. The clerk writes 'incomplete' on the page.", "effects": {"essence": -2}}},
+    {"label": "Ask the old hands from your first bench to speak for you", "stat": "charisma", "difficulty": 6, "success": {"text": "Two of them come to the hall, one leaning on a stick, and tell the clerk they remember you well. He writes their names down.", "effects": {"stats": {"charisma": 1}, "essence": 2, "skills_xp": {"persuasion": 1}}}, "failure": {"text": "Only one of them is still alive, and she cannot make the walk to the hall.", "effects": {"essence": -2}}},
+    {"label": "Say your old master would swear for you", "stat": "charisma", "difficulty": 7, "success": {"text": "The clerk sends a boy to the workshop. The letter that comes back has the old master's seal on it.", "effects": {"stats": {"charisma": 1}, "essence": 2}}, "failure": {"text": "The boy comes back with a letter saying your old master died years ago. The room goes quiet.", "effects": {"essence": -3}}}
+   ]
+  },
+  {
+   "id": "arc_pension_hands",
+   "title": "The Other Old Hands",
+   "image": "home",
+   "weight": 2,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 55, "max_age": 70, "flag": "pension_claim"},
+   "text": "At the Copper Pot, three other old hands are arguing about the same letter. None of them has proof either. One of them looks at you. 'We go to the hall together,' she says, 'or not at all.'",
+   "choices": [
+    {"label": "Go together and speak for each other", "success": {"text": "Four old hands climb the steps of the guild hall side by side. The clerk looks at the queue and rubs his eyes.", "effects": {"add_traits": ["loyal"], "essence": 2}}},
+    {"label": "Share the cost of a scribe", "requires": {"min_money": 6}, "success": {"text": "The scribe writes out four statements in a fine clear hand, and each of you signs. The clerk cannot find a fault in them.", "effects": {"money": -6, "essence": 1}}},
+    {"label": "Tell them each must fight their own battle", "success": {"text": "They do not like it. One of them turns her mug slowly on the table and says nothing more to you.", "effects": {"essence": -1}}}
+   ]
+  },
+  {
+   "id": "arc_pension_end",
+   "title": "The First Copper of the Pension",
+   "image": "home",
+   "weight": 3,
+   "cooldown_months": 99,
+   "conditions": {"min_age": 55, "max_age": 70, "flag": "pension_claim"},
+   "text": "The clerk stamps the last page, and the first pension comes in a small cloth bag: forty Cogs, thin and slow. It is not much beside a working wage, but it is yours, and it is every month from now on.",
+   "choices": [
+    {"label": "Put the Cogs away for a quiet winter", "success": {"text": "You hide the bag under a loose board by the stove. That night you sleep like a man with a roof over his head.", "effects": {"clear_flags": ["pension_claim"], "money": 40, "essence": 3}}},
+    {"label": "Buy a good meal at the Copper Pot to celebrate", "requires": {"min_money": 5}, "success": {"text": "You order the best stew they have and eat it slowly by the fire. The innkeeper refuses your coin for the second mug.", "effects": {"clear_flags": ["pension_claim"], "money": 35, "essence": 5}}},
+    {"label": "Share the first bag with the other old hands", "success": {"text": "You put the bag on the table and say the first round is yours. The old hands laugh and bang the bench.", "effects": {"clear_flags": ["pension_claim"], "money": 25, "add_traits": ["cheerful"], "essence": 4}}}
+   ]
+  }
+ ]
+}

@@ -38,7 +38,7 @@ Use these age bands when you write events:
 | Small child | 2–5 | Parents, home, first fears, first chores, small games |
 | Child | 6–12 | School, friends, errands, lessons from parents |
 | Teen | 13–17 | Friends, first work, errands, the Explorers (16+) |
-| Adult | 18+ | Work, money, the city, the Explorers |
+| Adult | 18–70 | Work, money, the city, the Explorers, family, guild, late life |
 
 Age-band rule: an event for ages 0–5 must involve a parent. Give every
 action list at least 5 events for each age 0–18.
@@ -132,6 +132,22 @@ weights, but they can have `"conditions"` (for example `{"species":
 Event pools: every fitting event is queued in a year step (3 for a quiet
 year, 2 for a 3-month step, plus world events). If every fitting event is
 on cooldown, the game reuses one anyway.
+
+## Story arcs
+
+Adult events (ages 18–70) come in short arcs of 4 events in
+`data/events/adult_arcs.json`:
+
+1. `arc_<name>_start` has no `flag` condition. One of its choices sets the
+   arc flag.
+2. Two middle events have `"flag": "<arc flag>"` and move the story on.
+3. `arc_<name>_end` has the same `flag` and clears it with `clear_flags` on
+   every choice, so the arc can start again later.
+
+Arc names: `foreman`, `lender`, `watch`, `storm`, `rival`, `court`,
+`parent_ill`, `guild`, `map`, `friend`, `apprentice`, `hd_paper`,
+`pension`. Every flag that is set must be read by another event (the tests
+check this). Every choice must have an effect on a pass and on a fail.
 
 ## Activity
 

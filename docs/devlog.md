@@ -2,6 +2,32 @@
 
 Short notes about each development step. Newest entry first.
 
+## 2026-12-28 — Adult story arcs (ages 18–70)
+
+Only 3 of 55 events started at age 18, so most adult years repeated the
+same cards. This change adds 52 adult events (107 total) in 13 short story
+arcs in `data/events/adult_arcs.json`: foreman's favour (workshop),
+lender's paper (debt), the lane watch, the storm, the rival shop, the
+wedding, the sick parent, the guild vote, the Explorer map, the friend at
+the door, your own apprentice, the Half-Demon work paper (species
+half_demon, year 605+), and the pension (55+).
+
+- Every arc has 4 events: a start, two middle events, and an end. The start
+  has no flag condition; taking part sets the arc flag. The middle events
+  and the end read the flag with `conditions.flag`. The end clears the flag
+  with `clear_flags` on every choice, so the arc can start again later.
+- Arcs use the existing rules: age limits, job and species conditions,
+  reputation with a parent (`parent_ill`), skill and trait gates, and the
+  skill-check mini-game (difficulties 5–7 for adults).
+- New test `test_adult_arcs`: 40–60 new arc events, all for ages 18–70;
+  each arc has one start, at least two middles, and one end; the flag is
+  set by the start, read by middles, and cleared by the end on every
+  branch; an end event clears its flag when played; middle events stay
+  hidden without the flag and for a teen.
+
+Checks: core tests 3010 checks pass. The new events were checked as data
+and rules only; I did not look at them on screen.
+
 ## 2026-12-28 — Skill-check mini-game, reputation, new time step, Half-Demon thread
 
 Creator feedback after the loop fix: skill checks must be a small mini-game
