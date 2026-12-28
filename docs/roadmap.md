@@ -29,7 +29,7 @@ Each phase ends with something playable and a short devlog entry.
 - Screens: main menu, character creation (name, gender, appearance, age
   0–18), life screen (stats, Essence health, date, age), event card, free
   action menu, ending screen.
-- Minimal content: District 3 start, normal life and money, start year 604.
+- Minimal content: District 3 start, normal life and money, start year 600.
   A few events, including the 6th District Incident (604) as background news.
   3 activity actions. Explorer enrollment from the Work tab (a first, simple
   job test). One hand-written ending.
@@ -45,7 +45,7 @@ Each phase ends with something playable and a short devlog entry.
 - Skills with the six ranks. Skills only unlock choices.
 - 1–3 starting traits. Traits can change over life.
 - Essence as health; injury, illness, and natural death; aging.
-- Calendar from year 604 (fixed Era I start) to about year 850, month by
+- Calendar from year 600 (only start year) to about year 850, month by
   month.
 - **Done when:** all character rules work and are covered by light tests.
 

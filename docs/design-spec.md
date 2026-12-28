@@ -125,18 +125,18 @@ a historical period. Decisions can change the world and persist after death.
   Council hides the Under from everyone, even the military.)
 - **Playable eras:** Era I, Era II, Era III. Era I is built first. The era
   system must allow more eras later (for example a later golden age).
-- **Timeline (CANON, 2026-12-28 round 2):** Playable history runs from year
-  **604** to about **850** (end of Era III). An Era I first character starts
-  in **604 only**, at a player-chosen age from 0 to 18. The last playable
-  year of Era I is the first playable year of Era II. Descendants continue
-  from 604 to about 850. No character can start before 604. (Year 305 stays
-  canon history: steam was harnessed then.) Era II and III details: later.
+- **Timeline (CANON, updated 2026-12-28):** The only start year is **600**.
+  Playable history runs from 600 to about 850 (end of Era III). An Era I
+  first character starts in 600 at a player-chosen age from 0 to 18. The
+  last playable year of Era I is the first playable year of Era II.
+  Descendants continue from 600 to about 850. No character can start before
+  600. (Year 305 stays canon history: steam was harnessed then.) The 6th
+  District Incident stays in 604. Era II and III details: later.
 - **First playable scenario (CONFIRMED):** Start in District 3 (Artisan
-  District), normal life, normal money. The 6th District Incident happens in
-  604; the player in District 3 is not directly affected. The player can
-  enroll in the Explorers from the Work tab.
-  Note to confirm: the creator message says 609 for the Incident, but canon
-  puts the 6th District Incident in 604 (609 is the main story year).
+  District), normal life, normal money, start year 600. The 6th District
+  Incident happens in 604 (four years after the start); the player in
+  District 3 is not directly affected. The player can enroll in the Explorers
+  from the Work tab.
 - **Choosing the era:** The player picks the era. (Era II and III availability:
   decide later. The "random year inside the era" rule is replaced by the
   timeline above for Era I; confirm for later eras.)
@@ -219,6 +219,9 @@ a historical period. Decisions can change the world and persist after death.
 ### J. Development workflow
 - **Version control:** Git on the PC now. GitHub later (private repository)
   when the creator wants online backup.
+- **Git workflow (creator, 2026-12-28):** commit and push to GitHub after
+  each finished change, without asking again. GitHub repo:
+  `DipenciC/Steam-Gate---Life-Simulator`.
 - **Build order:** One thin complete slice first. Then widen system by
   system. (See `docs/roadmap.md`.)
 - **Testing:** Light automated tests for core rules (checks, saving, time,

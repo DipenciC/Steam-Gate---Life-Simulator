@@ -205,19 +205,21 @@ outside the Banished Lands. The player does not choose the spawn point.
 - Under geography and rules: cities, regions, peoples besides humans.
 - What is inside the Gate of Steel besides 100 floors.
 - Name of the Mainland's geography and rules beyond the notes in 10.6.
-- What the public is told about history before 604 (history is unknown for
+- What the public is told about history before 600 (history is unknown for
   the most part).
 - Year 305 (steam harnessed) stays canon HISTORY, but no character can start
-  before 604. (Creator correction, 2026-12-28.)
+  before 600. (Creator, 2026-12-28: the only start year is 600.)
 
 ## 10. Creator lore answers (2026-12-28, second round)
 
 ### 10.1 Timeline and eras
-- Playable history runs from year 604 to about year 850 (end of Era III).
-- A first character in Era I starts in year 604 only. There is no other
-  start year in Era I.
+- Playable history runs from year 600 to about year 850 (end of Era III).
+- The only start year is 600. (Creator, 2026-12-28. This replaces the
+  earlier 604 start.) A first character in Era I starts in year 600 only.
+- The 6th District Incident is in 604, four years after the start. It does
+  not change.
 - The last playable year of Era I is the first playable year of Era II.
-- Play continues with descendants from 604 until the end of Era III
+- Play continues with descendants from 600 until the end of Era III
   (about 850).
 - Era II and Era III details: later.
 
