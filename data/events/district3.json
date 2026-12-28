@@ -1,0 +1,344 @@
+{
+ "events": [
+  {
+   "id": "market_errand",
+   "title": "An Errand for {parent}",
+   "image": "street",
+   "weight": 2,
+   "cooldown_months": 12,
+   "text": "Your {parent} sends you to the market square with a short list and a few Cogs. The stalls are crowded, and a spice seller is shouting about fresh pepper from the coast.",
+   "choices": [
+    {
+     "label": "Help a merchant load a heavy crate",
+     "stat": "strength",
+     "difficulty": 15,
+     "success": {"text": "You lift the crate onto the cart with a grunt. The merchant grins and presses 10 Cogs into your hand.", "effects": {"money": 10, "stats": {"strength": 1}}},
+     "failure": {"text": "The crate slips from your grip and thumps onto the cobbles. The merchant waves you off. Your back aches.", "effects": {"essence": -2}}
+    },
+    {
+     "label": "Bargain with the spice seller",
+     "stat": "charisma",
+     "difficulty": 15,
+     "success": {"text": "You talk the spice seller down on every item on the list and keep the change for yourself.", "effects": {"money": 12, "skills_xp": {"persuasion": 1}}},
+     "failure": {"text": "The spice seller laughs at your offer and turns to the next customer. You pay full price.", "effects": {"money": -5}}
+    },
+    {
+     "label": "Finish the errand quickly and go home",
+     "success": {"text": "You buy everything on the list and hurry home before the steam carts fill the lane.", "effects": {}}
+    }
+   ]
+  },
+  {
+   "id": "stray_dog",
+   "title": "A Stray Dog",
+   "image": "street",
+   "weight": 2,
+   "cooldown_months": 15,
+   "text": "A thin brown dog follows you home along the workshop lane. It looks hungry and keeps its distance from the steam carts.",
+   "choices": [
+    {
+     "label": "Share your bread with it",
+     "requires": {"min_money": 5},
+     "cost_cogs": 5,
+     "success": {"text": "The dog snaps up the bread and then trots beside you all the way home. You call it Rusty.", "effects": {"flags": {"dog_friend": true}, "stats": {"charisma": 1}}}
+    },
+    {
+     "label": "Try to catch it",
+     "stat": "agility",
+     "difficulty": 12,
+     "success": {"text": "You corner the dog by a warm steam pipe and it lets you pet it. You call it Rusty, and it follows you home.", "effects": {"flags": {"dog_friend": true}, "skills_xp": {"athletics": 1}}},
+     "failure": {"text": "The dog darts between the carts. You trip over a loose cobble and scrape your hands.", "effects": {"essence": -1}}
+    },
+    {
+     "label": "Shoo it away",
+     "success": {"text": "You wave your arms and the dog slinks back into the fog. You feel a little bad about it.", "effects": {}}
+    }
+   ]
+  },
+  {
+   "id": "street_thugs",
+   "title": "Thugs in the Lane",
+   "image": "street",
+   "weight": 3,
+   "cooldown_months": 18,
+   "conditions": {"min_age": 12},
+   "text": "Two rough men block the narrow lane behind the workshops. One spins a short iron bar in his hand. 'Purse or teeth,' he says.",
+   "choices": [
+    {
+     "label": "Hand over your coin purse",
+     "success": {"text": "You hand over everything in your pockets. The men laugh and walk off with your Cogs.", "effects": {"money": -20, "flags": {"robbed": true}}}
+    },
+    {
+     "label": "Run",
+     "stat": "agility",
+     "difficulty": 18,
+     "success": {"text": "You duck under the iron bar and sprint down the lane. The men's curses fade behind you.", "effects": {"stats": {"agility": 1}}},
+     "failure": {"text": "You stumble on the wet cobbles. A boot catches your ribs before you scramble away.", "effects": {"essence": -6, "add_traits": ["cautious"]}}
+    },
+    {
+     "label": "Defend yourself",
+     "requires": {"skill": {"swordsmanship": 1}},
+     "stat": "strength",
+     "difficulty": 20,
+     "success": {"text": "You stand your ground. One man swings, you step inside the blow and hit back hard. They run. The lane will remember your name.", "effects": {"stats": {"strength": 1}, "add_traits": ["brave"]}},
+     "failure": {"text": "The iron bar finds your shoulder and the world goes white for a moment. They leave you on the cobbles with your purse still in your pocket.", "effects": {"essence": -10}}
+    }
+   ]
+  },
+  {
+   "id": "workshop_short",
+   "title": "Short-Handed at the Workshop",
+   "image": "workshop",
+   "weight": 2,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 12},
+   "text": "The foreman of the workshop next door is one pair of hands short. He offers {name} a few Cogs for an afternoon of hauling and filing.",
+   "choices": [
+    {
+     "label": "Haul and carry",
+     "stat": "strength",
+     "difficulty": 16,
+     "success": {"text": "You haul crates until your arms burn. The foreman pays you and says to come back any time.", "effects": {"money": 25, "essence": -4, "skills_xp": {"athletics": 1}}},
+     "failure": {"text": "Halfway through the afternoon your legs give out. The foreman lets you sit, but the pay is less.", "effects": {"money": 8, "essence": -6}}
+    },
+    {
+     "label": "Lend a hand at the desk",
+     "stat": "intelligence",
+     "difficulty": 16,
+     "success": {"text": "You sort the order slips and spot a mistake in the ledger. The foreman is impressed.", "effects": {"money": 20, "skills_xp": {"crafting": 2, "literacy": 1}}},
+     "failure": {"text": "The numbers swim on the page. You do your best, and the foreman pays you a little for the effort.", "effects": {"money": 5, "skills_xp": {"crafting": 1}}}
+    },
+    {
+     "label": "Say no and go home",
+     "success": {"text": "You leave the foreman to his problems and spend the afternoon as you like.", "effects": {}}
+    }
+   ]
+  },
+  {
+   "id": "evening_lessons",
+   "title": "Evening Lessons",
+   "image": "home",
+   "weight": 2,
+   "cooldown_months": 18,
+   "conditions": {"min_age": 7},
+   "text": "A retired clerk offers to teach reading, writing, and numbers to the district's children in the evenings. The fee is 15 Cogs for a month of lessons.",
+   "choices": [
+    {
+     "label": "Pay the fee and study hard",
+     "requires": {"min_money": 15},
+     "cost_cogs": 15,
+     "stat": "intelligence",
+     "difficulty": 14,
+     "success": {"text": "Under the clerk's lamp you learn your letters and your sums faster than any child in the room.", "effects": {"skills_xp": {"literacy": 3}, "stats": {"intelligence": 1}}},
+     "failure": {"text": "The letters blur together, but you write your name without a mistake by the end of the month.", "effects": {"skills_xp": {"literacy": 1}}}
+    },
+    {
+     "label": "Read the old books at home instead",
+     "stat": "intelligence",
+     "difficulty": 18,
+     "success": {"text": "You work through a battered book of tales by candlelight. Some of it sticks.", "effects": {"skills_xp": {"literacy": 2}}},
+     "failure": {"text": "The words are too long and the candle burns low. You fall asleep on page one.", "effects": {}}
+    },
+    {
+     "label": "Skip the lessons",
+     "success": {"text": "You have better things to do than sit in a dusty room all evening.", "effects": {}}
+    }
+   ]
+  },
+  {
+   "id": "fever",
+   "title": "A Fever",
+   "image": "home",
+   "weight": 2,
+   "cooldown_months": 24,
+   "conditions": {"min_age": 3},
+   "text": "You wake with a pounding head and a chill in your bones. Your body aches like you hauled a cart uphill.",
+   "choices": [
+    {
+     "label": "Rest in bed for a few days",
+     "success": {"text": "You spend three days under a heap of blankets. By the end, the fever breaks.", "effects": {"essence": -3}}
+    },
+    {
+     "label": "Work through it",
+     "stat": "strength",
+     "difficulty": 20,
+     "success": {"text": "You push through the week on grit alone. The fever fades by itself.", "effects": {"essence": -4, "stats": {"strength": 1}}},
+     "failure": {"text": "You collapse halfway through the day. The fever burns for a week.", "effects": {"essence": -12}}
+    },
+    {
+     "label": "Buy medicine from the apothecary",
+     "requires": {"min_money": 25},
+     "cost_cogs": 25,
+     "success": {"text": "The apothecary's bitter tonic works fast. The fever breaks by morning.", "effects": {"essence": -1}}
+    }
+   ]
+  },
+  {
+   "id": "festival",
+   "title": "The Artisan Festival",
+   "image": "street",
+   "weight": 3,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 5},
+   "text": "Once a year, the workshops of District 3 throw open their doors. Brass lanterns hang across the lane, and the smell of honey cakes fills the air.",
+   "choices": [
+    {
+     "label": "Join the contests",
+     "stat": "charisma",
+     "difficulty": 15,
+     "success": {"text": "You tell a story to the crowd at the pie stall and win a copper medal for it. People remember your face.", "effects": {"stats": {"charisma": 1}, "skills_xp": {"persuasion": 1}}},
+     "failure": {"text": "You freeze in front of the crowd and the joke falls flat. Still, you had fun.", "effects": {}}
+    },
+    {
+     "label": "Eat your fill",
+     "requires": {"min_money": 10},
+     "cost_cogs": 10,
+     "success": {"text": "Honey cakes, roast chestnuts, spiced cider. You leave the festival happy and full.", "effects": {"essence": 5}}
+    },
+    {
+     "label": "Just watch the lanterns",
+     "success": {"text": "You lean on a warm steam pipe and watch the brass lanterns swing. It is a good night.", "effects": {"essence": 3}}
+    }
+   ]
+  },
+  {
+   "id": "parent_ill",
+   "title": "{parent} Falls Ill",
+   "image": "home",
+   "weight": 2,
+   "cooldown_months": 24,
+   "conditions": {"min_age": 10},
+   "text": "Your {parent} has been coughing for weeks. The healer says the workshop air has settled in the lungs, and asks for 30 Cogs for a tonic.",
+   "choices": [
+    {
+     "label": "Pay the healer",
+     "requires": {"min_money": 30},
+     "cost_cogs": 30,
+     "success": {"text": "The tonic does its work. Within a week your {parent} is back on her feet, humming while she works.", "effects": {"flags": {"parent_healed": true}}}
+    },
+    {
+     "label": "Look after {parent} at home",
+     "stat": "intelligence",
+     "difficulty": 15,
+     "success": {"text": "You keep the room warm, brew herb tea, and make your {parent} rest. The cough fades.", "effects": {"stats": {"intelligence": 1}, "skills_xp": {"persuasion": 1}}},
+     "failure": {"text": "You do your best, but you are no healer. The cough hangs on for another month.", "effects": {"essence": -2}}
+    },
+    {
+     "label": "There is nothing you can do",
+     "success": {"text": "You try not to think about it. The coughing goes on in the next room.", "effects": {}}
+    }
+   ]
+  },
+  {
+   "id": "explorer_drive",
+   "title": "Recruits Needed",
+   "image": "news",
+   "weight": 2,
+   "cooldown_months": 24,
+   "conditions": {"min_age": 16, "max_year": 612},
+   "text": "A notice is nailed to the door of the district hall. The Explorers need strong, steady folk from District 3 for a short expedition down the coast road. New recruits are paid and taught.",
+   "choices": [
+    {
+     "label": "Help load the supply carts",
+     "stat": "strength",
+     "difficulty": 15,
+     "success": {"text": "You load crates of rations and rope all morning. The quartermaster pays you and marks your name down.", "effects": {"money": 20, "stats": {"strength": 1}}},
+     "failure": {"text": "A crate of tinned food slips and lands on your foot. You limp home with nothing to show for it.", "effects": {"essence": -3}}
+    },
+    {
+     "label": "Talk to the officer about life as an Explorer",
+     "stat": "charisma",
+     "difficulty": 14,
+     "success": {"text": "The officer tells you stories of the coast road and the mountains beyond. You leave with a dream in your head.", "effects": {"flags": {"explorer_dream": true}, "skills_xp": {"persuasion": 1}}},
+     "failure": {"text": "The officer is too busy to talk. 'Come back when you have something to offer,' she says.", "effects": {}}
+    },
+    {
+     "label": "Walk on by",
+     "success": {"text": "The Explorers can find their recruits elsewhere. You have a life to live.", "effects": {}}
+    }
+   ]
+  },
+  {
+   "id": "broken_gear",
+   "title": "The Broken Gear",
+   "image": "workshop",
+   "weight": 2,
+   "cooldown_months": 15,
+   "conditions": {"min_age": 10},
+   "text": "The great brass gear above the workshop mill has jammed. The foreman swears he has no one to send up the scaffolding. A small crowd gathers to watch.",
+   "choices": [
+    {
+     "label": "Climb up and fix it",
+     "stat": "agility",
+     "difficulty": 18,
+     "success": {"text": "You climb the iron rungs, wedge the gear loose, and the whole mill shudders back to life. The foreman pays you 30 Cogs.", "effects": {"money": 30, "skills_xp": {"crafting": 2}, "stats": {"agility": 1}}},
+     "failure": {"text": "The scaffolding sways. You lose your footing and fall hard onto the boards below.", "effects": {"essence": -8}}
+    },
+    {
+     "label": "Study the gear from the ground",
+     "stat": "intelligence",
+     "difficulty": 15,
+     "success": {"text": "You spot the real problem: a bent tooth jamming the rim. The foreman fixes it in minutes.", "effects": {"skills_xp": {"crafting": 2}, "stats": {"intelligence": 1}}},
+     "failure": {"text": "You stare at the gear until your neck hurts. You cannot see what is wrong with it.", "effects": {}}
+    },
+    {
+     "label": "Watch the foreman work",
+     "success": {"text": "You watch the foreman and his apprentice struggle until dark. It is a lesson in patience.", "effects": {}}
+    }
+   ]
+  },
+  {
+   "id": "lost_wallet",
+   "title": "A Lost Wallet",
+   "image": "street",
+   "weight": 2,
+   "cooldown_months": 24,
+   "conditions": {"min_age": 6},
+   "text": "Something brown lies in the muddy gutter outside the bakery: a leather wallet, heavy with Cogs. The lane is empty.",
+   "choices": [
+    {
+     "label": "Keep it",
+     "success": {"text": "You shake the mud off and pocket the wallet. Forty Cogs, and not a soul saw you.", "effects": {"money": 40, "flags": {"kept_wallet": true}}}
+    },
+    {
+     "label": "Hand it to the guard post",
+     "stat": "charisma",
+     "difficulty": 12,
+     "success": {"text": "The owner, a clockmaker, gets his wallet back and gives you 10 Cogs for your honesty.", "effects": {"money": 10, "skills_xp": {"persuasion": 1}}},
+     "failure": {"text": "The guard takes the wallet with a grunt and no thanks. You never hear what happened to it.", "effects": {}}
+    },
+    {
+     "label": "Leave it in the gutter",
+     "success": {"text": "You step over the wallet and carry on. It is not your problem.", "effects": {}}
+    }
+   ]
+  },
+  {
+   "id": "hard_week",
+   "title": "A Hard Week",
+   "image": "workshop",
+   "weight": 1,
+   "cooldown_months": 12,
+   "text": "The factory chimneys have been smoking all week, and the air in the lane is grey. Everyone is short of breath and shorter of temper.",
+   "choices": [
+    {
+     "label": "Try a joke to lighten the mood",
+     "stat": "charisma",
+     "difficulty": 13,
+     "success": {"text": "Your joke about the foreman's moustache cracks up the whole queue. The lane feels lighter.", "effects": {"stats": {"charisma": 1}, "skills_xp": {"persuasion": 1}}},
+     "failure": {"text": "Your joke lands like a dropped anvil. Someone tells you to mind your own business.", "effects": {}}
+    },
+    {
+     "label": "Buy a round of drinks at the inn",
+     "requires": {"min_money": 20},
+     "cost_cogs": 20,
+     "success": {"text": "The drinks do their work. People clap you on the back and the week gets easier.", "effects": {"stats": {"charisma": 1}}}
+    },
+    {
+     "label": "Keep your head down",
+     "success": {"text": "You finish your errands and stay out of trouble until the smoke clears.", "effects": {}}
+    }
+   ]
+  }
+ ]
+}

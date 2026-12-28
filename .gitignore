@@ -1,1 +1,4 @@
 .freebuff/
+tools/
+.godot/
+*.tmp

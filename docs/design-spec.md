@@ -337,9 +337,23 @@ Skills only gate choices. Stats only set the roll.
 
 ## 6. Development progress
 
-- Interview: Topics A–J complete. Topic F and a few small points remain open.
-  Roadmap: `docs/roadmap.md`. Stage 1 (design) is near done. Stage 2
-  (development) not authorized yet. Lore document received (partial).
+- Stage 1 (design): complete. Interview topics A–J recorded. A few small
+  points remain open (see section 3).
+- Stage 2 (development): started 2026-12-28 by creator go-ahead.
+- Godot 4.8-stable installed at `tools/godot/` (not in git). Fonts: Cinzel
+  and Lora (OFL).
+- Phase 1 (thin slice): built and tested. See `docs/devlog.md` and
+  `docs/roadmap.md`. Details: character creation (name, gender, look, age
+  0–18), District 3 start year 600, random species (Human or Half-Demon),
+  balanced stat caps, 1–3 traits, month advance, event cards (12 events plus
+  the 6th District Incident world event in April 604), stat-check rolls,
+  skill-gated choices, 3 activity actions plus 3 contact actions, 8 tabs,
+  Explorer enrollment in Work, 7 activities, 5 market items, 4 hand-written
+  endings, autosave plus 3 slots. Core tests: 791 checks pass. UI checked
+  with 14 screenshots (tests/ui_shots.gd).
+- Not yet: Under play (Phase 4–5), heir/new character in the same world
+  (Phase 7), AI placeholder event images (the image service was busy; drawn
+  placeholders are used), extra origins and Eras II–III.
 
 ## 7. Known limitations
 
@@ -350,3 +364,24 @@ Skills only gate choices. Stats only set the roll.
 - Start with text and menus, add illustrations later. (Agreed under Topic A.)
 - Stat name "Attunement" for the Essence stat. (Agreed under Topic D.)
 - Health value = character's Essence amount. (Agreed under Topic D.)
+- Thin slice rules used in the build (PROPOSAL, creator can change):
+  - Stat check: chance = clamp(50 + stat - difficulty, 5, 95). Shown only
+    as a risk label (Very likely / Likely / Even chance / Unlikely / Very
+    unlikely).
+  - Starting stats: 0 at birth. Each year of the chosen starting age adds
+    +1 to 2 random stats, up to the cap.
+  - Skill ranks at xp 1 / 4 / 10 / 20 / 35 / 55 (Novice to Grandmaster).
+    XP comes from activities, events, and job training (+1 xp per month per
+    job skill).
+  - Placeholder economy: Workshop Apprentice 300, Journeyman Artisan 520,
+    Explorer Recruit 450, Explorer Officer 750 Cogs/month. Living cost 100
+    Cogs/month from age 16. Starting money 15 Cogs per year of age. Replace
+    with creator numbers later.
+  - Essence: max 100 for everyone. Recovery +1 per month (Human), +3 per
+    month (Half-Demon).
+  - Old age: each birthday, chance = 2% per year over 65 (max 92%).
+  - 6th District Incident event month: April 604 (month is a placeholder;
+    canon gives the year only).
+  - Species roll: 10% Half-Demon, 90% Human. Caps roll 20/40/60/80/100 with
+    total 230-370 and at most one cap of 20.
+  - Parents' names are random (mother and father).

@@ -1,0 +1,73 @@
+extends SceneTree
+
+# UI smoke run: opens the app, visits every screen, and saves screenshots.
+# Run (with a display): Godot --path . -s tests/ui_shots.gd
+
+var out_dir := ""
+
+
+func _initialize() -> void:
+	out_dir = OS.get_environment("TEMP").replace("\\", "/") + "/steamgate_shots"
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	var scene: PackedScene = load("res://scenes/main.tscn")
+	var main = scene.instantiate()
+	get_root().add_child(main)
+	await _settle(4)
+	await _shot("01_menu")
+
+	main.show_creation()
+	await _settle(3)
+	await _shot("02_creation")
+
+	main.game.new_game({
+		"name": "Rowan Vell", "gender": "female", "skin": "fair",
+		"hair_style": "braided", "hair_color": "brown", "accessory": "glasses", "age": 12,
+	}, 1234)
+	main.autosave()
+	main.show_life()
+	await _settle(3)
+	await _shot("03_life_yourlife")
+
+	for t in ["work", "contacts", "activities", "market", "map", "world", "groups"]:
+		main.current_screen._on_tab(t)
+		await _settle(2)
+		await _shot("04_tab_" + t)
+
+	main.current_screen._on_tab("life")
+	await _settle(2)
+	main.current_screen._on_advance()
+	await _settle(3)
+	await _shot("05_event_card")
+	var vis: Array = main.game.visible_choices()
+	if not vis.is_empty():
+		main.current_screen._on_choice(vis[0])
+		await _settle(3)
+		await _shot("06_outcome")
+	main.current_screen._on_continue()
+	await _settle(2)
+
+	main.current_screen._open_menu()
+	await _settle(2)
+	await _shot("07_menu_overlay")
+
+	main.game._apply_effects({"essence": -999}, [])
+	main.show_ending()
+	await _settle(3)
+	await _shot("08_ending")
+
+	print("DONE shots in ", out_dir)
+	quit(0)
+
+
+func _settle(frames: int = 2) -> void:
+	for i in frames:
+		await process_frame
+
+
+func _shot(shot_name: String) -> void:
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var img: Image = get_root().get_texture().get_image()
+	var path: String = out_dir + "/" + shot_name + ".png"
+	var err: int = img.save_png(path)
+	print("shot ", shot_name, " ", img.get_width(), "x", img.get_height(), " err=", err)

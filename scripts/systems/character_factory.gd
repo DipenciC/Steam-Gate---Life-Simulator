@@ -1,0 +1,123 @@
+class_name CharacterFactory
+extends RefCounted
+
+# Rolls everything about a new character that the player does not choose:
+# species, stat caps, traits, childhood growth, money, job, family, origin text.
+
+const CAP_VALUES := [20, 40, 60, 80, 100]
+const FAMILY_NAMES := ["Vell", "Harrow", "Bracken", "Tanner", "Mott", "Crane"]
+const MOTHER_NAMES := ["Mara", "Elsa", "Tilda", "Nora", "Greta", "Anya"]
+const FATHER_NAMES := ["Tobias", "Henrik", "Oswin", "Bram", "Kaspar", "Emil"]
+const START_YEAR := 600
+
+
+static func create(opts: Dictionary, db: ContentDB, rng: GameRNG) -> Dictionary:
+	var age: int = clampi(int(opts.get("age", 0)), 0, 18)
+	var name: String = String(opts.get("name", "")).strip_edges()
+	if name == "":
+		name = "Rowan"
+	var species: String = "half_demon" if rng.next_float() < 0.10 else "human"
+	var caps := _roll_caps(rng)
+
+	# 1 to 3 random traits
+	var trait_ids: Array = []
+	var pool: Array = []
+	for t in db.traits:
+		pool.append(t["id"])
+	var trait_count: int = rng.next_int(1, 3)
+	for i in trait_count:
+		var idx: int = rng.next_int(0, pool.size() - 1)
+		trait_ids.append(pool[idx])
+		pool.remove_at(idx)
+
+	# Stats start at 0. Each year of chosen age adds a little childhood growth.
+	var stats: Dictionary = {}
+	for sid in db.STAT_IDS:
+		stats[sid] = 0
+	for y in age:
+		for k in 2:
+			var sid: String = db.STAT_IDS[rng.next_int(0, 4)]
+			if int(stats[sid]) < int(caps[sid]):
+				stats[sid] = int(stats[sid]) + 1
+
+	var origin: Dictionary = db.origins[0]
+	var origin_text: String = _origin_text(origin, age).replace("{parent}", "mother")
+
+	var ch := {
+		"name": name,
+		"gender": String(opts.get("gender", "female")),
+		"appearance": {
+			"skin": String(opts.get("skin", "fair")),
+			"hair_style": String(opts.get("hair_style", "short")),
+			"hair_color": String(opts.get("hair_color", "brown")),
+			"accessory": String(opts.get("accessory", "none")),
+		},
+		"species": species,
+		"age": age,
+		"birth_year": START_YEAR - age,
+		"birth_month": 1,
+		"origin_id": origin.id,
+		"origin_text": origin_text,
+		"stats": stats,
+		"caps": caps,
+		"essence": {"current": 100, "max": 100},
+		"money_cogs": age * int(origin.get("starting_cogs_per_year", 15)),
+		"traits": trait_ids,
+		"skills": {},
+		"job": _job_for_age(age),
+		"months_in_job": 0,
+		"inventory": {},
+		"flags": {},
+		"decisions": [],
+		"contacts": _make_contacts(rng),
+		"activity_actions_left": 3,
+		"contact_actions_left": 3,
+		"alive": true,
+		"death": {},
+	}
+	return ch
+
+
+static func _roll_caps(rng: GameRNG) -> Dictionary:
+	# Balanced roll: total caps stay in a fair band, and at most one stat may be
+	# very bad (cap 20).
+	var fallback: Dictionary = {}
+	for attempt in 300:
+		var caps: Dictionary = {}
+		var total: int = 0
+		var low_count: int = 0
+		for sid in ContentDB.STAT_IDS:
+			var v: int = CAP_VALUES[rng.next_int(0, CAP_VALUES.size() - 1)]
+			caps[sid] = v
+			total += v
+			if v <= 20:
+				low_count += 1
+		fallback = caps
+		if total >= 230 and total <= 370 and low_count <= 1:
+			return caps
+	return fallback
+
+
+static func _origin_text(origin: Dictionary, age: int) -> String:
+	for band in origin.get("age_texts", []):
+		if age >= int(band.get("min_age", 0)) and age <= int(band.get("max_age", 99)):
+			return String(band.get("text", ""))
+	return String(origin.get("description", ""))
+
+
+static func _job_for_age(age: int) -> String:
+	if age < 6:
+		return "child"
+	if age < 16:
+		return "school"
+	return "apprentice"
+
+
+static func _make_contacts(rng: GameRNG) -> Array:
+	var fam: String = FAMILY_NAMES[rng.next_int(0, FAMILY_NAMES.size() - 1)]
+	var mother: String = MOTHER_NAMES[rng.next_int(0, MOTHER_NAMES.size() - 1)]
+	var father: String = FATHER_NAMES[rng.next_int(0, FATHER_NAMES.size() - 1)]
+	return [
+		{"name": mother + " " + fam, "relation": "Mother", "word": "mother", "gender": "female"},
+		{"name": father + " " + fam, "relation": "Father", "word": "father", "gender": "male"},
+	]

@@ -1,0 +1,53 @@
+{
+ "activities": [
+  {
+   "id": "walk",
+   "name": "Walk the Workshop Lanes",
+   "description": "A slow walk past the steam carts, brass signs, and shop windows of District 3.",
+   "cost_cogs": 0,
+   "effects": {"stats": {"agility": 1}, "skills_xp": {"athletics": 1}}
+  },
+  {
+   "id": "yard",
+   "name": "Train at the Yard",
+   "description": "Lift, run, and sweat at the open yard by the district wall.",
+   "cost_cogs": 10,
+   "effects": {"stats": {"strength": 1}, "skills_xp": {"athletics": 1}}
+  },
+  {
+   "id": "sword",
+   "name": "Practise with a Wooden Sword",
+   "description": "Drill cuts and parries with the old guard at the yard until your arms shake.",
+   "cost_cogs": 15,
+   "effects": {"stats": {"agility": 1}, "skills_xp": {"swordsmanship": 2}}
+  },
+  {
+   "id": "study",
+   "name": "Study at the Reading Room",
+   "description": "Letters, numbers, and ledgers by lamplight.",
+   "cost_cogs": 20,
+   "effects": {"stats": {"intelligence": 1}, "skills_xp": {"literacy": 1}}
+  },
+  {
+   "id": "craft",
+   "name": "Work the Brass Bench",
+   "description": "File, fit, and polish gears at an open bench in a friendly workshop.",
+   "cost_cogs": 10,
+   "effects": {"skills_xp": {"crafting": 2}}
+  },
+  {
+   "id": "restaurant",
+   "name": "Eat at the Copper Pot",
+   "description": "A hot meal and a seat by the window.",
+   "cost_cogs": 40,
+   "effects": {"stats": {"charisma": 1}, "essence": 6}
+  },
+  {
+   "id": "rest",
+   "name": "Rest at Home",
+   "description": "Sleep early, eat well, and let your body mend.",
+   "cost_cogs": 0,
+   "effects": {"essence": 8}
+  }
+ ]
+}

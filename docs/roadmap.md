@@ -1,6 +1,7 @@
 # Steam Gate — Life Simulator: Development Roadmap
 
-Status: PROPOSAL for the creator to approve or change. Stage 2 has not started.
+Status: approved by the creator (2026-12-28). Stage 2 started. Phase 1 is done.
+See docs/devlog.md for what was built.
 Last updated: 2026-12-28
 
 This roadmap is based on the decisions in `docs/design-spec.md`.

@@ -1,0 +1,9 @@
+{
+ "items": [
+  {"id": "bread", "name": "Loaf of Bread", "description": "Fresh from the bakery on the corner.", "price_cogs": 5},
+  {"id": "notebook", "name": "Notebook", "description": "For notes, sketches, and sums.", "price_cogs": 30},
+  {"id": "cloak", "name": "Warm Cloak", "description": "Wool thick enough for Steam Gate fog.", "price_cogs": 120},
+  {"id": "toolkit", "name": "Tool Set", "description": "A small box of files, pliers, and brass screws.", "price_cogs": 150},
+  {"id": "lucky_gear", "name": "Lucky Brass Gear", "description": "A tiny gear on a string. The merchant swears it brings luck.", "price_cogs": 50}
+ ]
+}

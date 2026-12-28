@@ -1,0 +1,11 @@
+{
+ "ranks": ["Novice", "Apprentice", "Adept", "Expert", "Master", "Grandmaster"],
+ "thresholds": [1, 4, 10, 20, 35, 55],
+ "skills": [
+  {"id": "athletics", "name": "Athletics"},
+  {"id": "crafting", "name": "Crafting"},
+  {"id": "literacy", "name": "Literacy"},
+  {"id": "persuasion", "name": "Persuasion"},
+  {"id": "swordsmanship", "name": "Swordsmanship"}
+ ]
+}

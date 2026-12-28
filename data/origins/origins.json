@@ -1,0 +1,16 @@
+{
+ "origins": [
+  {
+   "id": "district3",
+   "name": "The Artisan District",
+   "district": 3,
+   "description": "District 3 is the humming heart of Steam Gate's craft. Its lanes are lined with workshops, brass signs, and the steady clang of hammers. The people here are neither rich nor poor. They work with their hands, pay their rent, and keep the city running.",
+   "starting_cogs_per_year": 15,
+   "age_texts": [
+    {"min_age": 0, "max_age": 5, "text": "You are a small child in District 3. Your family lives above a workshop, and the smell of warm oil and hot metal fills every day. Your {parent} keeps you close to the lane."},
+    {"min_age": 6, "max_age": 11, "text": "You are growing up in District 3. You go to the district school in the mornings and run errands in the lanes after that. The workshops tempt you with their sparks and gears."},
+    {"min_age": 12, "max_age": 18, "text": "You are young in District 3, old enough to help out and eager to make something of yourself. The workshops, the Explorers, and the wide roads out of the district all call to you."}
+   ]
+  }
+ ]
+}

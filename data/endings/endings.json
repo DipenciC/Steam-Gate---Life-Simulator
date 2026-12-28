@@ -1,0 +1,28 @@
+{
+ "endings": [
+  {
+   "id": "old_age",
+   "cause": "old_age",
+   "title": "A Long Life in the Artisan District",
+   "text": "{name} lived {age} years in the steam and brass of Steam Gate. The workshops of District 3 knew {name} well: the steady hands, the small kindnesses, the debts paid and the stories told. At the end, {name} sat by the window with a cup of tea and watched the evening smoke rise over the roofs. It was an ordinary life, and it was enough."
+  },
+  {
+   "id": "worn_out",
+   "cause": "essence",
+   "title": "The Body Gives Way",
+   "text": "{name} lived {age} years. The body was worn thin by work and sickness, and in the end the Essence could no longer stay. {name} died at home in District 3, with the smell of hot metal in the air and the sound of hammers from the lane. The city went on. It always does."
+  },
+  {
+   "id": "violent",
+   "cause": "violent",
+   "title": "A Violent End",
+   "text": "{name} lived {age} years. The streets of Steam Gate are never truly safe, and {name} learned it the hard way. The life ended suddenly, in a dark lane or a bad fight, far from a warm room and a quiet end. Those who knew {name} remembered the good parts."
+  },
+  {
+   "id": "general",
+   "cause": "any",
+   "title": "A Life in Steam Gate",
+   "text": "{name} lived {age} years in the great brass city. Whatever came, {name} kept going: working, learning, and living among the steam and the smoke. The city does not remember everyone. But the people who knew {name} do."
+  }
+ ]
+}

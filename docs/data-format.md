@@ -1,0 +1,167 @@
+# Data Format Guide (JSON)
+
+All game content is in `data/` as JSON text files. The game reads them at
+start. You can add or edit content without touching code for simple changes.
+
+## Where files live
+
+| File | Content |
+| --- | --- |
+| `data/events/district3.json` | Random events (year 600+, District 3) |
+| `data/world/world_events.json` | Fixed world events on a date (year + month) |
+| `data/activities/activities.json` | Activities tab actions |
+| `data/market/items.json` | Market items |
+| `data/traits/traits.json` | Traits |
+| `data/jobs/jobs.json` | Work paths, pay, promotion |
+| `data/endings/endings.json` | Hand-written endings |
+| `data/origins/origins.json` | Origin text by age band |
+| `data/skills.json` | Skill names, rank names, xp thresholds |
+| `data/strings.json` | Interface text |
+
+Event pictures: put `<image>.jpg` or `.png` in
+`assets/images/events/`. The event field `"image"` names the file
+(`street`, `workshop`, `home`, `news` today). If no file exists, a drawn
+placeholder is shown.
+
+## Event
+
+```json
+{
+  "id": "unique_id",
+  "title": "An Errand for {parent}",
+  "image": "street",
+  "weight": 2,
+  "cooldown_months": 12,
+  "conditions": {"min_age": 12, "max_age": 60, "min_year": 600,
+                  "max_year": 612, "species": "half_demon",
+                  "job": ["apprentice"], "trait": "brave",
+                  "flag": "some_flag", "not_flag": "other_flag",
+                  "month": 4, "months": [4, 5]},
+  "text": "Body text. You can use {name}, {parent}, and {age}.",
+  "choices": [ ... ]
+}
+```
+
+- `weight`: higher = more likely to be picked. `cooldown_months`: months
+  before the event can appear again (default 12).
+- `conditions`: all fields are optional; every listed one must be true.
+- Placeholders: `{name}` = character name, `{parent}` = "mother" (mother
+  is used for every event), `{age}` = character age.
+
+## Choice
+
+```json
+{
+  "label": "Try to catch it",
+  "requires": {"min_money": 5, "skill": {"swordsmanship": 1}, "trait": "brave"},
+  "cost_cogs": 5,
+  "stat": "agility",
+  "difficulty": 12,
+  "success": {"text": "On success...", "effects": {"essence": 1}},
+  "failure": {"text": "On failure...", "effects": {"essence": -2}}
+}
+```
+
+- No `stat` → the choice always works and uses `success`.
+- `requires`: hide the choice when the character does not meet it.
+  `skill` values are minimum ranks: 1 Novice, 2 Apprentice, 3 Adept,
+  4 Expert, 5 Master, 6 Grandmaster.
+- `cost_cogs`: paid when the choice is picked (also add `min_money` to
+  `requires` so it is hidden without money).
+- Roll: chance = 50 + stat − difficulty, clamped to 5–95%.
+
+## Effects (used in choices and activities)
+
+```json
+{
+  "stats": {"strength": 1},
+  "skills_xp": {"athletics": 2},
+  "essence": -5,
+  "money": 20,
+  "flags": {"saw_incident": true},
+  "add_traits": ["brave"],
+  "remove_traits": ["lazy"],
+  "job": "explorer_recruit",
+  "death": true,
+  "death_cause": "violent"
+}
+```
+
+All fields are optional. Stats stop at the character's cap. Essence stops at
+0 (death) and at max. Money stops at 0. `death_cause` values used by endings:
+`old_age`, `essence`, `violent` (anything else uses the `any` ending).
+
+## World event
+
+Same as an event, plus `"year"` and `"month"` (1–12), and an optional
+`"news_text"` that goes to the World tab timeline. World events have no
+weights or conditions.
+
+## Activity
+
+```json
+{"id": "walk", "name": "Walk...", "description": "...",
+ "cost_cogs": 0, "effects": {"stats": {"agility": 1}}}
+```
+Each activity costs 1 activity action. Blocked if Cogs are too low.
+
+## Item
+
+```json
+{"id": "bread", "name": "Loaf of Bread", "description": "...", "price_cogs": 5}
+```
+Buying costs Cogs only (no action). Bought items show in the "Owned" view.
+
+## Trait
+
+```json
+{"id": "brave", "name": "Brave", "description": "Fear does not stop you for long."}
+```
+Choices can require a trait. Events can add or remove traits.
+
+## Job path
+
+```json
+{"id": "apprentice", "name": "Workshop Apprentice", "min_age": 16,
+ "income_cogs": 300, "raises": ["strength", "agility"], "skills": ["crafting"],
+ "promote_after_months": 18, "requires_skill": {"crafting": 2},
+ "next": ["journeyman"]}
+```
+- `skills`: +1 xp each per month while in the job.
+- Promotion happens on a month advance when months and skills are met; the
+  job's first `next` entry is the promotion target. Its `raises` stats get
+  +2 on promotion.
+
+## Ending
+
+```json
+{"id": "old_age", "cause": "old_age", "title": "...", "text": "..."}
+```
+`cause` matches the death cause. One ending should use `"any"` as fallback.
+Placeholders: `{name}`, `{age}`, `{job}`.
+
+## Origin
+
+```json
+{"id": "district3", "name": "The Artisan District", "district": 3,
+ "description": "...", "starting_cogs_per_year": 15,
+ "age_texts": [{"min_age": 0, "max_age": 5, "text": "..."}]}
+```
+Age text uses `{parent}` (filled with "mother" at creation).
+
+## Skills
+
+`ranks`: six rank names. `thresholds`: xp needed for each rank in order.
+A skill with 0 xp is "not learned".
+
+## Interface text
+
+`data/strings.json` maps short keys to text. Keys used with numbers contain
+`%d` or `%s` placeholders (Godot format). Missing keys show the key itself.
+
+## Rules of thumb
+
+- Every `id` must be unique and is used in save files for cooldowns. Do not
+  rename an id after release; add a new entry instead.
+- Keep JSON valid: double quotes, commas between items, no comments.
+- After editing data, run the game or the tests to check for errors.

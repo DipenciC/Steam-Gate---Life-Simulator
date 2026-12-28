@@ -1,0 +1,16 @@
+{
+ "traits": [
+  {"id": "brave", "name": "Brave", "description": "Fear does not stop you for long."},
+  {"id": "cautious", "name": "Cautious", "description": "You look before you leap."},
+  {"id": "curious", "name": "Curious", "description": "You always ask why."},
+  {"id": "kind", "name": "Kind-hearted", "description": "You help when you can."},
+  {"id": "loyal", "name": "Loyal", "description": "You stand by your friends."},
+  {"id": "stubborn", "name": "Stubborn", "description": "You do not back down."},
+  {"id": "quick", "name": "Quick-thinking", "description": "Your mind moves fast."},
+  {"id": "hardworking", "name": "Hard-working", "description": "You finish what you start."},
+  {"id": "cheerful", "name": "Cheerful", "description": "You keep a light mood."},
+  {"id": "shy", "name": "Shy", "description": "You speak softly, when you speak at all."},
+  {"id": "hot_tempered", "name": "Hot-tempered", "description": "Your blood runs hot."},
+  {"id": "lazy", "name": "Lazy", "description": "Why hurry?"}
+ ]
+}

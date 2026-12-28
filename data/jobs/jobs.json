@@ -1,0 +1,70 @@
+{
+ "paths": [
+  {
+   "id": "child",
+   "name": "Child at Home",
+   "min_age": 0,
+   "income_cogs": 0,
+   "raises": [],
+   "skills": [],
+   "promote_after_months": 0,
+   "requires_skill": {},
+   "next": []
+  },
+  {
+   "id": "school",
+   "name": "Student",
+   "min_age": 6,
+   "income_cogs": 0,
+   "raises": ["intelligence"],
+   "skills": ["literacy"],
+   "promote_after_months": 0,
+   "requires_skill": {},
+   "next": ["apprentice", "explorer_recruit"]
+  },
+  {
+   "id": "apprentice",
+   "name": "Workshop Apprentice",
+   "min_age": 16,
+   "income_cogs": 300,
+   "raises": ["strength", "agility"],
+   "skills": ["crafting"],
+   "promote_after_months": 18,
+   "requires_skill": {"crafting": 2},
+   "next": ["journeyman"]
+  },
+  {
+   "id": "journeyman",
+   "name": "Journeyman Artisan",
+   "min_age": 16,
+   "income_cogs": 520,
+   "raises": ["intelligence", "charisma"],
+   "skills": ["crafting", "persuasion"],
+   "promote_after_months": 0,
+   "requires_skill": {},
+   "next": []
+  },
+  {
+   "id": "explorer_recruit",
+   "name": "Explorer Recruit",
+   "min_age": 16,
+   "income_cogs": 450,
+   "raises": ["strength", "agility"],
+   "skills": ["athletics", "swordsmanship"],
+   "promote_after_months": 12,
+   "requires_skill": {"athletics": 1},
+   "next": ["explorer_officer"]
+  },
+  {
+   "id": "explorer_officer",
+   "name": "Explorer Officer",
+   "min_age": 16,
+   "income_cogs": 750,
+   "raises": ["strength", "charisma"],
+   "skills": ["athletics", "swordsmanship", "persuasion"],
+   "promote_after_months": 0,
+   "requires_skill": {},
+   "next": []
+  }
+ ]
+}

@@ -1,0 +1,677 @@
+class_name Game
+extends RefCounted
+
+# All game rules for the thin slice. The UI calls this class; it never holds rules.
+# State is one Dictionary, so it saves and loads as JSON.
+
+const START_YEAR := 600
+const START_MONTH := 1
+const ACTIONS_PER_MONTH := 3
+const LIVING_COST_COGS := 100
+const MAX_TRAITS := 6
+
+var db: ContentDB
+var state: Dictionary = {}
+var rng: GameRNG
+
+
+func _init(database: ContentDB) -> void:
+	db = database
+	rng = GameRNG.new()
+
+
+# ---------------------------------------------------------------- new game --
+
+func new_game(opts: Dictionary, seed_value: int = -1) -> void:
+	if seed_value < 0:
+		seed_value = int(Time.get_unix_time_from_system()) ^ ((Time.get_ticks_msec() & 0xFFFF) << 8)
+	rng.set_seed(seed_value)
+	var ch := CharacterFactory.create(opts, db, rng)
+	state = {
+		"version": 1,
+		"rng_state": rng.state,
+		"world": {"year": START_YEAR, "month": START_MONTH, "news": [], "fired_world_events": []},
+		"character": ch,
+		"event_last_used": {},
+		"pending_events": [],
+		"event_index": 0,
+		"outcome": {},
+		"ending_id": "",
+		"last_recap": [],
+		"month_recap": [],
+	}
+	var origin: Dictionary = db.origin_by_id(ch.origin_id)
+	state.last_recap = [
+		ch.origin_text,
+		"You are %s, age %d, living in %s of Steam Gate. The year is %d." % [ch.name, int(ch.age), origin.get("name", "the city"), START_YEAR],
+	]
+	_sync_rng()
+
+
+# ----------------------------------------------------------------- helpers --
+
+func get_char() -> Dictionary:
+	return state.character
+
+
+func world() -> Dictionary:
+	return state.world
+
+
+func abs_month() -> int:
+	return (int(state.world.year) - START_YEAR) * 12 + (int(state.world.month) - 1)
+
+
+func date_text() -> String:
+	return "%s %d" % [db.month_name(int(state.world.month)), int(state.world.year)]
+
+
+func is_alive() -> bool:
+	return bool(get_char().get("alive", false))
+
+
+func occupation_name() -> String:
+	return String(db.jobs_by_id.get(get_char().get("job", ""), {}).get("name", "No work"))
+
+
+func _sync_rng() -> void:
+	if not state.is_empty():
+		state["rng_state"] = rng.state
+
+
+# --------------------------------------------------------------- advancing --
+
+func advance_month() -> Dictionary:
+	if not is_alive():
+		return {"ok": false, "reason": "dead"}
+	if has_pending_event():
+		return {"ok": false, "reason": "pending_event"}
+	state.month_recap = []
+	state.outcome = {}
+	var recap: Array = []
+
+	# 1. Date moves one month.
+	state.world.month = int(state.world.month) + 1
+	if int(state.world.month) > 12:
+		state.world.month = 1
+		state.world.year = int(state.world.year) + 1
+
+	# 2. Birthday and old age.
+	var ch := get_char()
+	if int(state.world.month) == int(ch.birth_month):
+		ch.age = int(ch.age) + 1
+		recap.append("You turn %d years old." % int(ch.age))
+		_check_old_age()
+		if not is_alive():
+			state.last_recap = recap
+			_sync_rng()
+			return {"ok": true, "died": true}
+
+	# 3. New month: action pools refill.
+	ch.activity_actions_left = ACTIONS_PER_MONTH
+	ch.contact_actions_left = ACTIONS_PER_MONTH
+
+	# 4. Path changes by age (child -> student -> apprentice).
+	_auto_path_for_age()
+	var job: Dictionary = db.jobs_by_id.get(ch.job, {})
+
+	# 5. Income and living cost.
+	if int(ch.money_cogs) < 0:
+		ch.money_cogs = 0
+	if int(job.get("income_cogs", 0)) > 0:
+		ch.money_cogs = int(ch.money_cogs) + int(job.income_cogs)
+		recap.append("Work pay: +%d Cogs (%s)." % [int(job.income_cogs), job.name])
+	if int(ch.age) >= 16:
+		if int(ch.money_cogs) >= LIVING_COST_COGS:
+			ch.money_cogs = int(ch.money_cogs) - LIVING_COST_COGS
+			recap.append("Food and rent: -%d Cogs." % LIVING_COST_COGS)
+		else:
+			ch.money_cogs = 0
+			recap.append("Money is short. Food and rent go unpaid this month.")
+	ch.months_in_job = int(ch.months_in_job) + 1
+
+	# 6. Job teaches its skills slowly.
+	for sid in job.get("skills", []):
+		var silent: Array = []
+		_apply_effects({"skills_xp": {sid: 1}}, silent)
+
+	# 7. Essence slowly returns. Half-Demons regenerate faster.
+	var regen: int = 3 if ch.species == "half_demon" else 1
+	if int(ch.essence.current) < int(ch.essence.max):
+		ch.essence.current = mini(int(ch.essence.max), int(ch.essence.current) + regen)
+
+	# 8. Promotion check.
+	_check_promotion(recap)
+
+	# 9. Events for the month: world events first, then random events.
+	state.pending_events = []
+	state.event_index = 0
+	_queue_world_events()
+	for i in 2:
+		_queue_random_event()
+	state.last_recap = recap
+	if state.pending_events.is_empty():
+		state.last_recap.append("A quiet month. Nothing important happens.")
+	_sync_rng()
+	return {"ok": true}
+
+
+func _auto_path_for_age() -> void:
+	var ch := get_char()
+	if ch.job == "child" and int(ch.age) >= 6:
+		ch.job = "school"
+		ch.months_in_job = 0
+	elif ch.job == "school" and int(ch.age) >= 16:
+		ch.job = "apprentice"
+		ch.months_in_job = 0
+
+
+func _check_old_age() -> void:
+	var ch := get_char()
+	var age: int = int(ch.age)
+	var chance := clampf(float(age - 65) * 0.02, 0.0, 0.92)
+	if rng.next_float() < chance:
+		_die("old_age")
+
+
+func _check_promotion(recap: Array) -> void:
+	var ch := get_char()
+	var job: Dictionary = db.jobs_by_id.get(ch.job, {})
+	var after: int = int(job.get("promote_after_months", 0))
+	if after <= 0:
+		return
+	if int(ch.months_in_job) < after:
+		return
+	for sid in job.get("requires_skill", {}):
+		if skill_rank(sid) < int(job.requires_skill[sid]):
+			return
+	var next_list: Array = job.get("next", [])
+	if next_list.is_empty():
+		return
+	var next_job: Dictionary = db.jobs_by_id.get(next_list[0], {})
+	if next_job.is_empty():
+		return
+	if int(ch.age) < int(next_job.get("min_age", 0)):
+		return
+	ch.job = next_job.id
+	ch.months_in_job = 0
+	var lines: Array = []
+	var bonus: Dictionary = {}
+	for sid in next_job.get("raises", []):
+		bonus[sid] = 2
+	if not bonus.is_empty():
+		_apply_effects({"stats": bonus}, lines)
+	recap.append("Promotion: you are now %s." % next_job.name)
+	ch.decisions.append({"year": int(state.world.year), "month": int(state.world.month), "text": "Promoted to %s." % next_job.name})
+
+
+# ------------------------------------------------------------------- death --
+
+func _die(cause: String) -> void:
+	var ch := get_char()
+	if not is_alive():
+		return
+	ch.alive = false
+	ch.death = {"cause": cause, "year": int(state.world.year), "month": int(state.world.month)}
+	state.ending_id = _pick_ending(cause)
+
+
+func _pick_ending(cause: String) -> String:
+	for e in db.endings:
+		if e.cause == cause:
+			return e.id
+	for e in db.endings:
+		if e.cause == "any":
+			return e.id
+	return ""
+
+
+func ending() -> Dictionary:
+	for e in db.endings:
+		if e.id == state.ending_id:
+			return e
+	return {}
+
+
+func ending_text() -> String:
+	var e := ending()
+	if e.is_empty():
+		return ""
+	var ch := get_char()
+	return String(e.text).replace("{name}", String(ch.name)).replace("{age}", str(int(ch.age))).replace("{job}", occupation_name())
+
+
+# ------------------------------------------------------------------ events --
+
+func _fill(text: String, parent_word: String) -> String:
+	var ch := get_char()
+	return text.replace("{name}", String(ch.name)).replace("{parent}", parent_word).replace("{age}", str(int(ch.age)))
+
+
+func _fill_event(ev: Dictionary) -> void:
+	var pw := "mother"
+	ev["title"] = _fill(String(ev.get("title", "")), pw)
+	ev["text"] = _fill(String(ev.get("text", "")), pw)
+	for c in ev.get("choices", []):
+		c["label"] = _fill(String(c.get("label", "")), pw)
+		for key in ["success", "failure"]:
+			if c.has(key) and c[key] is Dictionary:
+				c[key]["text"] = _fill(String(c[key].get("text", "")), pw)
+	if ev.has("news_text"):
+		ev["news_text"] = _fill(String(ev.news_text), pw)
+
+
+func _condition_ok(cond: Dictionary) -> bool:
+	var ch := get_char()
+	var year: int = int(state.world.year)
+	var month: int = int(state.world.month)
+	if cond.has("min_age") and int(ch.age) < int(cond.min_age):
+		return false
+	if cond.has("max_age") and int(ch.age) > int(cond.max_age):
+		return false
+	if cond.has("min_year") and year < int(cond.min_year):
+		return false
+	if cond.has("max_year") and year > int(cond.max_year):
+		return false
+	if cond.has("month") and month != int(cond.month):
+		return false
+	if cond.has("months") and not cond.months.has(month):
+		return false
+	if cond.has("species") and ch.species != cond.species:
+		return false
+	if cond.has("job"):
+		if cond.job is String:
+			if ch.job != cond.job:
+				return false
+		elif not cond.job.has(ch.job):
+			return false
+	if cond.has("not_job"):
+		if cond.not_job is String:
+			if ch.job == cond.not_job:
+				return false
+		elif cond.not_job.has(ch.job):
+			return false
+	if cond.has("trait") and not ch.traits.has(cond.trait):
+		return false
+	if cond.has("flag") and not bool(ch.flags.get(cond.flag, false)):
+		return false
+	if cond.has("not_flag") and bool(ch.flags.get(cond.not_flag, false)):
+		return false
+	return true
+
+
+func _cooldown_ok(ev: Dictionary) -> bool:
+	var last: int = int(state.event_last_used.get(ev.id, -99999))
+	var cd: int = int(ev.get("cooldown_months", 12))
+	return abs_month() - last >= cd
+
+
+func _in_pending(id: String) -> bool:
+	for ev in state.pending_events:
+		if ev.id == id:
+			return true
+	return false
+
+
+func _queue_world_events() -> void:
+	var w: Dictionary = state.world
+	for we in db.world_events:
+		if int(we.year) != int(w.year) or int(we.month) != int(w.month):
+			continue
+		if w.fired_world_events.has(we.id):
+			continue
+		w.fired_world_events.append(we.id)
+		var ev_copy: Dictionary = we.duplicate(true)
+		_fill_event(ev_copy)
+		state.pending_events.append(ev_copy)
+		w.news.append({
+			"year": int(w.year),
+			"month": int(w.month),
+			"title": String(we.title),
+			"text": String(we.get("news_text", "")),
+		})
+
+
+func _queue_random_event() -> bool:
+	var pool: Array = []
+	for ev in db.events:
+		if not _condition_ok(ev.get("conditions", {})):
+			continue
+		if not _cooldown_ok(ev):
+			continue
+		if _in_pending(String(ev.id)):
+			continue
+		pool.append(ev)
+	if pool.is_empty():
+		return false
+	var chosen: Dictionary = rng.weighted_pick(pool)
+	var copy: Dictionary = chosen.duplicate(true)
+	copy["weight"] = int(chosen.get("weight", 1))
+	_fill_event(copy)
+	state.pending_events.append(copy)
+	return true
+
+
+func has_pending_event() -> bool:
+	return is_alive() and int(state.event_index) < state.pending_events.size()
+
+
+func current_event() -> Dictionary:
+	if not has_pending_event():
+		return {}
+	return state.pending_events[int(state.event_index)]
+
+
+func has_outcome() -> bool:
+	return not state.outcome.is_empty()
+
+
+func choice_visible(choice: Dictionary) -> bool:
+	var ch := get_char()
+	var req: Dictionary = choice.get("requires", {})
+	if req.has("min_money") and int(ch.money_cogs) < int(req.min_money):
+		return false
+	if req.has("trait") and not ch.traits.has(req.trait):
+		return false
+	if req.has("skill"):
+		for sid in req.skill:
+			if skill_rank(String(sid)) < int(req.skill[sid]):
+				return false
+	if req.has("job"):
+		if req.job is String:
+			if ch.job != req.job:
+				return false
+		elif not req.job.has(ch.job):
+			return false
+	return true
+
+
+func visible_choices() -> Array:
+	var out: Array = []
+	var ev := current_event()
+	if ev.is_empty():
+		return out
+	var choices: Array = ev.get("choices", [])
+	for i in choices.size():
+		if choice_visible(choices[i]):
+			out.append(i)
+	return out
+
+
+func success_chance(choice: Dictionary) -> float:
+	var ch := get_char()
+	var stat: String = String(choice.get("stat", ""))
+	if stat == "":
+		return 100.0
+	var value: int = int(ch.stats.get(stat, 0))
+	var difficulty: int = int(choice.get("difficulty", 15))
+	return clampf(50.0 + float(value - difficulty), 5.0, 95.0)
+
+
+func chance_label(pct: float) -> String:
+	if pct >= 85.0:
+		return "Very likely"
+	if pct >= 65.0:
+		return "Likely"
+	if pct >= 45.0:
+		return "Even chance"
+	if pct >= 25.0:
+		return "Unlikely"
+	return "Very unlikely"
+
+
+func resolve_choice(choice_index: int) -> Dictionary:
+	if not has_pending_event() or has_outcome():
+		return {"ok": false}
+	var ev := current_event()
+	var choices: Array = ev.get("choices", [])
+	if choice_index < 0 or choice_index >= choices.size():
+		return {"ok": false}
+	var choice: Dictionary = choices[choice_index]
+	if not choice_visible(choice):
+		return {"ok": false}
+	var ch := get_char()
+	var lines: Array = []
+	var success: bool = true
+	var chance := 100.0
+	if choice.has("stat"):
+		chance = success_chance(choice)
+		success = rng.next_float() * 100.0 < chance
+	if int(choice.get("cost_cogs", 0)) > 0:
+		var cost := int(choice.cost_cogs)
+		ch.money_cogs = maxi(0, int(ch.money_cogs) - cost)
+		lines.append("Cogs -%d" % cost)
+	var outcome: Dictionary = choice.get("success", {}) if success else choice.get("failure", {})
+	_apply_effects(outcome.get("effects", {}), lines)
+	ch.decisions.append({
+		"year": int(state.world.year),
+		"month": int(state.world.month),
+		"text": "%s: %s" % [ev.title, choice.label],
+	})
+	state.event_last_used[ev.id] = abs_month()
+	state.outcome = {
+		"success": success,
+		"rolled": choice.has("stat"),
+		"stat": String(choice.get("stat", "")),
+		"image": String(ev.get("image", "street")),
+		"title": ev.title,
+		"text": String(outcome.get("text", "")),
+		"lines": lines,
+		"died": not is_alive(),
+		"choice_label": String(choice.label),
+	}
+	_sync_rng()
+	return {"ok": true, "success": success, "chance": chance}
+
+
+func continue_after_outcome() -> void:
+	if state.outcome.is_empty():
+		return
+	state.outcome = {}
+	state.event_index = int(state.event_index) + 1
+	if int(state.event_index) >= state.pending_events.size():
+		state.pending_events = []
+		state.event_index = 0
+
+
+# ----------------------------------------------------------------- effects --
+
+func _apply_effects(effects: Dictionary, lines: Array) -> void:
+	if effects.is_empty():
+		return
+	var ch := get_char()
+	if effects.has("stats"):
+		for sid in effects.stats:
+			var amt := int(effects.stats[sid])
+			var before: int = int(ch.stats.get(sid, 0))
+			var cap: int = int(ch.caps.get(sid, 100))
+			var after: int = clampi(before + amt, 0, cap)
+			ch.stats[sid] = after
+			if after > before:
+				lines.append("%s +%d" % [db.stat_name(sid), after - before])
+			elif amt > 0 and before >= cap:
+				lines.append("%s is at its cap (%d)" % [db.stat_name(sid), cap])
+	if effects.has("skills_xp"):
+		for sid in effects.skills_xp:
+			var amt := int(effects.skills_xp[sid])
+			var before_rank := skill_rank(String(sid))
+			ch.skills[sid] = int(ch.skills.get(sid, 0)) + amt
+			var after_rank := skill_rank(String(sid))
+			if after_rank > before_rank:
+				lines.append("%s: %s" % [db.skill_name(String(sid)), db.rank_name(after_rank)])
+	if effects.has("essence"):
+		var amt := int(effects.essence)
+		var before: int = int(ch.essence.current)
+		ch.essence.current = clampi(before + amt, 0, int(ch.essence.max))
+		var diff: int = int(ch.essence.current) - before
+		if diff != 0:
+			lines.append("Essence %s%d" % ["+" if diff > 0 else "", diff])
+	if effects.has("money"):
+		var amt := int(effects.money)
+		var before: int = int(ch.money_cogs)
+		var after: int = maxi(0, before + amt)
+		ch.money_cogs = after
+		var diff: int = after - before
+		if diff != 0:
+			lines.append("Cogs %s%d" % ["+" if diff > 0 else "", diff])
+	if effects.has("flags"):
+		for k in effects.flags:
+			ch.flags[k] = effects.flags[k]
+	if effects.has("add_traits"):
+		for tid in effects.add_traits:
+			if not ch.traits.has(tid) and ch.traits.size() < MAX_TRAITS:
+				ch.traits.append(tid)
+				lines.append("New trait: %s" % db.trait_name(String(tid)))
+	if effects.has("remove_traits"):
+		for tid in effects.remove_traits:
+			if ch.traits.has(tid):
+				ch.traits.erase(tid)
+				lines.append("Trait lost: %s" % db.trait_name(String(tid)))
+	if effects.has("job"):
+		ch.job = String(effects.job)
+		ch.months_in_job = 0
+	if not is_alive():
+		return
+	var cause := ""
+	if effects.has("death_cause"):
+		cause = String(effects.death_cause)
+	if bool(effects.get("death", false)) and cause == "":
+		cause = "violent"
+	if cause != "":
+		_die(cause)
+	elif int(ch.essence.current) <= 0:
+		_die("essence")
+
+
+# ----------------------------------------------------------------- actions --
+
+func do_activity(activity_id: String) -> Dictionary:
+	var ch := get_char()
+	if not is_alive():
+		return {"ok": false, "message": "Your story has ended."}
+	if int(ch.activity_actions_left) <= 0:
+		return {"ok": false, "message": "No activity actions left this month."}
+	var act: Dictionary = db.activity_by_id(activity_id)
+	if act.is_empty():
+		return {"ok": false, "message": "Unknown activity."}
+	var cost := int(act.get("cost_cogs", 0))
+	if int(ch.money_cogs) < cost:
+		return {"ok": false, "message": "Not enough Cogs."}
+	if cost > 0:
+		ch.money_cogs = int(ch.money_cogs) - cost
+	var lines: Array = []
+	_apply_effects(act.get("effects", {}), lines)
+	ch.activity_actions_left = int(ch.activity_actions_left) - 1
+	var text: String = ", ".join(lines) if not lines.is_empty() else "nothing changes"
+	state.month_recap.append("%s: %s." % [act.name, text])
+	_sync_rng()
+	return {"ok": true, "lines": lines, "message": text}
+
+
+func buy_item(item_id: String) -> Dictionary:
+	var ch := get_char()
+	if not is_alive():
+		return {"ok": false, "message": "Your story has ended."}
+	var item: Dictionary = db.item_by_id(item_id)
+	if item.is_empty():
+		return {"ok": false, "message": "Unknown item."}
+	var price := int(item.price_cogs)
+	if int(ch.money_cogs) < price:
+		return {"ok": false, "message": "Not enough Cogs."}
+	ch.money_cogs = int(ch.money_cogs) - price
+	ch.inventory[item_id] = int(ch.inventory.get(item_id, 0)) + 1
+	state.month_recap.append("Bought %s (-%d Cogs)." % [item.name, price])
+	return {"ok": true}
+
+
+func talk_contact(index: int) -> Dictionary:
+	var ch := get_char()
+	if not is_alive():
+		return {"ok": false, "message": "Your story has ended."}
+	if int(ch.contact_actions_left) <= 0:
+		return {"ok": false, "message": "No contact actions left this month."}
+	if index < 0 or index >= ch.contacts.size():
+		return {"ok": false, "message": "Unknown contact."}
+	var contact: Dictionary = ch.contacts[index]
+	var lines: Array = []
+	_apply_effects({"stats": {"charisma": 1}, "skills_xp": {"persuasion": 1}}, lines)
+	ch.contact_actions_left = int(ch.contact_actions_left) - 1
+	var text: String = ", ".join(lines) if not lines.is_empty() else "a good talk"
+	state.month_recap.append("Time with %s: %s." % [contact.name, text])
+	_sync_rng()
+	return {"ok": true, "lines": lines, "message": text}
+
+
+func can_enroll_explorer() -> bool:
+	var ch := get_char()
+	if not is_alive():
+		return false
+	if int(ch.age) < 16:
+		return false
+	return not (ch.job == "explorer_recruit" or ch.job == "explorer_officer")
+
+
+func enroll_explorer() -> Dictionary:
+	if not can_enroll_explorer():
+		return {"ok": false, "message": "You cannot join the Explorers now."}
+	var ch := get_char()
+	ch.job = "explorer_recruit"
+	ch.months_in_job = 0
+	ch.contact_actions_left = int(ch.contact_actions_left)
+	ch.decisions.append({
+		"year": int(state.world.year),
+		"month": int(state.world.month),
+		"text": "Joined the Explorers as a recruit.",
+	})
+	state.month_recap.append("You enrolled in the Explorers. Welcome, recruit.")
+	return {"ok": true}
+
+
+# ------------------------------------------------------------------ skills --
+
+func skill_rank(skill_id: String) -> int:
+	var ch := get_char()
+	var xp: int = int(ch.skills.get(skill_id, 0))
+	var r: int = 0
+	for i in db.skill_thresholds.size():
+		if xp >= int(db.skill_thresholds[i]):
+			r = i + 1
+	return r
+
+
+func skill_next_threshold(skill_id: String) -> int:
+	var ch := get_char()
+	var xp: int = int(ch.skills.get(skill_id, 0))
+	for t in db.skill_thresholds:
+		if xp < int(t):
+			return int(t)
+	return -1
+
+
+# -------------------------------------------------------------------- save --
+
+func save_slot(slot: int, dir: String = SaveSystem.DEFAULT_DIR) -> bool:
+	_sync_rng()
+	return SaveSystem.write_state(state, SaveSystem.slot_path(slot, dir))
+
+
+func save_autosave(dir: String = SaveSystem.DEFAULT_DIR) -> bool:
+	_sync_rng()
+	return SaveSystem.write_state(state, SaveSystem.autosave_path(dir))
+
+
+func load_slot(slot: int, dir: String = SaveSystem.DEFAULT_DIR) -> bool:
+	return _load_path(SaveSystem.slot_path(slot, dir))
+
+
+func load_autosave(dir: String = SaveSystem.DEFAULT_DIR) -> bool:
+	return _load_path(SaveSystem.autosave_path(dir))
+
+
+func _load_path(path: String) -> bool:
+	var data := SaveSystem.read_state(path)
+	if data.is_empty() or not data.has("character"):
+		return false
+	state = data
+	rng = GameRNG.new(int(data.get("rng_state", 1)))
+	return true
