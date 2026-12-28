@@ -1,0 +1,349 @@
+# Steam Gate — Life Simulator: Design Specification
+
+Status: Stage 1 (Design and Planning). No implementation yet.
+Last updated: 2026-12-28
+
+This file is the living record of the design. It holds confirmed decisions,
+open questions, proposals, and rejected ideas. Nothing here is changed without
+the creator's agreement.
+Canon lore lives in `docs/lore.md`.
+
+Labels used here:
+- **CONFIRMED** — creator agreed.
+- **CANON** — established lore (see `docs/lore.md`).
+- **PROPOSAL** — my idea; not agreed, not canon.
+- **OPEN** — needs a creator decision.
+
+## 1. Project purpose
+
+A large-scale life simulation game set in the Steam Gate universe (Essence-Driven
+World). Inspired by BitLife, but larger in world simulation, player freedom,
+history, and endings. The player lives a character through a random origin and
+a historical period. Decisions can change the world and persist after death.
+
+## 2. Confirmed decisions
+
+### A. Game presentation and overall experience
+- **Presentation:** Text and menus, like BitLife. No 3D scene.
+- **Interface:** Fully original interface. Not a copy of BitLife's layout.
+- **Visual style:** Illustrated, steampunk-like.
+- **Animation and sound:** Minimal at first. Expand in the polish phase.
+- **Reading tone:** Varies by origin and era.
+
+### B. Platform and technology
+- **Platform order:** PC first (Windows). Mobile later, from the same project.
+- **Engine:** Godot engine. Version to confirm at setup (recommend latest
+  stable Godot 4.x).
+- **Game logic language:** GDScript (Godot's built-in language), unless changed.
+- **Saves:** Local save files on the player's PC, with slots and an autosave.
+  No database. No internet needed.
+- **Text language:** English first. All text stays in data files so other
+  languages can be added later. Godot has built-in translation support.
+- **Current machine:** Git and Bun are installed. Godot, Node.js, and Python
+  are not installed. Godot must be installed before implementation.
+
+### C. Core gameplay
+- **Time step:** Time moves month by month. The player presses **"Advance 1 month"**.
+- **No skip button.** Free actions between advances are an important part of
+  the game (for example: a commander can start a war, a character can attack
+  another person).
+- **Month events:** Each event month gives 2–3 events with choices. The number
+  and type depend on the current story.
+- **Family events:** No separate yearly family step. When no world events are
+  happening, events focus on family and personal life (for example: "Your
+  child is lost. What do you do?").
+- **Event priority:** World events first. Family and personal events fill the
+  quiet months.
+- **Character creation:** The player picks name, gender, appearance, and
+  starting age. The game picks the rest at random: race, spawn point, stats,
+  origin, and so on.
+- **Starting age (CONFIRMED):** The player chooses an age from 0 to 18. The
+  origin can be different for each age.
+- **Spawn species (CANON):** Human or Half-Demon only.
+- **Choices are skill-based:** A choice is easier to pass with a higher
+  related stat. There is always some chance to succeed or fail. (CONFIRMED:
+  stat checks work like skill checks: the higher the related stat, the
+  easier the check. Exact numbers and display: OPEN, see Topic F.)
+- **Core stats (5):** Strength, Agility, Intelligence, Attunement, Charisma.
+- **Free actions:** The player gets a few free actions each month (for
+  example, training or studying), besides the events.
+
+### D. Character simulation
+- **Essence stat name:** Attunement. It means how well the character can use
+  Essence. (Lore: Essence itself is both health and magical energy.)
+- **Stat scale:** 0 to 100. All stats start at 0.
+- **Stat cap:** At character creation, each stat gets its own random cap from
+  20, 40, 60, 80, 100. A cap of 20 is very bad. Caps are balanced by origin
+  or race so no character is too weak or too strong overall. The cap cannot
+  be changed.
+- **Cap visibility:** The cap is visible at creation (for example 12/40).
+- **Appearance:** Simple illustrated options (skin tone, hair, face or
+  accessory styles).
+- **Personality traits:** Yes. Traits are separate from stats and affect
+  gameplay (checks, choices). The character starts with 1–3 traits. Traits
+  can be added, removed, or changed during life.
+- **Skills gating (CONFIRMED RULE):** Skills are NOT used in rolls. Skills
+  unlock choices. Example: thugs attack. If the character has Adept
+  Swordsmanship, the choice "Defend yourself" appears. The roll for that
+  choice uses stats (Strength and Agility).
+- **Stats vs skills:** Stats are natural talent. Skills are things the
+  character must learn. The player cannot rely on stats alone.
+- **Health and death:** Health is the character's Essence amount. Using
+  Essence abilities lowers it. Events, sickness, and other causes can also
+  kill the character. Death is realistic in this world.
+- **Essence amount and control (CANON):** Essence is not limitless. Its
+  amount is about the same for everyone. Only control differs. Sickness harms
+  the body. If the body is too hurt, Essence cannot stay and leaves (death).
+  Half-Demons use Essence to regenerate their body automatically. Using too
+  much Essence can make a character sick.
+- **Awakening and Partial Awakening (CANON):** True Awakening is NOT in the
+  game. It is impossible, and only Noah Okunno and Azel have it. Partial
+  Awakening is rare but anyone can have it. It cannot be forced. It comes
+  from very strong emotions or contact with Essence (for example, dying and
+  going to the Under). Almost everyone who fights or lives an important life
+  has it. Many NPCs should have it.
+- **Death and the Under (CANON):** Essence flows from + (Upper) to -
+  (Lower), top to bottom. At death it flows down, slows at the Under, and
+  recreates the body there. The dead live again in the Under as themselves.
+  Escape to the surface is possible through the Gate of Steel (100 floors),
+  but only in Era I through Era II. A soul that escapes can die again and
+  return to the Under; escape can happen more than once. Death in the Under
+  is final: gone forever. The dead cannot contact people outside the Under.
+  At the end of Era II, Liam destroys the Gate; after that, anyone can
+  freely go into the Under and leave it. (Confirm details in lore.md 12.)
+
+### E. Origins and starting conditions (partly decided)
+- **Skill ranks:** Novice, Apprentice, Adept, Expert, Master, Grandmaster.
+- **Origins:** Every origin is hand-written. No template-only origins.
+- **Start is random anywhere.** A character can start in any Steam Gate
+  district, in the Under, or in the Mainland (outside the Banished Lands).
+  The player never chooses the spawn point. Spawn species: Human or
+  Half-Demon only. (CANON: the Mainland is ruled by the Devil; demons kill
+  humans there. A Mainland start means die, or escape into the Banished
+  Lands, where the Council hunts the character. No one can leave the Banished
+  Lands. Steam Gate kills intruders now; it accepts no new people. The
+  Council hides the Under from everyone, even the military.)
+- **Playable eras:** Era I, Era II, Era III. Era I is built first. The era
+  system must allow more eras later (for example a later golden age).
+- **Timeline (CANON, 2026-12-28 round 2):** Playable history runs from year
+  **604** to about **850** (end of Era III). An Era I first character starts
+  in **604 only**, at a player-chosen age from 0 to 18. The last playable
+  year of Era I is the first playable year of Era II. Descendants continue
+  from 604 to about 850. No character can start before 604. (Year 305 stays
+  canon history: steam was harnessed then.) Era II and III details: later.
+- **First playable scenario (CONFIRMED):** Start in District 3 (Artisan
+  District), normal life, normal money. The 6th District Incident happens in
+  604; the player in District 3 is not directly affected. The player can
+  enroll in the Explorers from the Work tab.
+  Note to confirm: the creator message says 609 for the Incident, but canon
+  puts the 6th District Incident in 604 (609 is the main story year).
+- **Choosing the era:** The player picks the era. (Era II and III availability:
+  decide later. The "random year inside the era" rule is replaced by the
+  timeline above for Era I; confirm for later eras.)
+- **Origin count:** 10–15 hand-written origins for the first playable
+  version. More added steadily after that.
+
+### F. Historical simulation (partly decided)
+- **History is fully changeable.** If the player does nothing, events follow
+  canon. Player choices, including influence on important characters, can
+  change everything.
+- **Established characters:** They live their canon lives on the timeline as
+  NPCs. They act in the world. Each one has a role and can interact with the
+  player, depending on where the player is and when. They appear in events
+  based on time and place.
+- **Gap years:** Filler history can be proposed, clearly marked as NEW
+  PROPOSALS. The creator accepts, edits, or rejects each one. Accepted ones
+  become canon.
+- **Living history:** Canon events at set dates, plus generated background
+  events (economy, crime, politics, district moods, NPC lives).
+
+### G. World simulation
+- **NPCs:** Full simulation for every **named NPC**. Only named NPCs get full
+  lives. Unnamed people are background numbers or news. Technical note: full
+  simulation for named NPCs still needs cheap per-NPC monthly rules, because
+  the named population grows over a long play.
+- **NPC scope (CONFIRMED):** Only named NPCs get full lives.
+- Earlier note replaced: the proposed population cap now applies to named
+  NPC creation, not to every citizen.
+- **Economy:** Moderate depth. Wages, prices, and rent differ by district and
+  job. Events (war, strikes, trade) change prices. No deep market sim.
+- **Organizations:** One generic system (members, ranks, goals, money,
+  influence). Canon groups are entries: Maginz family, Explorers, military,
+  council, King's Crusade, Sages. Other groups are new proposals, marked as
+  NEW PROPOSALS for creator approval.
+- **Travel between districts:** A paid free action. Costs Cogs or Seals and
+  time, using canon fees (District 1 to 2 costs 20 Seals). The character can
+  travel every month.
+- **The Under:** A normal part of the world, not a rare special place. It
+  must be ready from the start (characters can spawn there, and death leads
+  there), but not overcomplicated yet. It has cities, groups, and work. The
+  Council of 10 Sages rules both Steam Gate and the Under. The Gate of Steel
+  is a giant tower in the Under (100 floors, top exits to the surface). It
+  exists in Era I-II. At the end of Era II, Liam destroys it. (Canon details
+  and open points: lore.md sections 10 and 12.)
+- **Surface world:** the Banished Lands (Steam Gate is in the middle), plus
+  the Mainland outside it, ruled by the Devil. No one can leave the Banished
+  Lands. Steam Gate no longer banishes people; intruders are killed. Maps
+  come later; do not focus on maps for the first few versions. Exploration
+  details: OPEN.
+
+### H. Decisions and endings
+- **Endings:** Hand-written endings only. No generated ending text.
+  (Technical note: each ending is a data entry with conditions. The game
+  picks the matching ending at death or at another end point.)
+- **Secret endings:** Both personal and world-level secret endings exist.
+- **After death:** The player can continue as an heir, or start a new
+  character. Both happen in the same ongoing world. The world keeps its
+  state and the changes from earlier lives.
+- **Play in the Under (CANON-BASED):** When a character dies in Era I or
+  Era II, the player can keep playing as that character in the Under and try
+  to escape. CANON: escape to the surface is possible only through the Gate
+  of Steel, and only in Era I through Era II. A soul can escape more than
+  once. Death in the Under is final (gone forever). The dead cannot contact
+  people outside the Under. After the end of Era II the Gate is destroyed and
+  free travel in and out is possible (Era III); what Under play looks like in
+  Era III is OPEN.
+
+### I. Content and expansion
+- **Events (first version):** About 100–150 events for the first playable
+  version. Add more steadily in updates.
+- **Event templates:** Allowed. One written event can fill blanks (names,
+  family members, districts, amounts) from the game state.
+- **Free actions:** 3 activity actions per month. (Later GUI decision: plus
+  3 contact actions per month from the Contacts tab.)
+- **Occupations (first version):** About 15–20 hand-written jobs with ranks
+  and promotion paths.
+- **Growth model:** New events, origins, occupations, and so on are added as
+  data files. No code changes needed for simple additions.
+
+### J. Development workflow
+- **Version control:** Git on the PC now. GitHub later (private repository)
+  when the creator wants online backup.
+- **Build order:** One thin complete slice first. Then widen system by
+  system. (See `docs/roadmap.md`.)
+- **Testing:** Light automated tests for core rules (checks, saving, time,
+  death), plus manual play testing.
+- **Documentation:** `docs/design-spec.md`, `docs/lore.md`, a data format
+  guide (how to add events, origins, jobs), and a short devlog.
+
+### GUI plan (confirmed 2026-12-28)
+- **Main categories (confirmed):**
+  1. **Your life:** short recap of current events and past important decisions.
+  2. **Work:** current work or path, plus a small tree of promotion paths.
+     Shows which stats are raising and which skills are being gained. Not
+     only jobs (for example, a student path).
+  3. **Contacts:** every named NPC met so far, in groups like Family,
+     Friends, Strangers. Press a contact to do an action. The action costs
+     1 of the 3 monthly contact actions.
+  4. **Activities:** things to do (walk, restaurant meal, and so on). Can
+     cost money and can use skill checks. 3 activity actions per month.
+  5. **Market:** buy things.
+  6. **Map:** map types (Steam Gate, Banished Lands, The Under, World, and so
+     on). A map type appears only after the character has entered that place.
+     Example: the Under map appears only after death. The World map exists
+     only for characters who spawned outside the Banished Lands.
+- **Confirmed extra tabs:**
+  7. **World:** canon history timeline as it happens, world news, and the
+     changes the player caused.
+  8. **Groups:** organizations the character joined, with rank, standing, and
+     duties.
+- **Confirmed smaller places:** Character sheet (traits, all skills and ranks,
+  titles, birthday) inside "Your life". Inventory as "Owned" inside "Market".
+  Menu button (save, load, settings) always in a corner.
+- **Action pools (confirmed):** separate pools. 3 activity actions and 3
+  contact actions per month.
+- **Market (confirmed):** purchases cost money only. No action cost.
+- **Note:** the earlier "3 free actions per month" (Topic C and I) now means
+  3 activity actions plus 3 contact actions.
+- **Build method:** Godot Control nodes, containers, reusable scenes, and one
+  shared Theme file for colours, fonts, and panel and button styles.
+  Interface reads data from the game logic; it never holds rules itself.
+- **Base window:** PC, 1600×900, resizable.
+- **Life screen layout:** Left stat sidebar plus centre content.
+  - Top bar: name, age, date (year and month), money (Cogs and Seals).
+  - Left sidebar: five stats with caps (e.g. 12/40), Essence-health bar,
+    and main buttons (Character, Family, Actions).
+  - Centre: main content. The event card shows here.
+  - Bottom: "Advance 1 month" and the 3 free action slots for the month.
+- **Always visible:** stats, Essence-health, money, and date.
+- **Events:** one event card at a time. The player must answer it to move on.
+- **Illustrations:** a picture area on every event card. AI-generated
+  placeholder illustrations at first. Real art can replace them later without
+  layout changes.
+- **Look:** steampunk theme: brass and dark iron borders, warm parchment text
+  panels, serif heading font, clean body font for long text.
+- **Other screens use the same theme:** main menu, character creation,
+  ending screen, and the Under.
+
+## 3. Open questions
+
+- Lore status: partial. Round 2 answers and novel Part 1 are in
+  `docs/lore.md` (sections 10-11). Still open: eras II–III details, map,
+  organization ranks, Under geography, exact prices and wages, and the
+  confirmation questions in lore.md section 12.
+- How a stat check is calculated and shown: OPEN (Topic C/F).
+- Era I end year (= Era II first playable year): exact year OPEN.
+- How canon NPCs behave when the player changes their story: OPEN (Topic H).
+- Under play in Era III and later: the Gate is destroyed at the end of Era
+  II (canon), so free travel in and out is possible. What Under play is in
+  Era III: OPEN.
+- Exploration of the Banished Lands and the wider world: OPEN.
+- How many hand-written endings are needed for the first version? OPEN.
+- Free action list (which actions exist in the first version): OPEN.
+- Lore still needed from the creator: map; exact era boundary years;
+  organization ranks and joining rules; Under geography; exact prices and
+  monthly wages; answers to lore.md section 12 (Gate of Steel logic, Liam,
+  Mainland start, Kyce spelling, Feeling, dreams, Under memory).
+
+### DESIGN RULE: choices have conditions and rolls
+Every event choice can have two separate parts:
+1. **Conditions (what unlocks it):** required skill rank, trait, item,
+   relationship, wealth, location, world state.
+2. **Roll (how it resolves):** skill check on one or two stats, plus a
+   chance to succeed or fail.
+
+Skills only gate choices. Stats only set the roll.
+
+### Technical proposals waiting for approval (not built)
+- **Cheap NPC monthly step (PROPOSAL):** each named NPC updates a few numbers
+  per month (age, job income, health, mood, a few flags). Relationships and
+  memories change only when a relevant event touches them. This keeps full
+  simulation fast.
+- **Named NPC budget (PROPOSAL):** the game creates named NPCs close to the
+  player's life (family, coworkers, neighbours, local officials) and keeps a
+  fixed budget of active named NPCs. Older ones can "retire" into records
+  (still in the family tree and history) when they leave the player's scope.
+
+## 4. Rejected ideas
+
+- Web technology (TypeScript + React) as the build platform. Creator chose Godot.
+- Skip over quiet months. Creator rejected it: free actions every month matter.
+
+## 5. Technical choices
+
+- Data-driven content: origins, events, occupations, districts, and so on are
+  stored as data files, not hard-coded in scripts. Format CONFIRMED
+  (2026-12-28): JSON text files.
+- Godot trade-off accepted: text-and-menu interface needs more manual layout
+  work than web technology. Gain: strong illustration, animation, and export
+  tools.
+- Content scale plan: month-by-month play needs reusable event pools plus
+  condition-based event selection (by era, district, age, race, occupation,
+  wealth, stats, relationships, world state). Special events belong to a
+  story, origin, era, or world state.
+
+## 6. Development progress
+
+- Interview: Topics A–J complete. Topic F and a few small points remain open.
+  Roadmap: `docs/roadmap.md`. Stage 1 (design) is near done. Stage 2
+  (development) not authorized yet. Lore document received (partial).
+
+## 7. Known limitations
+
+- None yet.
+
+## 8. Proposals from the design partner (not canon, not agreed)
+
+- Start with text and menus, add illustrations later. (Agreed under Topic A.)
+- Stat name "Attunement" for the Essence stat. (Agreed under Topic D.)
+- Health value = character's Essence amount. (Agreed under Topic D.)
