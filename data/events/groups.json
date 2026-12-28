@@ -1,0 +1,130 @@
+{
+ "events": [
+  {
+   "id": "group_exp_start",
+   "title": "The Captain's Test",
+   "image": "news",
+   "weight": 3,
+   "cooldown_months": 36,
+   "conditions": {"min_age": 16, "max_age": 70, "in_group": "explorers"},
+   "text": "The captain sets a worn map on the table at the Explorers' Headquarters. 'A marker stone on the coast road has moved,' she says. 'Take a lantern, find out why, and do not fall off the cliff.'",
+   "choices": [
+    {"label": "Take the map and go alone", "stat": "intelligence", "difficulty": 6, "success": {"text": "You read the old marks against the new road and find the stone half buried in a slip of earth.", "effects": {"flags": {"exp_marker_watch": true}, "skills_xp": {"literacy": 1}, "group_rep": {"explorers": 5}}}, "failure": {"text": "The marks make no sense to you. You come back at dusk with cold hands and no answer.", "effects": {"flags": {"exp_marker_watch": true}, "essence": -3, "group_rep": {"explorers": 2}}}},
+    {"label": "Ask another recruit to come along", "stat": "charisma", "difficulty": 5, "success": {"text": "A young recruit grabs a second lantern without being asked twice. You find the stone together.", "effects": {"flags": {"exp_marker_watch": true}, "stats": {"charisma": 1}, "group_rep": {"explorers": 4}}}, "failure": {"text": "Nobody wants a night on the cliff road. You go alone and come back tired.", "effects": {"flags": {"exp_marker_watch": true}, "essence": -2, "group_rep": {"explorers": 1}}}},
+    {"label": "Report the stone as lost", "success": {"text": "You write the report and hand it in. The captain reads it and says nothing.", "effects": {"group_rep": {"explorers": -2}, "essence": 1}}}
+   ]
+  },
+  {
+   "id": "group_exp_mid",
+   "title": "The Sinkhole on the Coast Road",
+   "image": "street",
+   "weight": 3,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 16, "max_age": 70, "in_group": "explorers", "flag": "exp_marker_watch"},
+   "text": "At dawn you find the marker stone at the bottom of a fresh sinkhole. The ground around it is soft, and something brass glints in the mud at the bottom.",
+   "choices": [
+    {"label": "Climb down on a rope", "stat": "agility", "difficulty": 6, "success": {"text": "You go down hand over hand and pull out a brass survey weight, stamped with an old date.", "effects": {"stats": {"agility": 1}, "skills_xp": {"athletics": 1}, "group_rep": {"explorers": 4}}}, "failure": {"text": "The rope slips and you drop the last stretch into cold mud. You climb out empty-handed.", "effects": {"essence": -4}}},
+    {"label": "Mark the hole and fetch the captain", "success": {"text": "You run for the captain. She comes back with two hands and a ladder and nods at you once.", "effects": {"group_rep": {"explorers": 3}, "essence": -1}}},
+    {"label": "Fill the hole from the road", "stat": "strength", "difficulty": 6, "success": {"text": "You roll stones into the hole until the marker stands on solid ground again.", "effects": {"stats": {"strength": 1}, "group_rep": {"explorers": 3}, "essence": -2}}, "failure": {"text": "The stones sink as fast as you roll them in. You leave the hole open and go home muddy.", "effects": {"essence": -3}}}
+   ]
+  },
+  {
+   "id": "group_exp_end",
+   "title": "Your Name on the Roll",
+   "image": "news",
+   "weight": 3,
+   "cooldown_months": 99,
+   "conditions": {"min_age": 16, "max_age": 70, "in_group": "explorers", "flag": "exp_marker_watch"},
+   "text": "Back at headquarters, the captain unrolls the new map, and the stone on the coast road is drawn in fresh ink. She picks up a pen and looks at you.",
+   "choices": [
+    {"label": "Give your notes for the record", "success": {"text": "She writes your name in the corner of the map. It is small, but it is there.", "effects": {"clear_flags": ["exp_marker_watch"], "group_rep": {"explorers": 8}, "essence": 2}}},
+    {"label": "Ask for a place on the next survey", "stat": "charisma", "difficulty": 6, "success": {"text": "She writes your name at the top of the survey list. The next ship that sails will carry you.", "effects": {"clear_flags": ["exp_marker_watch"], "stats": {"charisma": 1}, "group_rep": {"explorers": 8}, "money": 15}}, "failure": {"text": "She says the next survey needs older hands. You keep your notes and your hope.", "effects": {"clear_flags": ["exp_marker_watch"], "group_rep": {"explorers": 3}, "essence": -1}}},
+    {"label": "Ask for the brass weight for your trouble", "success": {"text": "She laughs and pushes the brass survey weight across the table. 'For your mantelpiece.'", "effects": {"clear_flags": ["exp_marker_watch"], "money": 10, "group_rep": {"explorers": 4}}}}
+   ]
+  },
+  {
+   "id": "group_guild_start",
+   "title": "The Price of Brass",
+   "image": "news",
+   "weight": 3,
+   "cooldown_months": 36,
+   "conditions": {"min_age": 16, "max_age": 70, "in_group": "guild"},
+   "text": "The foundry raises the price of brass again, and the small workshops send you to the guild hall to speak for them. The warden taps the table. 'Say your piece.'",
+   "choices": [
+    {"label": "Speak for a fair fixed price", "stat": "charisma", "difficulty": 6, "success": {"text": "You name the price of brass and the price of a loaf side by side. The small masters bang on the tables.", "effects": {"flags": {"guild_brass_task": true}, "stats": {"charisma": 1}, "group_rep": {"guild": 5}}}, "failure": {"text": "You lose your figures halfway. The foundry men smile at one another.", "effects": {"flags": {"guild_brass_task": true}, "essence": -2, "group_rep": {"guild": 1}}}},
+    {"label": "Read the foundry's terms aloud", "stat": "intelligence", "difficulty": 6, "success": {"text": "You read the terms slow and clear. Every hand at the back hears what the new price will do.", "effects": {"flags": {"guild_brass_task": true}, "stats": {"intelligence": 1}, "group_rep": {"guild": 4}}}, "failure": {"text": "The terms are long and the room grows restless. Someone else takes the paper from your hand.", "effects": {"flags": {"guild_brass_task": true}, "essence": -2}}},
+    {"label": "Let the old masters decide", "success": {"text": "You sit down and let the older voices fill the hall. The meeting goes on without you.", "effects": {"flags": {"guild_brass_task": true}, "essence": 1}}}
+   ]
+  },
+  {
+   "id": "group_guild_mid",
+   "title": "The Foundry Man's Offer",
+   "image": "street",
+   "weight": 3,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 16, "max_age": 70, "in_group": "guild", "flag": "guild_brass_task"},
+   "text": "After the meeting, a foundry man waits for you by the door with a brass box under his arm. 'A gift,' he says, 'for a sensible voice at the next vote.'",
+   "choices": [
+    {"label": "Take the box", "success": {"text": "You pocket the Cogs and say nothing. The foundry man smiles and walks away.", "effects": {"money": 20, "group_rep": {"guild": -4}, "essence": -1}}},
+    {"label": "Push the box back", "stat": "charisma", "difficulty": 5, "success": {"text": "You slide the box back across the table. 'I will be nobody's voice,' you say. The small masters hear about it before nightfall.", "effects": {"add_traits": ["stubborn"], "group_rep": {"guild": 4}, "essence": 2}}, "failure": {"text": "You push too hard and the box tips over, spilling Cogs across the floor. A crowd gathers, and the story spreads.", "effects": {"essence": -2, "group_rep": {"guild": 2}}}},
+    {"label": "Report him to the warden", "stat": "intelligence", "difficulty": 6, "success": {"text": "You carry the box to the warden and put it on the table. He writes a careful note and keeps the box.", "effects": {"skills_xp": {"persuasion": 1}, "group_rep": {"guild": 5}, "essence": 1}}, "failure": {"text": "The warden locks your note in a drawer and says nobody wants a scandal before the vote.", "effects": {"essence": -2}}}
+   ]
+  },
+  {
+   "id": "group_guild_end",
+   "title": "The Guild's Decision",
+   "image": "news",
+   "weight": 3,
+   "cooldown_months": 99,
+   "conditions": {"min_age": 16, "max_age": 70, "in_group": "guild", "flag": "guild_brass_task"},
+   "text": "The guild votes at the end of the week. The warden reads the result in the hall: a fixed price for brass for a year, and a new voice on the small benches' council.",
+   "choices": [
+    {"label": "Accept the place on the council", "success": {"text": "You sit on the small benches' council, and the guild pays a small sum for each meeting.", "effects": {"clear_flags": ["guild_brass_task"], "group_rep": {"guild": 8}, "money": 15, "essence": 2}}},
+    {"label": "Ask for a fair brass price at your own bench", "stat": "charisma", "difficulty": 6, "success": {"text": "He agrees to a fair price for brass at your own bench for a year.", "effects": {"clear_flags": ["guild_brass_task"], "money": 20, "group_rep": {"guild": 5}, "stats": {"charisma": 1}}}, "failure": {"text": "He says every bench must wait for the vote. You go back to work.", "effects": {"clear_flags": ["guild_brass_task"], "group_rep": {"guild": 2}, "essence": -1}}},
+    {"label": "Slip out before the result", "success": {"text": "You leave the hall before the count. On the walk home, a neighbour tells you how it ended.", "effects": {"clear_flags": ["guild_brass_task"], "group_rep": {"guild": 2}, "essence": 2}}}
+   ]
+  },
+  {
+   "id": "group_gang_start",
+   "title": "The Cart at Midnight",
+   "image": "street",
+   "weight": 3,
+   "cooldown_months": 36,
+   "conditions": {"min_age": 12, "max_age": 70, "in_group": "lane_rats"},
+   "text": "The Lane Rats have watched a foundry cart roll down the back lane every midnight with one sleepy driver and no guard. Tonight the chief taps the cart on a scrap of paper. 'You in?'",
+   "choices": [
+    {"label": "Offer to be the lookout", "stat": "agility", "difficulty": 5, "success": {"text": "You take the corner by the tannery and whistle the all-clear. The cart rolls on, lighter than it was.", "effects": {"flags": {"gang_cart_job": true}, "stats": {"agility": 1}, "group_rep": {"lane_rats": 5}}}, "failure": {"text": "You whistle a moment too late. The driver turns his head, and the others scatter.", "effects": {"flags": {"gang_cart_job": true}, "essence": -3, "group_rep": {"lane_rats": 1}}}},
+    {"label": "Offer to drive the cart", "stat": "charisma", "difficulty": 6, "success": {"text": "You talk the sleepy driver into a drink at the Copper Pot and take the reins yourself.", "effects": {"flags": {"gang_cart_job": true}, "stats": {"charisma": 1}, "group_rep": {"lane_rats": 4}}}, "failure": {"text": "The driver is less sleepy than he looks. He shouts, and you walk away fast.", "effects": {"flags": {"gang_cart_job": true}, "essence": -2}}},
+    {"label": "Keep out of it and watch", "success": {"text": "You watch from a doorway as the others do the work and split the purse without you.", "effects": {"flags": {"gang_cart_job": true}, "essence": 1}}}
+   ]
+  },
+  {
+   "id": "group_gang_mid",
+   "title": "The Watchman's Rounds",
+   "image": "street",
+   "weight": 3,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 12, "max_age": 70, "in_group": "lane_rats", "flag": "gang_cart_job"},
+   "text": "The night of the job, the watchman on the lane changes his rounds. He comes down the back lane an hour early with a lantern swinging, and the gang presses into the shadows.",
+   "choices": [
+    {"label": "Draw him off with a story", "stat": "charisma", "difficulty": 6, "success": {"text": "You step out and tell him about a fight at the market gate. He hurries off the other way.", "effects": {"stats": {"charisma": 1}, "group_rep": {"lane_rats": 4}, "essence": 1}}, "failure": {"text": "He does not believe a word. He walks you to the end of the lane and watches until you go home.", "effects": {"essence": -3}}},
+    {"label": "Climb the drainpipe and signal the others", "stat": "agility", "difficulty": 6, "success": {"text": "You climb to the low roof and drop a tile behind the watchman. He turns, and the gang slips past.", "effects": {"stats": {"agility": 1}, "group_rep": {"lane_rats": 4}, "essence": -1}}, "failure": {"text": "The pipe creaks and you slide down the last stretch. The watchman sends you off with a clip round the ear.", "effects": {"essence": -4}}},
+    {"label": "Call the whole thing off", "success": {"text": "You pass the sign along the shadows and the gang melts away. The cart rolls by untouched.", "effects": {"group_rep": {"lane_rats": -2}, "essence": 1}}}
+   ]
+  },
+  {
+   "id": "group_gang_end",
+   "title": "The Split of the Purse",
+   "image": "home",
+   "weight": 3,
+   "cooldown_months": 99,
+   "conditions": {"min_age": 12, "max_age": 70, "in_group": "lane_rats", "flag": "gang_cart_job"},
+   "text": "The cart is lighter by two crates of brass, and the purse is on a barrel in the back room of the Copper Pot. The chief counts the coins out and looks at you.",
+   "choices": [
+    {"label": "Take your cut", "success": {"text": "You hold out your hand and take what is yours. The chief says you did well.", "effects": {"clear_flags": ["gang_cart_job"], "money": 25, "group_rep": {"lane_rats": 6}, "essence": -1}}},
+    {"label": "Ask for a bigger cut", "stat": "charisma", "difficulty": 6, "success": {"text": "You make your case. The chief laughs and pushes a few more Cogs across the barrel.", "effects": {"clear_flags": ["gang_cart_job"], "money": 35, "group_rep": {"lane_rats": 3}, "stats": {"charisma": 1}}}, "failure": {"text": "The chief says the runners get the runner's share. You take what you are given.", "effects": {"clear_flags": ["gang_cart_job"], "money": 15, "group_rep": {"lane_rats": -2}}}},
+    {"label": "Tell the chief to keep your share for the gang", "success": {"text": "You push your cut back across the table. The gang remembers things like that.", "effects": {"clear_flags": ["gang_cart_job"], "group_rep": {"lane_rats": 10}, "essence": 2}}}
+   ]
+  }
+ ]
+}

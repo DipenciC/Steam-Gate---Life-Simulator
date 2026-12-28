@@ -71,6 +71,15 @@ func _initialize() -> void:
 		main.current_screen._close_contact_popup()
 		await _settle(2)
 
+	# Groups: join two groups, do a duty, and look at rank and standing.
+	main.game.join_group("lane_rats")
+	main.game.join_group("guild")
+	main.game.get_char().activity_actions_left = 2
+	main.game.do_group_duty("guild", "guild_errand")
+	main.current_screen._on_tab("groups")
+	await _settle(2)
+	await _shot("04e_groups_joined")
+
 	main.current_screen._on_tab("life")
 	await _settle(2)
 	main.current_screen._on_advance()

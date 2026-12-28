@@ -1,0 +1,58 @@
+{
+ "groups": [
+  {
+   "id": "explorers",
+   "name": "The Explorers",
+   "description": "The Explorers map the coast road and the old tunnels for the city. They take new hands from age 16, and they like steady nerves and a good pair of boots.",
+   "min_age": 16,
+   "start_rep": 20,
+   "ranks": [
+    {"name": "Recruit", "rep": 0, "months": 0},
+    {"name": "Scout", "rep": 40, "months": 6, "skill": {"swordsmanship": 1}},
+    {"name": "Officer", "rep": 70, "months": 18, "skill": {"swordsmanship": 2, "persuasion": 1}},
+    {"name": "Captain", "rep": 90, "months": 36, "skill": {"swordsmanship": 3, "persuasion": 2}}
+   ],
+   "duties": [
+    {"id": "exp_patrol", "name": "Patrol the coast road", "description": "Walk the road with a lantern and count the marker stones.", "min_rank": 1, "rep": 5, "effects": {"essence": -2, "money": 6, "skills_xp": {"athletics": 1}}},
+    {"id": "exp_map", "name": "Map the old tunnels", "description": "Measure and draw a stretch of the drain tunnels under the district.", "min_rank": 2, "rep": 6, "effects": {"essence": -1, "stats": {"intelligence": 1}, "skills_xp": {"literacy": 1}}},
+    {"id": "exp_lead", "name": "Lead a small survey", "description": "Take two new hands out and bring them back with a full page of notes.", "min_rank": 3, "rep": 8, "effects": {"essence": -2, "money": 20, "stats": {"charisma": 1}, "skills_xp": {"persuasion": 1}}}
+   ]
+  },
+  {
+   "id": "guild",
+   "name": "The Artisans' Guild",
+   "description": "The guild speaks for the small workshops of District 3. It sets prices, judges work, and settles quarrels between masters.",
+   "min_age": 16,
+   "start_rep": 15,
+   "ranks": [
+    {"name": "Guild Hand", "rep": 0, "months": 0},
+    {"name": "Journeyman", "rep": 35, "months": 6, "skill": {"crafting": 1}},
+    {"name": "Master", "rep": 65, "months": 18, "skill": {"crafting": 2, "persuasion": 1}},
+    {"name": "Warden", "rep": 90, "months": 36, "skill": {"crafting": 3, "persuasion": 2}}
+   ],
+   "duties": [
+    {"id": "guild_errand", "name": "Carry the guild's brass order", "description": "Take the sealed order from the guild hall to the foundry and bring back the receipt.", "min_rank": 1, "rep": 5, "effects": {"money": 4, "essence": -1, "skills_xp": {"crafting": 1}}},
+    {"id": "guild_inspect", "name": "Inspect a workshop for the guild", "description": "Check the measures and the ledgers of a master across the district.", "min_rank": 2, "rep": 6, "effects": {"money": 8, "stats": {"intelligence": 1}, "skills_xp": {"literacy": 1}}},
+    {"id": "guild_judge", "name": "Judge the apprentice pieces", "description": "Look over the season's apprentice work and say which pieces are fit to sell.", "min_rank": 3, "rep": 8, "effects": {"money": 10, "stats": {"charisma": 1}, "skills_xp": {"persuasion": 1}}}
+   ]
+  },
+  {
+   "id": "lane_rats",
+   "name": "The Lane Rats",
+   "description": "A street gang that runs small jobs in the back lanes of District 3: watch shifts, lost goods, and messages nobody signs.",
+   "min_age": 12,
+   "start_rep": 20,
+   "ranks": [
+    {"name": "Runner", "rep": 0, "months": 0},
+    {"name": "Lookout", "rep": 30, "months": 3, "skill": {"athletics": 1}},
+    {"name": "Hand", "rep": 60, "months": 12, "skill": {"athletics": 2, "persuasion": 1}},
+    {"name": "Chief", "rep": 85, "months": 24, "skill": {"athletics": 3, "persuasion": 2}}
+   ],
+   "duties": [
+    {"id": "gang_watch", "name": "Watch the market gate", "description": "Stand by the gate for a few hours and remember every face that passes.", "min_rank": 1, "rep": 5, "effects": {"money": 8, "essence": -1, "stats": {"agility": 1}}},
+    {"id": "gang_dues", "name": "Collect the lane's dues", "description": "Go round the stalls of the back lane and collect what each one owes.", "min_rank": 2, "rep": 6, "effects": {"money": 12, "stats": {"charisma": 1}}},
+    {"id": "gang_cart", "name": "Plan a job on the foundry cart", "description": "Watch the foundry cart's rounds, pick the weak spot, and draw the plan for the chief.", "min_rank": 3, "rep": 8, "effects": {"money": 25, "essence": -2, "stats": {"intelligence": 1}}}
+   ]
+  }
+ ]
+}

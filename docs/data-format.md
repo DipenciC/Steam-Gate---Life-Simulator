@@ -14,6 +14,7 @@ start. You can add or edit content without touching code for simple changes.
 | `data/market/items.json` | Market items |
 | `data/traits/traits.json` | Traits |
 | `data/jobs/jobs.json` | Work paths, pay, promotion |
+| `data/groups/groups.json` | Groups: ranks, rank needs, duties |
 | `data/endings/endings.json` | Hand-written endings |
 | `data/origins/origins.json` | Origin text by age band |
 | `data/skills.json` | Skill names, rank names, xp thresholds |
@@ -58,6 +59,7 @@ action list at least 5 events for each age 0–18.
                   "flag": "some_flag", "not_flag": "other_flag",
                   "has_contact": "partner", "no_contact": "friend",
                   "min_children": 1, "max_children": 2, "child_min_age": 6,
+                  "in_group": "guild", "min_group_rank": 2,
                   "month": 4, "months": [4, 5]},
   "text": "Body text. You can use {name}, {parent}, and {age}.",
   "choices": [ ... ]
@@ -70,7 +72,9 @@ action list at least 5 events for each age 0–18.
   Contact conditions: `has_contact` / `no_contact` take a contact word
   (`friend`, `partner`, `child`, `mother`, `father`). `min_children` /
   `max_children` compare the number of children. `child_min_age` needs at
-  least one child of that age or older (years since birth).
+  least one child of that age or older (years since birth). `in_group`
+  needs membership in that group; `min_group_rank` needs rank N or higher
+  in the group named by `in_group`.
 - Placeholders: `{name}` = character name, `{parent}` = "mother",
   `{mother}` = the mother's name (for example "Mara Harrow"),
   `{father}` = the father's name, `{partner}`, `{friend}`, `{child}` =
@@ -118,6 +122,7 @@ action list at least 5 events for each age 0–18.
   "flags": {"saw_incident": true},
   "clear_flags": ["kept_wallet"],
   "rep": {"mother": 4},
+  "group_rep": {"guild": 5},
   "add_contact": ["partner", "child", "friend"],
   "add_traits": ["brave"],
   "remove_traits": ["lazy"],
@@ -133,7 +138,33 @@ All fields are optional. Stats stop at the character's cap. Essence stops at
 `add_contact` takes one kind or a list: `friend`, `partner`, `child`. A
 character has one friend and one partner at a time, and up to 3 children.
 A child contact gets `born_year` when added. `rep` keys are contact words:
-`mother`, `father`, `partner`, `child`, `friend`.
+`mother`, `father`, `partner`, `child`, `friend`. `group_rep` changes
+standing in a group (keys are group ids); it is ignored if the character
+is not a member.
+
+## Group
+
+```json
+{"id": "guild", "name": "The Artisans' Guild", "description": "...",
+ "min_age": 16, "start_rep": 15,
+ "ranks": [
+  {"name": "Guild Hand", "rep": 0, "months": 0},
+  {"name": "Journeyman", "rep": 35, "months": 6, "skill": {"crafting": 1}}
+ ],
+ "duties": [
+  {"id": "guild_errand", "name": "Carry the guild's brass order",
+   "description": "...", "min_rank": 1, "rep": 5,
+   "effects": {"money": 4, "essence": -1, "skills_xp": {"crafting": 1}}}
+ ]}
+```
+
+Groups live in `data/groups/groups.json`. A character joins from the Groups
+tab (age must be at least `min_age`); joining gives rank 1 and `start_rep`
+standing (0–100). Each duty costs 1 activity action, gives its `effects`
+and raises standing by `rep`. Ranks go up one at a time when standing,
+months in the group, and the listed `skill` ranks all meet the next rank's
+needs. Group events use `in_group` / `min_group_rank` conditions and
+`group_rep` effects.
 
 ## Contacts (friends, partner, children)
 

@@ -655,9 +655,79 @@ func _tab_world() -> void:
 
 
 func _tab_groups() -> void:
+	var ch: Dictionary = game.get_char()
 	centre_box.add_child(_h2(UiText.t("tab.groups")))
-	_p(UiText.t("groups.empty"), Ui.COL_MUTED)
+	if game.joined_group_ids().is_empty():
+		_p(UiText.t("groups.empty"), Ui.COL_MUTED)
 	_p(UiText.t("groups.note"), Ui.COL_MUTED, 16)
+	for grp in game.db.groups:
+		var gid: String = String(grp.id)
+		var card := Ui.panel()
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 6)
+		card.add_child(v)
+		var joined: bool = game.is_in_group(gid)
+		var head := HBoxContainer.new()
+		head.add_theme_constant_override("separation", 12)
+		v.add_child(head)
+		var title := Ui.label(String(grp.name), 22, Ui.COL_BRASS, true)
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head.add_child(title)
+		if joined:
+			var lb := Ui.button(UiText.t("groups.leave"))
+			lb.pressed.connect(func(): _on_leave_group(gid))
+			head.add_child(lb)
+		else:
+			var jb := Ui.button(UiText.t("groups.join"))
+			jb.disabled = int(ch.age) < int(grp.get("min_age", 0))
+			jb.pressed.connect(func(): _on_join_group(gid))
+			head.add_child(jb)
+		v.add_child(Ui.wrap_label(String(grp.description), 17, Ui.COL_TEXT))
+		if not joined:
+			v.add_child(Ui.label(UiText.t("groups.join_min_age") % int(grp.get("min_age", 0)), 15, Ui.COL_MUTED))
+			centre_box.add_child(card)
+			continue
+		var ranks: Array = grp.get("ranks", [])
+		v.add_child(Ui.label(UiText.t("groups.rank") % [game.group_rank_name(gid), game.group_rank(gid), ranks.size()], 17, Ui.COL_TEXT))
+		v.add_child(Ui.label(UiText.t("groups.standing") % [game.group_standing(gid), Game.REP_MAX], 16, Ui.COL_TEXT))
+		var nxt: Dictionary = game.group_next_rank(gid)
+		if nxt.is_empty():
+			v.add_child(Ui.label(UiText.t("groups.next_none"), 15, Ui.COL_MUTED))
+		else:
+			v.add_child(Ui.label(UiText.t("groups.next") % String(nxt.get("name", "")), 15, Ui.COL_MUTED))
+		for duty in grp.get("duties", []):
+			var did: String = String(duty.id)
+			var row := Ui.panel()
+			var rh := HBoxContainer.new()
+			rh.add_theme_constant_override("separation", 12)
+			row.add_child(rh)
+			var rv := VBoxContainer.new()
+			rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			rv.add_theme_constant_override("separation", 2)
+			rh.add_child(rv)
+			var locked: bool = game.group_duty_locked(duty, gid)
+			rv.add_child(Ui.label(String(duty.name), 19, Color("7d7462") if locked else Ui.COL_BRASS))
+			rv.add_child(Ui.wrap_label(String(duty.description), 15, Ui.COL_MUTED))
+			if locked:
+				var min_rank: int = int(duty.get("min_rank", 1))
+				var rname: String = String(ranks[clampi(min_rank - 1, 0, ranks.size() - 1)].get("name", "")) if not ranks.is_empty() else ""
+				rv.add_child(Ui.label(UiText.t("groups.duty_locked") % rname, 15, Ui.COL_RED))
+				var lock_b := Ui.button(UiText.t("contacts.rep_locked_btn"))
+				lock_b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+				lock_b.disabled = true
+				rh.add_child(lock_b)
+			else:
+				var meta: String = _effects_summary(duty.get("effects", {}))
+				var gain: int = int(duty.get("rep", 0))
+				meta += ("   ·   " if meta != "" else "") + ("Standing +%d" % gain if gain >= 0 else "Standing %d" % gain)
+				rv.add_child(Ui.label(meta, 15, Ui.COL_TEXT))
+				var b := Ui.button(UiText.t("activities.do"))
+				b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+				b.disabled = int(ch.activity_actions_left) <= 0
+				b.pressed.connect(func(): _on_group_duty(gid, did))
+				rh.add_child(b)
+			v.add_child(row)
+		centre_box.add_child(card)
 
 
 # ---------------------------------------------------------------- helpers --
@@ -757,6 +827,35 @@ func _on_enroll_explorer() -> void:
 	var res: Dictionary = game.enroll_explorer()
 	if bool(res.get("ok", false)):
 		flash = UiText.t("work.enrolled")
+		main.autosave()
+	else:
+		flash = String(res.get("message", ""))
+	refresh()
+
+
+func _on_join_group(group_id: String) -> void:
+	flash = ""
+	var res: Dictionary = game.join_group(group_id)
+	flash = String(res.get("message", ""))
+	if bool(res.get("ok", false)):
+		main.autosave()
+	refresh()
+
+
+func _on_leave_group(group_id: String) -> void:
+	flash = ""
+	var res: Dictionary = game.leave_group(group_id)
+	flash = String(res.get("message", ""))
+	if bool(res.get("ok", false)):
+		main.autosave()
+	refresh()
+
+
+func _on_group_duty(group_id: String, duty_id: String) -> void:
+	flash = ""
+	var res: Dictionary = game.do_group_duty(group_id, duty_id)
+	if bool(res.get("ok", false)):
+		flash = "%s — %s: %s" % [String(res.get("group", "")), String(res.get("duty", "")), String(res.get("message", ""))]
 		main.autosave()
 	else:
 		flash = String(res.get("message", ""))

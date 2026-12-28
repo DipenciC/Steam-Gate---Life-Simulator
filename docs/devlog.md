@@ -2,6 +2,38 @@
 
 Short notes about each development step. Newest entry first.
 
+## 2026-12-28 — Groups: Explorers, Artisans' Guild, Lane Rats
+
+Ranked idea 3. The Groups tab is no longer a placeholder.
+
+- **Data.** `data/groups/groups.json` holds three groups: The Explorers
+  (age 16+), The Artisans' Guild (age 16+), and The Lane Rats (a lane gang,
+  age 12+). Each has 4 ranks and 3 duties. Rank names are PROPOSAL values.
+- **Joining and leaving.** Join from the Groups tab (age must be high
+  enough; the Join button is disabled below it). Joining gives rank 1 and
+  the group's starting standing (15–20 of 100). Joining the Explorers
+  gives the Explorer recruit job; enrolling from the Work tab also adds
+  the group. A character can join each group once and can leave it.
+- **Duties.** Each duty costs 1 activity action, gives its small effects
+  and raises standing. Higher duties are locked until the rank is reached
+  (shown greyed with "Needs rank: ...").
+- **Ranks.** Every month in a group counts toward the next rank. Promotion
+  needs standing, months in the group, and the skill ranks listed in the
+  group data. Promotions go into the recap and past decisions.
+- **Events.** 9 new group events in `data/events/groups.json`, three per
+  group, in short arcs: a start event sets a flag when the player takes
+  part, a middle event and an end event read it, and the end clears it.
+  Events use `in_group` (membership), `min_group_rank` (rank floor), and
+  `group_rep` (standing). 127 events total.
+- **New rules.** Conditions `in_group` and `min_group_rank`; effect
+  `group_rep`; character field `groups` (saved and loaded).
+
+Checks: core tests 3370 checks pass, including new `test_groups` (join
+ages, duty cost and standing, duty rank locks, group event flags and
+standing, promotion needs, Explorer job link, save/load). UI walkthrough
+27 screenshots; I looked at the Groups tab before and after joining
+(rank, standing, next rank, open and locked duties).
+
 ## 2026-12-28 — A family of your own: friends, partner, children
 
 Ranked idea 2. Contacts now grow during life, using the same reputation

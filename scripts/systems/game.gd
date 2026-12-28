@@ -244,8 +244,9 @@ func _tick_month(recap: Array) -> Dictionary:
 	if int(ch.essence.current) < int(ch.essence.max):
 		ch.essence.current = mini(int(ch.essence.max), int(ch.essence.current) + regen)
 
-	# 7. Promotion check.
+	# 7. Promotion check, and group months and rank.
 	_check_promotion(recap)
+	_advance_groups(recap)
 	return out
 
 
@@ -420,6 +421,10 @@ func _condition_ok(cond: Dictionary) -> bool:
 	if cond.has("no_contact") and not _contact_by_word(String(cond.no_contact)).is_empty():
 		return false
 	var kids: Array = _children()
+	if cond.has("in_group") and not is_in_group(String(cond.in_group)):
+		return false
+	if cond.has("min_group_rank") and group_rank(String(cond.get("in_group", ""))) < int(cond.min_group_rank):
+		return false
 	if cond.has("min_children") and kids.size() < int(cond.min_children):
 		return false
 	if cond.has("max_children") and kids.size() > int(cond.max_children):
@@ -702,6 +707,18 @@ func _apply_effects(effects: Dictionary, lines: Array) -> void:
 			if ch.traits.has(tid):
 				ch.traits.erase(tid)
 				lines.append("Trait lost: %s" % db.trait_name(String(tid)))
+	if effects.has("group_rep"):
+		for gid in effects.group_rep:
+			if not is_in_group(String(gid)):
+				continue
+			var grp: Dictionary = db.groups_by_id.get(String(gid), {})
+			var mem: Dictionary = ch.groups[String(gid)]
+			var before_gr: int = int(mem.get("rep", 0))
+			var after_gr: int = clampi(before_gr + int(effects.group_rep[gid]), 0, REP_MAX)
+			mem["rep"] = after_gr
+			var gr_diff: int = after_gr - before_gr
+			if gr_diff != 0:
+				lines.append("%s standing %s%d" % [String(grp.get("name", gid)), "+" if gr_diff > 0 else "", gr_diff])
 	if effects.has("add_contact"):
 		var kinds: Array = effects.add_contact if effects.add_contact is Array else [effects.add_contact]
 		for kind in kinds:
@@ -937,6 +954,12 @@ func enroll_explorer() -> Dictionary:
 	var ch := get_char()
 	ch.job = "explorer_recruit"
 	ch.months_in_job = 0
+	if not is_in_group("explorers"):
+		var eg: Dictionary = db.groups_by_id.get("explorers", {})
+		if not eg.is_empty():
+			if not ch.has("groups"):
+				ch["groups"] = {}
+			ch.groups["explorers"] = {"rank": 1, "rep": int(eg.get("start_rep", 20)), "months": 0}
 	ch.decisions.append({
 		"year": int(state.world.year),
 		"month": int(state.world.month),
@@ -944,6 +967,167 @@ func enroll_explorer() -> Dictionary:
 	})
 	state.month_recap.append("You enrolled in the Explorers. Welcome, recruit.")
 	return {"ok": true}
+
+
+# ----------------------------------------------------------------- groups --
+
+# A character can be in each group once. Membership is {"rank": 1..N,
+# "rep": 0..100, "months": months in the group}. Rank names, rank needs,
+# and duties come from data/groups/groups.json.
+func group_rank(group_id: String) -> int:
+	var g: Dictionary = get_char().get("groups", {})
+	if not g.has(group_id):
+		return 0
+	return int(g[group_id].get("rank", 0))
+
+
+func is_in_group(group_id: String) -> bool:
+	return group_rank(group_id) >= 1
+
+
+func group_standing(group_id: String) -> int:
+	var g: Dictionary = get_char().get("groups", {})
+	if not g.has(group_id):
+		return 0
+	return int(g[group_id].get("rep", 0))
+
+
+func joined_group_ids() -> Array:
+	return get_char().get("groups", {}).keys()
+
+
+func group_rank_name(group_id: String) -> String:
+	var grp: Dictionary = db.groups_by_id.get(group_id, {})
+	var ranks: Array = grp.get("ranks", [])
+	var r: int = group_rank(group_id)
+	if r < 1 or ranks.is_empty():
+		return ""
+	return String(ranks[clampi(r - 1, 0, ranks.size() - 1)].get("name", ""))
+
+
+func group_next_rank(group_id: String) -> Dictionary:
+	var grp: Dictionary = db.groups_by_id.get(group_id, {})
+	var ranks: Array = grp.get("ranks", [])
+	return ranks[group_rank(group_id)] if group_rank(group_id) < ranks.size() else {}
+
+
+func group_duty_by_id(group_id: String, duty_id: String) -> Dictionary:
+	var grp: Dictionary = db.groups_by_id.get(group_id, {})
+	for d in grp.get("duties", []):
+		if String(d.id) == duty_id:
+			return d
+	return {}
+
+
+func group_duty_locked(duty: Dictionary, group_id: String) -> bool:
+	return group_rank(group_id) < int(duty.get("min_rank", 1))
+
+
+func join_group(group_id: String) -> Dictionary:
+	var ch := get_char()
+	if not is_alive():
+		return {"ok": false, "message": "Your story has ended."}
+	var grp: Dictionary = db.groups_by_id.get(group_id, {})
+	if grp.is_empty():
+		return {"ok": false, "message": "Unknown group."}
+	if is_in_group(group_id):
+		return {"ok": false, "message": "You are already in %s." % grp.name}
+	var min_age: int = int(grp.get("min_age", 0))
+	if int(ch.age) < min_age:
+		return {"ok": false, "message": "%s takes new members from age %d." % [String(grp.name), min_age]}
+	if not ch.has("groups"):
+		ch["groups"] = {}
+	ch.groups[group_id] = {"rank": 1, "rep": int(grp.get("start_rep", 20)), "months": 0}
+	if group_id == "explorers" and ch.job != "explorer_recruit" and ch.job != "explorer_officer":
+		ch.job = "explorer_recruit"
+		ch.months_in_job = 0
+	ch.decisions.append({"year": int(state.world.year), "month": int(state.world.month), "text": "Joined %s." % String(grp.name)})
+	var msg: String = "You joined %s." % String(grp.name)
+	state.month_recap.append(msg)
+	_sync_rng()
+	return {"ok": true, "message": msg}
+
+
+func leave_group(group_id: String) -> Dictionary:
+	var ch := get_char()
+	if not is_alive():
+		return {"ok": false, "message": "Your story has ended."}
+	if not is_in_group(group_id):
+		return {"ok": false, "message": "You are not in that group."}
+	var grp: Dictionary = db.groups_by_id.get(group_id, {})
+	ch.groups.erase(group_id)
+	var msg: String = "You left %s." % String(grp.get("name", group_id))
+	state.month_recap.append(msg)
+	_sync_rng()
+	return {"ok": true, "message": msg}
+
+
+# A small duty from the group list. Costs 1 activity action and raises
+# standing with the group.
+func do_group_duty(group_id: String, duty_id: String) -> Dictionary:
+	var ch := get_char()
+	if not is_alive():
+		return {"ok": false, "message": "Your story has ended."}
+	if int(ch.activity_actions_left) <= 0:
+		return {"ok": false, "message": "No activity actions left. Advance to get more."}
+	if not is_in_group(group_id):
+		return {"ok": false, "message": "You are not in that group."}
+	var grp: Dictionary = db.groups_by_id.get(group_id, {})
+	var duty: Dictionary = group_duty_by_id(group_id, duty_id)
+	if duty.is_empty():
+		return {"ok": false, "message": "Unknown duty."}
+	if group_duty_locked(duty, group_id):
+		return {"ok": false, "message": "That duty needs a higher rank."}
+	var lines: Array = []
+	_apply_effects(duty.get("effects", {}), lines)
+	var gain: int = int(duty.get("rep", 0))
+	if gain != 0:
+		var mem: Dictionary = ch.groups[group_id]
+		var before: int = int(mem.get("rep", 0))
+		var after: int = clampi(before + gain, 0, REP_MAX)
+		mem["rep"] = after
+		var diff: int = after - before
+		if diff != 0:
+			lines.append("Standing %s%d" % ["+" if diff > 0 else "", diff])
+	ch.activity_actions_left = int(ch.activity_actions_left) - 1
+	var msg: String = String(duty.get("name", ""))
+	if not lines.is_empty():
+		msg += " (" + ", ".join(lines) + ")"
+	state.month_recap.append("%s duty: %s" % [String(grp.get("name", group_id)), msg])
+	_sync_rng()
+	return {"ok": true, "lines": lines, "message": msg, "duty": String(duty.get("name", "")), "group": String(grp.get("name", group_id))}
+
+
+# Every month: count the months in each group and promote when the next rank
+# is earned (standing, months, and skill ranks).
+func _advance_groups(recap: Array) -> void:
+	var ch := get_char()
+	var gs: Dictionary = ch.get("groups", {})
+	for gid in gs:
+		var grp: Dictionary = db.groups_by_id.get(String(gid), {})
+		if grp.is_empty():
+			continue
+		var mem: Dictionary = gs[gid]
+		mem["months"] = int(mem.get("months", 0)) + 1
+		var ranks: Array = grp.get("ranks", [])
+		var cur: int = int(mem.get("rank", 1))
+		var nxt: int = cur + 1
+		if nxt > ranks.size():
+			continue
+		var req: Dictionary = ranks[nxt - 1]
+		if int(mem.get("rep", 0)) < int(req.get("rep", 0)):
+			continue
+		if int(mem.get("months", 0)) < int(req.get("months", 0)):
+			continue
+		var ok: bool = true
+		for sid in req.get("skill", {}):
+			if skill_rank(String(sid)) < int(req.skill[sid]):
+				ok = false
+		if not ok:
+			continue
+		mem["rank"] = nxt
+		recap.append("Promotion in %s: you are now %s." % [String(grp.name), String(req.name)])
+		ch.decisions.append({"year": int(state.world.year), "month": int(state.world.month), "text": "Promoted in %s to %s." % [String(grp.name), String(req.name)]})
 
 
 # ------------------------------------------------------------------ skills --

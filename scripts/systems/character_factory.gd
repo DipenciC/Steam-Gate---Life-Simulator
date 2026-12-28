@@ -77,6 +77,7 @@ static func create(opts: Dictionary, db: ContentDB, rng: GameRNG) -> Dictionary:
 		"flags": {},
 		"decisions": [],
 		"contacts": _make_contacts(rng),
+		"groups": {},
 		"activity_actions_left": 2,
 		"alive": true,
 		"death": {},

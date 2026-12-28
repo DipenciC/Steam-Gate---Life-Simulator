@@ -404,6 +404,10 @@ a fail.
   way, first word, first day at school, home after dark, and the child
   starting work. 9 new contact actions with a `role` (partner, friend,
   child). See devlog.
+- 2026-12-28 (groups): the Groups tab works. The Explorers, The Artisans'
+  Guild, and The Lane Rats, each with 4 ranks, 3 duties, standing, and a
+  3-event arc (`data/groups/groups.json`, `data/events/groups.json`). 127
+  events total. See devlog.
 - Not yet: Under play (Phase 4–5), heir/new character in the same world
   (Phase 7), AI placeholder event images (the image service was busy; drawn
   placeholders are used), extra origins and Eras II–III.
@@ -439,6 +443,15 @@ a fail.
     choice (wallet, Rusty the dog, thugs, Explorer officer, the 6th
     District Incident, the Half-Demon pogrom). `clear_flags` ends one-time
     follow-ups.
+  - Groups (PROPOSAL, ranked idea 3): three groups the character can join
+    from the Groups tab: The Explorers (age 16+, joining gives the Explorer
+    recruit job), The Artisans' Guild (age 16+), and The Lane Rats (a lane
+    gang, age 12+). Each group has 4 ranks and 3 duties. Standing is 0–100
+    (the same reputation scale as contacts). A duty costs 1 activity action
+    and raises standing. A rank goes up when standing, months in the group,
+    and skill ranks meet the next rank's needs. 9 group events in 3 short
+    arcs use `in_group`, `min_group_rank`, `group_rep`, and flags. Joining
+    the Explorers from the Work tab also adds the group.
   - Family of your own (PROPOSAL, ranked idea 2): contacts are now made in
     life too. A friend comes from a school or inn event. The wedding arc
     adds a partner. A partnered adult can have a child (ages 22–45, up to

@@ -27,6 +27,7 @@ func _initialize() -> void:
 	test_growth()
 	test_reputation()
 	test_family()
+	test_groups()
 	test_advance_and_actions()
 	test_action_pools_and_money()
 	test_event_conditions_and_gating()
@@ -871,6 +872,93 @@ func test_family() -> void:
 	_check(g2._children().size() == 3, "children loaded")
 	_check(g2.contact_kind(g2.get_char().contacts[0]) == "parent", "old-style parent contacts still count as parents")
 	var p := SaveSystem.slot_path(3, dir)
+	if FileAccess.file_exists(p):
+		DirAccess.remove_absolute(p)
+
+
+func test_groups() -> void:
+	print("groups")
+	_check(db.groups.size() == 3, "three groups loaded")
+	for grp in db.groups:
+		_check(grp.has("id") and grp.has("name") and grp.has("ranks") and grp.has("duties"), "%s has ranks and duties" % String(grp.id))
+		_check((grp.ranks as Array).size() >= 3, "%s has at least 3 ranks" % String(grp.id))
+		_check((grp.duties as Array).size() >= 3, "%s has at least 3 duties" % String(grp.id))
+		_check(int(grp.ranks[0].rep) == 0 and int(grp.ranks[0].months) == 0, "%s starts with no rank needs" % String(grp.id))
+		for r in grp.ranks:
+			_check(String(r.get("name", "")) != "", "%s rank has a name" % String(grp.id))
+			for sid in r.get("skill", {}):
+				_check(db.skill_names.has(String(sid)), "%s rank uses a real skill" % String(grp.id))
+		for d in grp.duties:
+			_check(int(d.get("min_rank", 1)) >= 1 and int(d.get("min_rank", 1)) <= (grp.ranks as Array).size(), "%s duty rank in range" % String(grp.id))
+			_check(int(d.get("rep", 0)) > 0, "%s duty raises standing" % String(grp.id))
+	var g := _make_game(91, 12)
+	var ch := g.get_char()
+	_check(not g.is_in_group("lane_rats"), "starts in no group")
+	_check(not bool(g.join_group("explorers").ok), "explorers refused under 16")
+	_check(not bool(g.join_group("guild").ok), "guild refused under 16")
+	_check(bool(g.join_group("lane_rats").ok), "lane rats join at 12")
+	_check(g.is_in_group("lane_rats") and g.group_rank("lane_rats") == 1, "rank 1 on join")
+	_check(g.group_standing("lane_rats") == int(db.groups_by_id["lane_rats"].start_rep), "standing starts at the group start value")
+	_check(not bool(g.join_group("lane_rats").ok), "cannot join a group twice")
+	# A duty costs 1 action, raises standing, and is locked below its rank.
+	ch.activity_actions_left = 2
+	var s0: int = g.group_standing("lane_rats")
+	var d: Dictionary = g.do_group_duty("lane_rats", "gang_watch")
+	_check(bool(d.ok), "rank-1 duty works")
+	_check(g.group_standing("lane_rats") == s0 + 5, "duty raises standing by 5")
+	_check(int(ch.activity_actions_left) == 1, "duty costs 1 action")
+	_check(not bool(g.do_group_duty("lane_rats", "gang_cart").ok), "higher-rank duty refused at rank 1")
+	ch.activity_actions_left = 0
+	_check(not bool(g.do_group_duty("lane_rats", "gang_watch").ok), "duty refused with no actions")
+	# Group events need membership and use flags and standing.
+	_check(g._condition_ok(db.event_by_id("group_gang_start").conditions), "gang event fits a member")
+	_check(not g._condition_ok(db.event_by_id("group_exp_start").conditions), "explorer event hidden for a non-member")
+	var s1: int = g.group_standing("lane_rats")
+	_resolve_forced(g, "group_gang_start", 0, 50.0)
+	_check(bool(ch.flags.get("gang_cart_job", false)), "group event sets its flag")
+	_check(g.group_standing("lane_rats") > s1, "group event raises standing")
+	_check(g._condition_ok(db.event_by_id("group_gang_mid").conditions), "middle event reads the flag")
+	_resolve_forced(g, "group_gang_end", 0, 0.0)
+	_check(not bool(ch.flags.get("gang_cart_job", false)), "end event clears the flag")
+	# Promotion needs standing, months, and the skill rank.
+	ch.groups["lane_rats"].rep = 30
+	ch.groups["lane_rats"].months = 0
+	ch.skills["athletics"] = 0
+	var recap: Array = []
+	g._advance_groups(recap)
+	_check(g.group_rank("lane_rats") == 1, "no promotion without the skill")
+	ch.skills["athletics"] = 4
+	ch.groups["lane_rats"].months = 2
+	g._advance_groups(recap)
+	_check(g.group_rank("lane_rats") == 2, "promotion at standing 30, 3 months, athletics Novice")
+	_check(g.group_rank_name("lane_rats") == "Lookout", "rank name changes")
+	_check(_recap_has(recap, "Promotion"), "promotion is in the recap")
+	ch.activity_actions_left = 2
+	_check(bool(g.do_group_duty("lane_rats", "gang_dues").ok), "rank-2 duty opens after promotion")
+	# Explorers: joining gives the Explorer job; enrolling from Work joins the group too.
+	var ge := _make_game(92, 16)
+	ge.get_char().age = 16
+	ge.get_char().job = "apprentice"
+	_check(bool(ge.join_group("explorers").ok), "explorers join at 16")
+	_check(ge.get_char().job == "explorer_recruit", "joining Explorers gives the recruit job")
+	_check(bool(ge.leave_group("explorers").ok), "can leave a group")
+	_check(not ge.is_in_group("explorers"), "membership removed on leave")
+	ge.get_char().job = "apprentice"
+	_check(bool(ge.enroll_explorer().ok), "work enrollment ok")
+	_check(ge.is_in_group("explorers"), "work enrollment joins the explorers group")
+	_check(ge.group_rank("explorers") == 1, "enrollment gives rank 1")
+	# Save and load keep group membership, standing and months.
+	var gs := _make_game(93, 16)
+	gs.get_char().age = 16
+	gs.join_group("guild")
+	gs.get_char().groups["guild"].rep = 44
+	gs.get_char().groups["guild"].months = 7
+	var dir := "user://test_saves"
+	_check(gs.save_slot(4, dir), "save groups")
+	var g2 := Game.new(db)
+	_check(g2.load_slot(4, dir), "load groups")
+	_check(g2.is_in_group("guild") and g2.group_standing("guild") == 44 and int(g2.get_char().groups["guild"].months) == 7, "group data loaded")
+	var p := SaveSystem.slot_path(4, dir)
 	if FileAccess.file_exists(p):
 		DirAccess.remove_absolute(p)
 

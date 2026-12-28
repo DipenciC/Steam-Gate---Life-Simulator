@@ -39,6 +39,8 @@ var jobs: Array = []
 var jobs_by_id: Dictionary = {}
 var endings: Array = []
 var origins: Array = []
+var groups: Array = []
+var groups_by_id: Dictionary = {}
 var skills: Array = []
 var skill_ranks: Array = []
 var skill_thresholds: Array = []
@@ -62,6 +64,9 @@ func load_all() -> void:
 		jobs_by_id[j["id"]] = j
 	endings = _load_json("endings/endings.json").get("endings", [])
 	origins = _load_json("origins/origins.json").get("origins", [])
+	groups = _load_json("groups/groups.json").get("groups", [])
+	for g in groups:
+		groups_by_id[g["id"]] = g
 	var sk = _load_json("skills.json")
 	skills = sk.get("skills", [])
 	skill_ranks = sk.get("ranks", [])
