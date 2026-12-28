@@ -1,0 +1,124 @@
+{
+ "actions": [
+  {
+   "id": "cuddle",
+   "name": "Cuddle",
+   "description": "A long, warm hug. The world feels lighter.",
+   "min_age": 0,
+   "max_age": 99,
+   "cost_cogs": 0,
+   "result": "You hold on tight for a while. It helps.",
+   "effects": {"essence": 2, "stats": {"charisma": 1}}
+  },
+  {
+   "id": "lullaby",
+   "name": "Ask for a lullaby",
+   "description": "An old song from the workshops, sung softly.",
+   "min_age": 0,
+   "max_age": 5,
+   "cost_cogs": 0,
+   "result": "The song is slow and warm. Your eyes grow heavy before the second verse.",
+   "effects": {"essence": 4}
+  },
+  {
+   "id": "play",
+   "name": "Play together",
+   "description": "Chase, hide, or peek-a-boo. Simple games, loud laughs.",
+   "min_age": 0,
+   "max_age": 10,
+   "cost_cogs": 0,
+   "result": "You laugh until your sides hurt. Nobody wants the game to end.",
+   "effects": {"stats": {"agility": 1}, "skills_xp": {"athletics": 1}, "essence": 1}
+  },
+  {
+   "id": "snack",
+   "name": "Ask for a treat",
+   "description": "A honey cake from the market stall, shared in two.",
+   "min_age": 1,
+   "max_age": 8,
+   "cost_cogs": 2,
+   "result": "Sweet, sticky, and gone too soon. A little honey stays on your chin.",
+   "effects": {"essence": 2}
+  },
+  {
+   "id": "story",
+   "name": "Ask for a story",
+   "description": "A tale from the worn book, read out loud.",
+   "min_age": 2,
+   "max_age": 9,
+   "cost_cogs": 0,
+   "result": "A story about a tinker, a long road, and the sea. You listen to every word.",
+   "effects": {"stats": {"intelligence": 1}, "skills_xp": {"literacy": 1}}
+  },
+  {
+   "id": "walk",
+   "name": "Go for a walk together",
+   "description": "A slow walk through the workshop lanes and back.",
+   "min_age": 4,
+   "max_age": 99,
+   "cost_cogs": 0,
+   "result": "You talk about nothing and everything. The steam carts roll past.",
+   "effects": {"stats": {"agility": 1, "charisma": 1}, "essence": 1}
+  },
+  {
+   "id": "chores",
+   "name": "Help with chores",
+   "description": "Carry water, scrub the step, stack the firewood.",
+   "min_age": 6,
+   "max_age": 17,
+   "cost_cogs": 0,
+   "result": "The work goes twice as fast with two pairs of hands. Your arms ache, but the room is clean.",
+   "effects": {"stats": {"strength": 1}, "essence": -1}
+  },
+  {
+   "id": "pocket_money",
+   "name": "Ask for pocket money",
+   "description": "A few Cogs for helping out around the home.",
+   "min_age": 6,
+   "max_age": 15,
+   "cost_cogs": 0,
+   "result": "A few Cogs are pressed into your palm, with a warning not to waste them.",
+   "effects": {"money": 5}
+  },
+  {
+   "id": "lesson",
+   "name": "Ask for a lesson",
+   "description": "Reading, sums, and how to count change.",
+   "min_age": 6,
+   "max_age": 99,
+   "cost_cogs": 0,
+   "result": "You go over letters and numbers by the lamp. Some of it sticks.",
+   "effects": {"stats": {"intelligence": 1}, "skills_xp": {"literacy": 1}}
+  },
+  {
+   "id": "advice",
+   "name": "Ask for advice",
+   "description": "Good, plain advice from someone who has lived a while.",
+   "min_age": 10,
+   "max_age": 99,
+   "cost_cogs": 0,
+   "result": "You talk over your troubles. The answers are simple, and they help.",
+   "effects": {"stats": {"charisma": 1}, "skills_xp": {"persuasion": 1}}
+  },
+  {
+   "id": "heart_talk",
+   "name": "Talk about life",
+   "description": "A long talk about the future, the city, and what matters.",
+   "min_age": 12,
+   "max_age": 99,
+   "cost_cogs": 0,
+   "result": "You stay up late talking. You understand each other a little better after.",
+   "effects": {"stats": {"charisma": 1}, "skills_xp": {"persuasion": 1}, "essence": 2}
+  },
+  {
+   "id": "work_help",
+   "name": "Help at work",
+   "description": "Lend a hand at the bench or the stall for a few hours.",
+   "min_age": 14,
+   "max_age": 99,
+   "cost_cogs": 0,
+   "result": "You hand over tools and hold the lamp steady. The work is hard, but you learn how it is done.",
+   "effects": {"money": 10, "skills_xp": {"crafting": 1}, "essence": -2}
+  }
+ ]
+}

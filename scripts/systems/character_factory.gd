@@ -71,7 +71,6 @@ static func create(opts: Dictionary, db: ContentDB, rng: GameRNG) -> Dictionary:
 		"decisions": [],
 		"contacts": _make_contacts(rng),
 		"activity_actions_left": 3,
-		"contact_actions_left": 3,
 		"alive": true,
 		"death": {},
 	}
@@ -118,6 +117,26 @@ static func _make_contacts(rng: GameRNG) -> Array:
 	var mother: String = MOTHER_NAMES[rng.next_int(0, MOTHER_NAMES.size() - 1)]
 	var father: String = FATHER_NAMES[rng.next_int(0, FATHER_NAMES.size() - 1)]
 	return [
-		{"name": mother + " " + fam, "relation": "Mother", "word": "mother", "gender": "female"},
-		{"name": father + " " + fam, "relation": "Father", "word": "father", "gender": "male"},
+		{"name": mother + " " + fam, "relation": "Mother", "word": "mother", "gender": "female", "look": _make_look(rng, "female")},
+		{"name": father + " " + fam, "relation": "Father", "word": "father", "gender": "male", "look": _make_look(rng, "male")},
 	]
+
+
+static func _make_look(rng: GameRNG, gender: String) -> Dictionary:
+	var styles: Array = ["long", "braided", "curly"] if gender == "female" else ["short"]
+	var acc := "none"
+	var roll: int = rng.next_int(0, 3)
+	if gender == "female":
+		if roll == 0:
+			acc = "scarf"
+		elif roll == 1:
+			acc = "glasses"
+	else:
+		if roll == 0:
+			acc = "goggles"
+	return {
+		"skin": String(ContentDB.SKIN_TONES[rng.next_int(0, ContentDB.SKIN_TONES.size() - 1)]),
+		"hair_style": String(styles[rng.next_int(0, styles.size() - 1)]),
+		"hair_color": String(ContentDB.HAIR_COLORS[rng.next_int(0, ContentDB.HAIR_COLORS.size() - 1)]),
+		"accessory": acc,
+	}

@@ -13,6 +13,8 @@ var market_mode: String = "buy"
 var flash: String = ""
 var overlay: Control = null
 var menu_message: String = ""
+var popup_contact: int = -1
+var popup_message: String = ""
 var centre_box: VBoxContainer
 
 
@@ -26,6 +28,8 @@ func refresh() -> void:
 		remove_child(c)
 		c.queue_free()
 	overlay = null
+	popup_contact = -1
+	popup_message = ""
 	_build()
 
 
@@ -144,9 +148,8 @@ func _build_bottombar(ch: Dictionary) -> Control:
 	hb.add_theme_constant_override("separation", 18)
 	p.add_child(hb)
 	hb.add_child(Ui.label(UiText.t("life.activities_left") % int(ch.activity_actions_left), 16, Ui.COL_MUTED))
-	hb.add_child(Ui.label(UiText.t("life.contacts_left") % int(ch.contact_actions_left), 16, Ui.COL_MUTED))
 	hb.add_child(Ui.spacer(true))
-	var adv := Ui.button(UiText.t("life.advance"), true)
+	var adv := Ui.button(game.advance_label(), true)
 	adv.custom_minimum_size = Vector2(250, 46)
 	adv.disabled = game.has_pending_event() or not game.is_alive()
 	adv.pressed.connect(_on_advance)
@@ -388,22 +391,32 @@ func _tab_work() -> void:
 func _tab_contacts() -> void:
 	var ch: Dictionary = game.get_char()
 	centre_box.add_child(_h2(UiText.t("tab.contacts")))
-	_p(UiText.t("contacts.left") % int(ch.contact_actions_left), Ui.COL_MUTED, 16)
+	_p(UiText.t("contacts.hint"), Ui.COL_MUTED, 16)
 	centre_box.add_child(_h3(UiText.t("contacts.family")))
 	for i in ch.contacts.size():
 		var c: Dictionary = ch.contacts[i]
 		var card := Ui.panel()
+		card.mouse_filter = Control.MOUSE_FILTER_STOP
+		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var hb := HBoxContainer.new()
-		hb.add_theme_constant_override("separation", 12)
+		hb.add_theme_constant_override("separation", 14)
 		card.add_child(hb)
-		hb.add_child(Ui.label(String(c.name), 20, Ui.COL_TEXT))
-		hb.add_child(Ui.label(String(c.relation), 16, Ui.COL_MUTED))
-		hb.add_child(Ui.spacer(true))
-		var b := Ui.button(UiText.t("contacts.spend"))
-		b.disabled = int(ch.contact_actions_left) <= 0
+		hb.add_child(_portrait_for(c))
+		var v := VBoxContainer.new()
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.add_theme_constant_override("separation", 4)
+		hb.add_child(v)
+		v.add_child(Ui.label(String(c.name), 24, Ui.COL_BRASS, true))
+		v.add_child(Ui.label("%s — %s" % [String(c.relation), UiText.t("contacts.family")], 16, Ui.COL_MUTED))
+		var ob := Ui.button(UiText.t("contacts.open"))
+		ob.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var idx: int = i
-		b.pressed.connect(func(): _on_talk(idx))
-		hb.add_child(b)
+		ob.pressed.connect(func(): _open_contact_popup(idx))
+		hb.add_child(ob)
+		card.gui_input.connect(func(ev):
+			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+				_open_contact_popup(idx)
+		)
 		centre_box.add_child(card)
 
 
@@ -413,7 +426,7 @@ func _tab_activities() -> void:
 	_p(UiText.t("activities.left") % int(ch.activity_actions_left), Ui.COL_MUTED, 16)
 	if int(ch.activity_actions_left) <= 0:
 		_p(UiText.t("activities.none_left"), Ui.COL_RED, 16)
-	for act in game.db.activities:
+	for act in game.activities_for_age():
 		var card := Ui.panel()
 		var hb := HBoxContainer.new()
 		hb.add_theme_constant_override("separation", 12)
@@ -552,7 +565,7 @@ func _set_market_mode(mode: String) -> void:
 
 func _on_advance() -> void:
 	flash = ""
-	var res: Dictionary = game.advance_month()
+	var res: Dictionary = game.advance_step()
 	if not bool(res.get("ok", false)):
 		return
 	main.autosave()
@@ -589,15 +602,6 @@ func _on_activity(activity_id: String) -> void:
 	refresh()
 
 
-func _on_talk(index: int) -> void:
-	flash = ""
-	var res: Dictionary = game.talk_contact(index)
-	if bool(res.get("ok", false)):
-		flash = String(res.get("message", ""))
-		main.autosave()
-	refresh()
-
-
 func _on_buy(item_id: String) -> void:
 	flash = ""
 	var res: Dictionary = game.buy_item(item_id)
@@ -619,6 +623,138 @@ func _on_enroll_explorer() -> void:
 	else:
 		flash = String(res.get("message", ""))
 	refresh()
+
+
+# ------------------------------------------------------- character popup --
+
+func _portrait_for(c: Dictionary) -> Portrait:
+	var p := Portrait.new()
+	var look: Dictionary = c.get("look", {})
+	if look.is_empty():
+		var g: String = String(c.get("gender", "female"))
+		look = {
+			"skin": "fair",
+			"hair_style": "long" if g == "female" else "short",
+			"hair_color": "brown",
+			"accessory": "none",
+		}
+	p.set_look(look)
+	return p
+
+
+func _open_contact_popup(index: int) -> void:
+	popup_contact = index
+	popup_message = ""
+	flash = ""
+	overlay = Control.new()
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(overlay)
+	_build_contact_popup()
+
+
+func _close_contact_popup() -> void:
+	var msg: String = popup_message
+	if overlay != null:
+		overlay.queue_free()
+		overlay = null
+	popup_contact = -1
+	popup_message = ""
+	flash = msg
+	refresh()
+
+
+func _build_contact_popup() -> void:
+	if overlay == null:
+		return
+	for c in overlay.get_children():
+		overlay.remove_child(c)
+		c.queue_free()
+	var ch: Dictionary = game.get_char()
+	if popup_contact < 0 or popup_contact >= ch.contacts.size():
+		return
+	var contact: Dictionary = ch.contacts[popup_contact]
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.62)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(dim)
+	var cc := CenterContainer.new()
+	cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(cc)
+	var panel := Ui.panel()
+	cc.add_child(panel)
+	var box := VBoxContainer.new()
+	box.custom_minimum_size = Vector2(700, 0)
+	box.add_theme_constant_override("separation", 8)
+	panel.add_child(box)
+
+	# Header: portrait, name, activity actions left.
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 16)
+	box.add_child(head)
+	head.add_child(_portrait_for(contact))
+	var hv := VBoxContainer.new()
+	hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hv.add_theme_constant_override("separation", 4)
+	head.add_child(hv)
+	hv.add_child(Ui.label(String(contact.name), 30, Ui.COL_BRASS, true))
+	hv.add_child(Ui.label(String(contact.relation), 17, Ui.COL_MUTED))
+	var left: int = int(ch.activity_actions_left)
+	hv.add_child(Ui.label(UiText.t("contacts.actions_left") % left, 17, Ui.COL_GREEN if left > 0 else Ui.COL_RED))
+	if left <= 0:
+		hv.add_child(Ui.label(UiText.t("contacts.no_actions"), 16, Ui.COL_RED))
+
+	if not popup_message.is_empty():
+		box.add_child(Ui.wrap_label(popup_message, 17, Ui.COL_GREEN))
+
+	# Action list. Each action costs 1 activity action.
+	var actions: Array = game.contact_actions_for_age()
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, minf(420.0, float(maxi(1, actions.size())) * 84.0))
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 6)
+	scroll.add_child(list)
+	for act in actions:
+		var row := Ui.panel()
+		var rh := HBoxContainer.new()
+		rh.add_theme_constant_override("separation", 12)
+		row.add_child(rh)
+		var rv := VBoxContainer.new()
+		rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rv.add_theme_constant_override("separation", 2)
+		rh.add_child(rv)
+		rv.add_child(Ui.label(String(act.name), 20, Ui.COL_BRASS))
+		rv.add_child(Ui.wrap_label(String(act.description), 15, Ui.COL_MUTED))
+		var cost: int = int(act.get("cost_cogs", 0))
+		var meta: String = ""
+		if cost > 0:
+			meta = UiText.t("activities.cost") % cost + "   ·   "
+		meta += _effects_summary(act.get("effects", {}))
+		rv.add_child(Ui.label(meta, 15, Ui.COL_TEXT))
+		var b := Ui.button(UiText.t("activities.do"))
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		b.disabled = left <= 0 or int(ch.money_cogs) < cost
+		var aid: String = String(act.id)
+		b.pressed.connect(func(): _on_contact_action(aid))
+		rh.add_child(b)
+		list.add_child(row)
+
+	box.add_child(Ui.spacer(false, 4))
+	var close_b := Ui.button(UiText.t("contacts.close"))
+	close_b.pressed.connect(_close_contact_popup)
+	box.add_child(close_b)
+
+
+func _on_contact_action(action_id: String) -> void:
+	var res: Dictionary = game.do_contact_action(popup_contact, action_id)
+	if bool(res.get("ok", false)):
+		popup_message = "%s — %s: %s" % [String(res.get("action", "")), String(res.get("contact", "")), String(res.get("message", ""))]
+		main.autosave()
+	else:
+		popup_message = String(res.get("message", ""))
+	_build_contact_popup()
 
 
 # ------------------------------------------------------------------- menu --

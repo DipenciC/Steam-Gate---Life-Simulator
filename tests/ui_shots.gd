@@ -33,6 +33,18 @@ func _initialize() -> void:
 		await _settle(2)
 		await _shot("04_tab_" + t)
 
+	# Contact popup: press a character, then do one action.
+	main.current_screen._on_tab("contacts")
+	await _settle(2)
+	main.current_screen._open_contact_popup(0)
+	await _settle(2)
+	await _shot("04b_contact_popup")
+	main.current_screen._on_contact_action("cuddle")
+	await _settle(2)
+	await _shot("04c_contact_after_action")
+	main.current_screen._close_contact_popup()
+	await _settle(2)
+
 	main.current_screen._on_tab("life")
 	await _settle(2)
 	main.current_screen._on_advance()
@@ -49,6 +61,17 @@ func _initialize() -> void:
 	main.current_screen._open_menu()
 	await _settle(2)
 	await _shot("07_menu_overlay")
+
+	# A young child's event.
+	main.game.new_game({
+		"name": "Rowan Vell", "gender": "female", "skin": "fair",
+		"hair_style": "braided", "hair_color": "brown", "accessory": "glasses", "age": 1,
+	}, 99)
+	main.show_life()
+	await _settle(3)
+	main.current_screen._on_advance()
+	await _settle(3)
+	await _shot("09_child_event")
 
 	main.game._apply_effects({"essence": -999}, [])
 	main.show_ending()

@@ -32,6 +32,8 @@ func _initialize() -> void:
 	test_old_age()
 	test_save_load()
 	test_explorer_path()
+	test_step_length()
+	test_age_events()
 	print("")
 	if failures == 0:
 		print("ALL TESTS PASSED (%d checks)" % checks)
@@ -84,8 +86,9 @@ func test_creation() -> void:
 		_check(total >= 230 and total <= 370, "caps balanced total=%d" % total)
 		_check(int(ch.money_cogs) == age * 15, "starting money")
 		_check(ch.contacts.size() == 2, "two contacts")
+		_check(ch.contacts[0].has("look") and ch.contacts[1].has("look"), "contacts have a look")
 		_check(int(ch.essence.current) == 100 and int(ch.essence.max) == 100, "essence 100")
-		_check(int(ch.activity_actions_left) == 3 and int(ch.contact_actions_left) == 3, "3 + 3 actions")
+		_check(int(ch.activity_actions_left) == 3, "3 activity actions")
 		var expect_job := "child" if age < 6 else ("school" if age < 16 else "apprentice")
 		_check(ch.job == expect_job, "job by age (%d -> %s got %s)" % [age, expect_job, ch.job])
 
@@ -138,15 +141,37 @@ func test_action_pools_and_money() -> void:
 	print("pools, money, market")
 	var g := _make_game(9, 18)
 	var ch := g.get_char()
-	ch.contact_actions_left = 3
 	ch.activity_actions_left = 3
-	var t1 := g.talk_contact(0)
-	_check(bool(t1.ok), "talk ok")
-	_check(int(ch.contact_actions_left) == 2, "contact action spent")
-	_check(int(ch.activity_actions_left) == 3, "activity actions not spent by contact")
-	g.talk_contact(0)
-	g.talk_contact(0)
-	_check(not bool(g.talk_contact(0).ok), "4th contact refused")
+	var t1 := g.do_contact_action(0, "cuddle")
+	_check(bool(t1.ok), "contact action ok")
+	_check(int(ch.activity_actions_left) == 2, "contact action uses 1 activity action")
+	_check(String(t1.get("action", "")) == "Cuddle", "contact action name returned")
+	ch.money_cogs = 0
+	ch.activity_actions_left = 3
+	_check(not bool(g.do_contact_action(0, "snack").ok), "snack refused without cogs")
+	ch.age = 0
+	ch.activity_actions_left = 3
+	_check(not bool(g.do_contact_action(0, "advice").ok), "advice refused at age 0")
+	var ids: Array = []
+	for a in g.contact_actions_for_age():
+		ids.append(String(a.id))
+	_check(ids.has("lullaby") and ids.has("cuddle") and ids.has("play"), "baby actions listed")
+	_check(not ids.has("advice") and not ids.has("work_help") and not ids.has("chores"), "older actions hidden for a baby")
+	ch.age = 18
+	ids = []
+	for a in g.contact_actions_for_age():
+		ids.append(String(a.id))
+	_check(ids.has("advice") and ids.has("work_help") and ids.has("heart_talk"), "adult actions listed")
+	_check(not ids.has("lullaby") and not ids.has("pocket_money"), "child actions hidden for an adult")
+	_check(not bool(g.do_contact_action(9, "cuddle").ok), "unknown contact refused")
+	_check(not bool(g.do_contact_action(0, "no_such_action").ok), "unknown contact action refused")
+	ch.activity_actions_left = 3
+	ch.money_cogs = 100
+	g.do_contact_action(0, "cuddle")
+	g.do_contact_action(0, "cuddle")
+	g.do_contact_action(0, "cuddle")
+	_check(not bool(g.do_contact_action(0, "cuddle").ok), "4th contact action refused")
+	ch.activity_actions_left = 3
 	ch.money_cogs = 5
 	_check(not bool(g.do_activity("restaurant").ok), "restaurant refused with 5 cogs")
 	ch.money_cogs = 100
@@ -229,7 +254,7 @@ func test_world_event() -> void:
 		if int(g.world().year) == 604 and int(g.world().month) == 4 and g.has_pending_event():
 			break
 		if not g.has_pending_event():
-			g.advance_month()
+			g.advance_step()
 		else:
 			var vis := g.visible_choices()
 			_check(vis.size() > 0, "event has a visible choice")
@@ -382,3 +407,107 @@ func test_explorer_path() -> void:
 		g.state.event_index = 0
 		guard += 1
 	_check(ch.job == "explorer_officer", "promoted to explorer officer, got %s" % String(ch.job))
+
+
+func _age_ok(ev: Dictionary, age: int) -> bool:
+	var c: Dictionary = ev.get("conditions", {})
+	return age >= int(c.get("min_age", 0)) and age <= int(c.get("max_age", 99))
+
+
+func test_step_length() -> void:
+	print("time step")
+	var g := _make_game(31, 0)
+	_check(g.step_months() == 3, "3-month step in year 600")
+	_check(g.advance_label() == "Advance 3 months", "button label says 3 months")
+	var r := g.advance_step()
+	_check(bool(r.ok) and int(r.months) == 3, "step moves 3 months")
+	_check(int(g.world().year) == 600 and int(g.world().month) == 4, "Jan 600 + 3 months = Apr 600")
+	_check(int(g.get_char().age) == 0, "still age 0")
+	_check(int(g.get_char().activity_actions_left) == 3, "actions refilled once per step")
+	var steps := 1
+	while int(g.world().year) < 604 and steps < 40:
+		_resolve_all(g)
+		g.advance_step()
+		steps += 1
+	_check(steps == 16, "16 steps from Jan 600 to Jan 604 (got %d)" % steps)
+	_check(int(g.world().year) == 604 and int(g.world().month) == 1, "reached Jan 604, got %d-%d" % [int(g.world().year), int(g.world().month)])
+	_check(int(g.get_char().age) == 4, "age 4 in Jan 604")
+	_check(g.step_months() == 1, "1-month step in year 604")
+	_check(g.advance_label() == "Advance 1 month", "button label says 1 month")
+	_resolve_all(g)
+	g.advance_step()
+	_check(int(g.world().month) == 2, "Feb 604 after one step")
+	# Money for a 3-month step and for a 1-month step.
+	var g2 := _make_game(33, 18)
+	var ch2 := g2.get_char()
+	ch2.money_cogs = 1000
+	g2.advance_step()
+	g2.state.pending_events = []
+	g2.state.event_index = 0
+	_check(int(ch2.money_cogs) == 1600, "3 months pay (+900) and living (-300), got %d" % int(ch2.money_cogs))
+	g2.state.world.year = 605
+	g2.state.world.month = 1
+	g2.advance_step()
+	g2.state.pending_events = []
+	g2.state.event_index = 0
+	_check(int(ch2.money_cogs) == 1800, "1 month pay (+300) and living (-100) in 605, got %d" % int(ch2.money_cogs))
+	# A dead character cannot advance.
+	var g3 := _make_game(35, 18)
+	g3._apply_effects({"death": true}, [])
+	_check(not bool(g3.advance_step().ok), "cannot advance when dead")
+	_check(not bool(g3.advance_month().ok), "cannot advance a month when dead")
+
+
+func test_age_events() -> void:
+	print("age events")
+	for ev in db.events:
+		var c: Dictionary = ev.get("conditions", {})
+		_check(c.has("min_age"), "%s has min_age" % String(ev.id))
+	for age in 19:
+		var count := 0
+		for ev in db.events:
+			if _age_ok(ev, age):
+				count += 1
+		_check(count >= 5, "at least 5 events fit age %d (got %d)" % [age, count])
+	# Baby and small-child events always involve a parent.
+	for ev in db.events:
+		var c: Dictionary = ev.get("conditions", {})
+		if int(c.get("min_age", 0)) <= 4 and int(c.get("max_age", 99)) <= 5:
+			var txt: String = String(ev.get("title", "")) + " " + String(ev.get("text", ""))
+			_check(txt.contains("parent") or txt.contains("mother") or txt.contains("father"), "%s mentions a parent" % String(ev.id))
+	# A life from age 0 gets only events that fit the current age.
+	var g := _make_game(37, 0)
+	var parent_events := 0
+	for i in 6:
+		_resolve_all(g)
+		g.advance_step()
+		var age: int = int(g.get_char().age)
+		for ev in g.state.pending_events:
+			var base: Dictionary = db.event_by_id(String(ev.id))
+			_check(not base.is_empty(), "queued event exists in data: %s" % String(ev.id))
+			_check(_age_ok(base, age), "%s fits age %d" % [String(ev.id), age])
+			var raw: String = String(base.get("text", ""))
+			if raw.contains("{mother}") or raw.contains("{father}") or raw.contains("{parent}"):
+				parent_events += 1
+	_check(parent_events >= 1, "a young child gets parent events (got %d)" % parent_events)
+	# Adult events do not show for a small child.
+	var g2 := _make_game(39, 5)
+	var ch2 := g2.get_char()
+	ch2.age = 18
+	_check(g2._condition_ok(db.event_by_id("hard_week").conditions), "hard week is for adults")
+	ch2.age = 5
+	_check(not g2._condition_ok(db.event_by_id("hard_week").conditions), "hard week blocked at age 5")
+	_check(not g2._condition_ok(db.event_by_id("street_thugs").conditions), "thugs blocked at age 5")
+	_check(not g2._condition_ok(db.event_by_id("market_errand").conditions), "errand blocked at age 5")
+	var acts: Array = g2.activities_for_age()
+	for a in acts:
+		_check(int(a.get("min_age", 0)) <= 5, "activity %s fits age 5" % String(a.id))
+	_check(acts.size() < db.activities.size(), "some activities wait for older ages")
+	_check(not bool(g2.do_activity("yard").ok), "yard refused at age 5")
+	# Placeholders for parent names fill from the contacts.
+	g2.state.pending_events = [db.event_by_id("first_smile").duplicate(true)]
+	g2.state.event_index = 0
+	g2._fill_event(g2.state.pending_events[0])
+	var filled: String = String(g2.current_event().text)
+	_check(filled.contains(String(ch2.contacts[0].name)), "mother name filled in event text")
+	_check(not filled.contains("{mother}"), "no unfilled mother placeholder")

@@ -10,6 +10,7 @@ start. You can add or edit content without touching code for simple changes.
 | `data/events/district3.json` | Random events (year 600+, District 3) |
 | `data/world/world_events.json` | Fixed world events on a date (year + month) |
 | `data/activities/activities.json` | Activities tab actions |
+| `data/contacts/actions.json` | Actions when you press a character |
 | `data/market/items.json` | Market items |
 | `data/traits/traits.json` | Traits |
 | `data/jobs/jobs.json` | Work paths, pay, promotion |
@@ -22,6 +23,25 @@ Event pictures: put `<image>.jpg` or `.png` in
 `assets/images/events/`. The event field `"image"` names the file
 (`street`, `workshop`, `home`, `news` today). If no file exists, a drawn
 placeholder is shown.
+
+## Age bands (important)
+
+Every event needs `min_age` in `conditions`, and `max_age` when it is only
+for part of a life. Time steps are 3 months before year 604 and 1 month from
+604 on, so an age band of 0–1 covers about eight event slots.
+
+Use these age bands when you write events:
+
+| Band | Ages | Content |
+| --- | --- | --- |
+| Baby | 0–1 | Parents, first smiles, first words, sleep, milk teeth |
+| Small child | 2–5 | Parents, home, first fears, first chores, small games |
+| Child | 6–12 | School, friends, errands, lessons from parents |
+| Teen | 13–17 | Friends, first work, errands, the Explorers (16+) |
+| Adult | 18+ | Work, money, the city, the Explorers |
+
+Age-band rule: an event for ages 0–5 must involve a parent. Give every
+action list at least 5 events for each age 0–18.
 
 ## Event
 
@@ -45,8 +65,9 @@ placeholder is shown.
 - `weight`: higher = more likely to be picked. `cooldown_months`: months
   before the event can appear again (default 12).
 - `conditions`: all fields are optional; every listed one must be true.
-- Placeholders: `{name}` = character name, `{parent}` = "mother" (mother
-  is used for every event), `{age}` = character age.
+- Placeholders: `{name}` = character name, `{parent}` = "mother",
+  `{mother}` = the mother's name (for example "Mara Harrow"),
+  `{father}` = the father's name, `{age}` = character age.
 
 ## Choice
 
@@ -101,9 +122,23 @@ weights or conditions.
 
 ```json
 {"id": "walk", "name": "Walk...", "description": "...",
- "cost_cogs": 0, "effects": {"stats": {"agility": 1}}}
+ "min_age": 0, "cost_cogs": 0, "effects": {"stats": {"agility": 1}}}
 ```
-Each activity costs 1 activity action. Blocked if Cogs are too low.
+Each activity costs 1 activity action. Blocked if Cogs are too low. An
+activity with `min_age` is hidden until the character is old enough.
+
+## Character action (Contacts popup)
+
+```json
+{"id": "cuddle", "name": "Cuddle", "description": "A long, warm hug.",
+ "min_age": 0, "max_age": 99, "cost_cogs": 0,
+ "result": "You hold on tight for a while. It helps.",
+ "effects": {"essence": 2, "stats": {"charisma": 1}}}
+```
+Press a character in Contacts to open the popup. Each action costs
+1 activity action. `min_age` / `max_age` hide the action for other ages.
+`result` is the flavor line shown in the popup. Blocked if Cogs are too
+low.
 
 ## Item
 

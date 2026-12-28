@@ -31,6 +31,7 @@ const LOOK_NAMES := {
 var events: Array = []
 var world_events: Array = []
 var activities: Array = []
+var contact_actions: Array = []
 var items: Array = []
 var traits: Array = []
 var traits_by_id: Dictionary = {}
@@ -48,6 +49,7 @@ func load_all() -> void:
 	events = _load_json("events/district3.json").get("events", [])
 	world_events = _load_json("world/world_events.json").get("events", [])
 	activities = _load_json("activities/activities.json").get("activities", [])
+	contact_actions = _load_json("contacts/actions.json").get("actions", [])
 	items = _load_json("market/items.json").get("items", [])
 	traits = _load_json("traits/traits.json").get("traits", [])
 	for t in traits:
@@ -105,6 +107,13 @@ func trait_name(id: String) -> String:
 
 func activity_by_id(id: String) -> Dictionary:
 	for a in activities:
+		if a.id == id:
+			return a
+	return {}
+
+
+func contact_action_by_id(id: String) -> Dictionary:
+	for a in contact_actions:
 		if a.id == id:
 			return a
 	return {}

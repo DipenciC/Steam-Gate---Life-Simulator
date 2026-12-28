@@ -6,6 +6,8 @@ extends RefCounted
 
 const START_YEAR := 600
 const START_MONTH := 1
+const WIDE_STEP_MONTHS := 3
+const STORY_START_YEAR := 604
 const ACTIONS_PER_MONTH := 3
 const LIVING_COST_COGS := 100
 const MAX_TRAITS := 6
@@ -81,15 +83,91 @@ func _sync_rng() -> void:
 
 # --------------------------------------------------------------- advancing --
 
+# Time step. Before the story years, one advance is 3 months. From year 604
+# (the 6th District Incident and the story that follows), one advance is 1
+# month.
+func step_months() -> int:
+	if int(state.world.year) >= STORY_START_YEAR:
+		return 1
+	return WIDE_STEP_MONTHS
+
+
+func advance_label() -> String:
+	var n: int = step_months()
+	if n <= 1:
+		return UiText.t("life.advance_one")
+	return UiText.t("life.advance_many") % n
+
+
+# One full player step (3 months in the quiet years, 1 month in story years).
+func advance_step() -> Dictionary:
+	return _advance_months(step_months())
+
+
+# One calendar month.
 func advance_month() -> Dictionary:
+	return _advance_months(1)
+
+
+func _advance_months(n: int) -> Dictionary:
 	if not is_alive():
 		return {"ok": false, "reason": "dead"}
 	if has_pending_event():
 		return {"ok": false, "reason": "pending_event"}
 	state.month_recap = []
 	state.outcome = {}
+	state.pending_events = []
+	state.event_index = 0
 	var recap: Array = []
+	var pay_total: int = 0
+	var cost_total: int = 0
+	var unpaid: int = 0
+	var done: int = 0
+	for i in n:
+		var tick: Dictionary = _tick_month(recap)
+		done += 1
+		pay_total += int(tick.pay)
+		cost_total += int(tick.cost)
+		unpaid += int(tick.unpaid)
+		if not is_alive():
+			break
+		# A world event stops the step at its month.
+		_queue_world_events()
+		if not state.pending_events.is_empty():
+			break
+	if done > 1:
+		recap.insert(0, "%d months pass." % done)
+	if pay_total > 0:
+		recap.append("Work pay: +%d Cogs." % pay_total)
+	if cost_total > 0:
+		recap.append("Food and rent: -%d Cogs." % cost_total)
+	if unpaid > 0:
+		if unpaid == 1:
+			recap.append("Money is short. Food and rent go unpaid this month.")
+		else:
+			recap.append("Money is short. Food and rent go unpaid for %d months." % unpaid)
+	state.last_recap = recap
+	if not is_alive():
+		_sync_rng()
+		return {"ok": true, "months": done, "died": true}
+	# A new step: the activity pool refills.
+	var ch := get_char()
+	ch.activity_actions_left = ACTIONS_PER_MONTH
+	# Random events fill the step. A world-event month gets 2 more (3 total).
+	for i in 2:
+		_queue_random_event()
+	if state.pending_events.is_empty():
+		if done == 1:
+			recap.append("A quiet month. Nothing important happens.")
+		else:
+			recap.append("A quiet stretch. Nothing important happens.")
+	_sync_rng()
+	return {"ok": true, "months": done, "died": false}
 
+
+# One calendar month inside an advance: date, birthday, work, pay, growth.
+func _tick_month(recap: Array) -> Dictionary:
+	var out := {"pay": 0, "cost": 0, "unpaid": 0}
 	# 1. Date moves one month.
 	state.world.month = int(state.world.month) + 1
 	if int(state.world.month) > 12:
@@ -103,57 +181,40 @@ func advance_month() -> Dictionary:
 		recap.append("You turn %d years old." % int(ch.age))
 		_check_old_age()
 		if not is_alive():
-			state.last_recap = recap
-			_sync_rng()
-			return {"ok": true, "died": true}
+			return out
 
-	# 3. New month: action pools refill.
-	ch.activity_actions_left = ACTIONS_PER_MONTH
-	ch.contact_actions_left = ACTIONS_PER_MONTH
-
-	# 4. Path changes by age (child -> student -> apprentice).
+	# 3. Path changes by age (child -> student -> apprentice).
 	_auto_path_for_age()
 	var job: Dictionary = db.jobs_by_id.get(ch.job, {})
 
-	# 5. Income and living cost.
+	# 4. Income and living cost.
 	if int(ch.money_cogs) < 0:
 		ch.money_cogs = 0
 	if int(job.get("income_cogs", 0)) > 0:
 		ch.money_cogs = int(ch.money_cogs) + int(job.income_cogs)
-		recap.append("Work pay: +%d Cogs (%s)." % [int(job.income_cogs), job.name])
+		out.pay = int(job.income_cogs)
 	if int(ch.age) >= 16:
 		if int(ch.money_cogs) >= LIVING_COST_COGS:
 			ch.money_cogs = int(ch.money_cogs) - LIVING_COST_COGS
-			recap.append("Food and rent: -%d Cogs." % LIVING_COST_COGS)
+			out.cost = LIVING_COST_COGS
 		else:
 			ch.money_cogs = 0
-			recap.append("Money is short. Food and rent go unpaid this month.")
+			out.unpaid = 1
 	ch.months_in_job = int(ch.months_in_job) + 1
 
-	# 6. Job teaches its skills slowly.
+	# 5. Job teaches its skills slowly.
 	for sid in job.get("skills", []):
 		var silent: Array = []
 		_apply_effects({"skills_xp": {sid: 1}}, silent)
 
-	# 7. Essence slowly returns. Half-Demons regenerate faster.
+	# 6. Essence slowly returns. Half-Demons regenerate faster.
 	var regen: int = 3 if ch.species == "half_demon" else 1
 	if int(ch.essence.current) < int(ch.essence.max):
 		ch.essence.current = mini(int(ch.essence.max), int(ch.essence.current) + regen)
 
-	# 8. Promotion check.
+	# 7. Promotion check.
 	_check_promotion(recap)
-
-	# 9. Events for the month: world events first, then random events.
-	state.pending_events = []
-	state.event_index = 0
-	_queue_world_events()
-	for i in 2:
-		_queue_random_event()
-	state.last_recap = recap
-	if state.pending_events.is_empty():
-		state.last_recap.append("A quiet month. Nothing important happens.")
-	_sync_rng()
-	return {"ok": true}
+	return out
 
 
 func _auto_path_for_age() -> void:
@@ -245,7 +306,14 @@ func ending_text() -> String:
 
 func _fill(text: String, parent_word: String) -> String:
 	var ch := get_char()
-	return text.replace("{name}", String(ch.name)).replace("{parent}", parent_word).replace("{age}", str(int(ch.age)))
+	var mother_name := parent_word
+	var father_name := "father"
+	for c in ch.contacts:
+		if String(c.get("word", "")) == "mother":
+			mother_name = String(c.name)
+		elif String(c.get("word", "")) == "father":
+			father_name = String(c.name)
+	return text.replace("{name}", String(ch.name)).replace("{parent}", parent_word).replace("{mother}", mother_name).replace("{father}", father_name).replace("{age}", str(int(ch.age)))
 
 
 func _fill_event(ev: Dictionary) -> void:
@@ -545,15 +613,26 @@ func _apply_effects(effects: Dictionary, lines: Array) -> void:
 
 # ----------------------------------------------------------------- actions --
 
+func activities_for_age() -> Array:
+	var out: Array = []
+	var age: int = int(get_char().age)
+	for act in db.activities:
+		if age >= int(act.get("min_age", 0)):
+			out.append(act)
+	return out
+
+
 func do_activity(activity_id: String) -> Dictionary:
 	var ch := get_char()
 	if not is_alive():
 		return {"ok": false, "message": "Your story has ended."}
 	if int(ch.activity_actions_left) <= 0:
-		return {"ok": false, "message": "No activity actions left this month."}
+		return {"ok": false, "message": "No activity actions left. Advance to get more."}
 	var act: Dictionary = db.activity_by_id(activity_id)
 	if act.is_empty():
 		return {"ok": false, "message": "Unknown activity."}
+	if int(ch.age) < int(act.get("min_age", 0)):
+		return {"ok": false, "message": "You are too young for that."}
 	var cost := int(act.get("cost_cogs", 0))
 	if int(ch.money_cogs) < cost:
 		return {"ok": false, "message": "Not enough Cogs."}
@@ -584,22 +663,48 @@ func buy_item(item_id: String) -> Dictionary:
 	return {"ok": true}
 
 
-func talk_contact(index: int) -> Dictionary:
+# ------------------------------------------------------- character actions --
+
+# Actions a character (contact) can offer at the current age.
+func contact_actions_for_age() -> Array:
+	var out: Array = []
+	var age: int = int(get_char().age)
+	for act in db.contact_actions:
+		if age >= int(act.get("min_age", 0)) and age <= int(act.get("max_age", 99)):
+			out.append(act)
+	return out
+
+
+# Do an action with a contact. Costs 1 activity action.
+func do_contact_action(contact_index: int, action_id: String) -> Dictionary:
 	var ch := get_char()
 	if not is_alive():
 		return {"ok": false, "message": "Your story has ended."}
-	if int(ch.contact_actions_left) <= 0:
-		return {"ok": false, "message": "No contact actions left this month."}
-	if index < 0 or index >= ch.contacts.size():
-		return {"ok": false, "message": "Unknown contact."}
-	var contact: Dictionary = ch.contacts[index]
+	if int(ch.activity_actions_left) <= 0:
+		return {"ok": false, "message": "No activity actions left. Advance to get more."}
+	if contact_index < 0 or contact_index >= ch.contacts.size():
+		return {"ok": false, "message": "Unknown character."}
+	var act: Dictionary = db.contact_action_by_id(action_id)
+	if act.is_empty():
+		return {"ok": false, "message": "Unknown action."}
+	var age: int = int(ch.age)
+	if age < int(act.get("min_age", 0)) or age > int(act.get("max_age", 99)):
+		return {"ok": false, "message": "That action does not fit your age."}
+	var cost := int(act.get("cost_cogs", 0))
+	if int(ch.money_cogs) < cost:
+		return {"ok": false, "message": "Not enough Cogs."}
+	if cost > 0:
+		ch.money_cogs = int(ch.money_cogs) - cost
+	var contact: Dictionary = ch.contacts[contact_index]
 	var lines: Array = []
-	_apply_effects({"stats": {"charisma": 1}, "skills_xp": {"persuasion": 1}}, lines)
-	ch.contact_actions_left = int(ch.contact_actions_left) - 1
-	var text: String = ", ".join(lines) if not lines.is_empty() else "a good talk"
-	state.month_recap.append("Time with %s: %s." % [contact.name, text])
+	_apply_effects(act.get("effects", {}), lines)
+	ch.activity_actions_left = int(ch.activity_actions_left) - 1
+	var msg: String = String(act.get("result", ""))
+	if not lines.is_empty():
+		msg = (msg + " " if msg != "" else "") + "(" + ", ".join(lines) + ")"
+	state.month_recap.append("%s with %s: %s" % [String(act.name), String(contact.name), msg])
 	_sync_rng()
-	return {"ok": true, "lines": lines, "message": text}
+	return {"ok": true, "lines": lines, "message": msg, "contact": String(contact.name), "action": String(act.name)}
 
 
 func can_enroll_explorer() -> bool:
@@ -617,7 +722,6 @@ func enroll_explorer() -> Dictionary:
 	var ch := get_char()
 	ch.job = "explorer_recruit"
 	ch.months_in_job = 0
-	ch.contact_actions_left = int(ch.contact_actions_left)
 	ch.decisions.append({
 		"year": int(state.world.year),
 		"month": int(state.world.month),

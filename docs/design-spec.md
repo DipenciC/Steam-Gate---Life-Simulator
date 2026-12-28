@@ -43,7 +43,11 @@ a historical period. Decisions can change the world and persist after death.
   are not installed. Godot must be installed before implementation.
 
 ### C. Core gameplay
-- **Time step:** Time moves month by month. The player presses **"Advance 1 month"**.
+- **Time step (updated 2026-12-28, creator):** The player presses **Advance**.
+  Before the story years, one advance is **3 months**. From year 604 on (the
+  story events begin), one advance is **1 month**. The button shows the step
+  ("Advance 3 months" or "Advance 1 month"). PROPOSAL: the switch point is
+  year 604; the creator can move it.
 - **No skip button.** Free actions between advances are an important part of
   the game (for example: a commander can start a war, a character can attack
   another person).
@@ -54,6 +58,10 @@ a historical period. Decisions can change the world and persist after death.
   child is lost. What do you do?").
 - **Event priority:** World events first. Family and personal events fill the
   quiet months.
+- **Events by age (creator, 2026-12-28):** Events must fit the character's
+  age. Baby and small-child events are about parents, home, and small child
+  things. Adult events (work, money, thugs, the inn) never show for a child.
+  Every event has an age band (see `docs/data-format.md`).
 - **Character creation:** The player picks name, gender, appearance, and
   starting age. The game picks the rest at random: race, spawn point, stats,
   origin, and so on.
@@ -235,9 +243,11 @@ a historical period. Decisions can change the world and persist after death.
   2. **Work:** current work or path, plus a small tree of promotion paths.
      Shows which stats are raising and which skills are being gained. Not
      only jobs (for example, a student path).
-  3. **Contacts:** every named NPC met so far, in groups like Family,
-     Friends, Strangers. Press a contact to do an action. The action costs
-     1 of the 3 monthly contact actions.
+  3. **Contacts (updated 2026-12-28, creator):** every named NPC met so far,
+     shown as a drawn portrait, in groups like Family, Friends, Strangers.
+     Press a character to open a small menu of actions (up to 8 per age).
+     Each action costs **1 activity action**. The separate contact action
+     pool is removed.
   4. **Activities:** things to do (walk, restaurant meal, and so on). Can
      cost money and can use skill checks. 3 activity actions per month.
   5. **Market:** buy things.
@@ -253,8 +263,10 @@ a historical period. Decisions can change the world and persist after death.
 - **Confirmed smaller places:** Character sheet (traits, all skills and ranks,
   titles, birthday) inside "Your life". Inventory as "Owned" inside "Market".
   Menu button (save, load, settings) always in a corner.
-- **Action pools (confirmed):** separate pools. 3 activity actions and 3
-  contact actions per month.
+- **Action pools (updated 2026-12-28, creator):** one pool: 3 activity
+  actions per advance. Activities, and actions from the character popup,
+  both use this pool. Each advance refills it to 3 (PROPOSAL: refill once
+  per advance, not once per month inside a 3-month step).
 - **Market (confirmed):** purchases cost money only. No action cost.
 - **Note:** the earlier "3 free actions per month" (Topic C and I) now means
   3 activity actions plus 3 contact actions.
@@ -349,8 +361,11 @@ Skills only gate choices. Stats only set the roll.
   the 6th District Incident world event in April 604), stat-check rolls,
   skill-gated choices, 3 activity actions plus 3 contact actions, 8 tabs,
   Explorer enrollment in Work, 7 activities, 5 market items, 4 hand-written
-  endings, autosave plus 3 slots. Core tests: 791 checks pass. UI checked
-  with 14 screenshots (tests/ui_shots.gd).
+  endings, autosave plus 3 slots. Core tests: 990 checks pass. UI checked
+  with 17 screenshots (tests/ui_shots.gd).
+- 2026-12-28 (later): 3-month step before 604, age-banded events (15 new
+  child and parent events), Contacts as pressable portraits with an action
+  menu (12 actions, each costs 1 activity action). See `docs/devlog.md`.
 - Not yet: Under play (Phase 4–5), heir/new character in the same world
   (Phase 7), AI placeholder event images (the image service was busy; drawn
   placeholders are used), extra origins and Eras II–III.
@@ -385,3 +400,9 @@ Skills only gate choices. Stats only set the roll.
   - Species roll: 10% Half-Demon, 90% Human. Caps roll 20/40/60/80/100 with
     total 230-370 and at most one cap of 20.
   - Parents' names are random (mother and father).
+  - Time step: 3 months per advance while the year is under 604, 1 month
+    from 604 on. Action pool refills once per advance.
+  - Age bands for events: 0–1, 2–5, 6–12, 13–17, 18+. Events for ages 0–5
+    always involve a parent. Each age 0–18 has at least 5 events.
+  - Character actions (Contacts popup): 12 actions, filtered by age.
+    Activities also have a minimum age.

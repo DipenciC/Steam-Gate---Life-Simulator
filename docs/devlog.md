@@ -2,6 +2,32 @@
 
 Short notes about each development step. Newest entry first.
 
+## 2026-12-28 — Time step, events by age, character actions
+
+Creator changes after the first play test:
+
+1. **Time step.** One advance is now 3 months while the year is under 604
+   (the quiet years before the 6th District Incident). From year 604 on it is
+   1 month. The button shows the step. Pay, living cost, job training,
+   Essence recovery, birthdays, and promotions run for each month in the
+   step; the recap shows the totals. The activity pool refills once per
+   advance (3 actions).
+2. **Events by age.** Every event now has an age band: 0–1, 2–5, 6–12,
+   13–17, 18+. The 12 old events got age limits (for example "A Hard Week"
+   is 18+, "Thugs in the Lane" is 12+). 15 new events were added for babies,
+   children, and teens, most of them about the parents. New placeholders
+   `{mother}` and `{father}` fill in the parent names.
+3. **Character actions.** Contacts are now portraits. Press a character (or
+   the Actions button) to open a popup with actions for the current age (up
+   to 8). Each action costs 1 activity action. The separate contact action
+   pool is removed. Actions are in `data/contacts/actions.json` (12 today).
+
+Also: activities have a minimum age now (for example the yard and the wooden
+sword from age 8), so a baby does not train with a sword.
+
+Checks: core tests 990 checks pass; UI walkthrough 17 screenshots, all
+looked at (including the contact popup and an age-1 event).
+
 ## 2026-12-28 — Stage 2 started: Godot setup and thin slice (Phase 1)
 
 **Setup**

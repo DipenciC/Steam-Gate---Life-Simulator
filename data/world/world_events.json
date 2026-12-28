@@ -9,14 +9,14 @@
    "news_text": "The 6th District was attacked. The city blames Half-Demons. District 3 is closed off.",
    "text": "Bells ring across Steam Gate. Three booms roll over the rooftops from the west, and a grey column of smoke climbs above the 6th District. People crowd the street corners. Nobody knows what happened. The gates of District 3 grind shut. {name}, you are safe here... for now.",
    "choices": [
-    {
-     "label": "Stay indoors and wait for news",
-     "success": {"text": "You bolt the shutters and listen to the distant shouting. By evening the criers confirm it: the 6th District was attacked. The merchants say Half-Demons did it. The city will never be the same.", "effects": {"flags": {"heard_incident": true}}}
-    },
-    {
-     "label": "Run to the district gate to watch",
-     "success": {"text": "You squeeze through the crowd at the checkpoint. Guards hold the gate shut. Far off, smoke climbs into the grey sky. Someone shouts that the Maginz family house was attacked. You do not sleep well that night.", "effects": {"flags": {"saw_incident_smoke": true}, "essence": -2}}
-    }
+	{
+	 "label": "Stay indoors and wait for news",
+	 "success": {"text": "You bolt the shutters and listen to the distant shouting. By evening the criers confirm it: the 6th District was attacked. The merchants say Half-Demons did it. The city will never be the same.", "effects": {"flags": {"heard_incident": true}}}
+	},
+	{
+	 "label": "Run to the district gate to watch",
+	 "success": {"text": "You squeeze through the crowd at the checkpoint. Guards hold the gate shut. Far off, smoke climbs into the grey sky. Someone shouts that the Maginz family house was attacked. You do not sleep well that night.", "effects": {"flags": {"saw_incident_smoke": true}, "essence": -2}}
+	}
    ]
   }
  ]
