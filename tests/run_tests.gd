@@ -26,6 +26,7 @@ func _initialize() -> void:
 	test_checks()
 	test_growth()
 	test_reputation()
+	test_family()
 	test_advance_and_actions()
 	test_action_pools_and_money()
 	test_event_conditions_and_gating()
@@ -727,6 +728,158 @@ func test_reputation() -> void:
 	var p := SaveSystem.slot_path(2, dir)
 	if FileAccess.file_exists(p):
 		DirAccess.remove_absolute(p)
+
+
+func _count_word(g: Game, word: String) -> int:
+	var n := 0
+	for c in g.get_char().contacts:
+		if String(c.get("word", "")) == word:
+			n += 1
+	return n
+
+
+func _resolve_forced(g: Game, ev_id: String, choice_index: int, pos: float = 0.0) -> void:
+	var ev: Dictionary = db.event_by_id(ev_id)
+	g.state.pending_events = [ev.duplicate(true)]
+	g._fill_event(g.state.pending_events[0])
+	g.state.event_index = 0
+	g.state.outcome = {}
+	g.resolve_choice(choice_index, pos)
+	g.continue_after_outcome()
+
+
+func test_family() -> void:
+	print("family")
+	var g := _make_game(81, 12)
+	var ch := g.get_char()
+	_check(g.contact_kind(ch.contacts[0]) == "parent", "mother is a parent")
+	_check(g.contact_group(ch.contacts[0]) == "family", "parents are in Family")
+	# A school event makes a friend and puts them in Friends.
+	var fe: Dictionary = db.event_by_id("friend_school")
+	_check(not fe.is_empty(), "friend_school exists")
+	_check(g._condition_ok(fe.conditions), "friend event fits a pupil with no friend")
+	_resolve_forced(g, "friend_school", 0)
+	var fr: Dictionary = g._contact_by_word("friend")
+	_check(not fr.is_empty(), "friend contact added by the event")
+	_check(g.contact_kind(fr) == "friend" and g.contact_group(fr) == "friends", "friend is in Friends")
+	_check(g.contact_rep(fr) == CharacterFactory.FRIEND_REP, "friend starts at reputation 30")
+	_check(not g._condition_ok(fe.conditions), "no new friend event while a friend exists")
+	# One friend at a time.
+	var before_n: int = ch.contacts.size()
+	var lines: Array = []
+	g._apply_effects({"add_contact": "friend"}, lines)
+	_check(ch.contacts.size() == before_n, "a second friend is not added")
+	# Friend actions fit a friend, not a parent.
+	var f_acts := _action_ids(g.contact_actions_for(fr))
+	_check(f_acts.has("friend_meet") and not f_acts.has("lullaby") and not f_acts.has("partner_evening"), "friend sees friend actions only")
+	var bad: Dictionary = g.do_contact_action(2, "lullaby")
+	_check(not bool(bad.ok), "a parent action is refused on a friend")
+	# Friend event uses the friend's name.
+	_check(g._fill("Meet {friend}.", "mother").contains(String(fr.name)), "friend name fills in text")
+	# Family events need a partner.
+	_check(not g._condition_ok(db.event_by_id("partner_dinner").conditions), "partner event hidden without a partner")
+	var age_ev := _make_game(82, 18)
+	age_ev.get_char().age = 25
+	var p_lines: Array = []
+	age_ev._apply_effects({"add_contact": "partner"}, p_lines)
+	var partner: Dictionary = age_ev._contact_by_word("partner")
+	_check(not partner.is_empty(), "partner contact added")
+	_check(age_ev.contact_kind(partner) == "partner" and age_ev.contact_group(partner) == "family", "partner is family")
+	_check(age_ev.contact_rep(partner) == CharacterFactory.PARTNER_REP, "partner starts at reputation 60")
+	_check(p_lines.size() == 1, "new partner is reported in the outcome lines")
+	_check(age_ev._condition_ok({"has_contact": "partner"}), "has_contact passes with a partner")
+	_check(not age_ev._condition_ok({"no_contact": "partner"}), "no_contact fails with a partner")
+	var n_before: int = age_ev.get_char().contacts.size()
+	age_ev._apply_effects({"add_contact": "partner"}, [])
+	_check(age_ev.get_char().contacts.size() == n_before, "a second partner is not added")
+	# Partner actions fit a partner, not a parent, and the role list differs.
+	var p_idx: int = age_ev.get_char().contacts.size() - 1
+	var p_acts := _action_ids(age_ev.contact_actions_for(partner))
+	_check(p_acts.has("partner_evening") and p_acts.has("cuddle") and not p_acts.has("lullaby") and not p_acts.has("child_play"), "partner sees partner and general actions")
+	var par_acts := _action_ids(age_ev.contact_actions_for(age_ev.get_char().contacts[0]))
+	_check(par_acts.has("home_recipe") and par_acts.has("advice") and not par_acts.has("partner_evening"), "parent sees parent and general actions")
+	var wrong_role: Dictionary = age_ev.do_contact_action(p_idx, "lullaby")
+	_check(not bool(wrong_role.ok), "a parent action is refused on a partner")
+	age_ev.get_char().activity_actions_left = 2
+	age_ev.get_char().contacts[p_idx].rep = 20
+	var ok_evening: Dictionary = age_ev.do_contact_action(p_idx, "partner_evening")
+	_check(bool(ok_evening.ok), "partner evening works")
+	_check(age_ev.contact_rep(partner) == 26, "partner evening raises partner reputation by 6")
+	var locked_talk: Dictionary = age_ev.do_contact_action(p_idx, "partner_talk")
+	_check(not bool(locked_talk.ok), "partner talk stays locked below reputation 40")
+	# The wedding arc adds a partner.
+	var gw := _make_game(83, 18)
+	gw.get_char().age = 25
+	gw.get_char().flags = {"courting": true}
+	var start_ev: Dictionary = db.event_by_id("arc_court_start")
+	_check(gw._condition_ok(start_ev.conditions), "courting arc fits an adult without a partner")
+	_resolve_forced(gw, "arc_court_end", 0, 50.0)
+	_check(not gw._contact_by_word("partner").is_empty(), "the wedding adds a partner contact")
+	# Conditions allow only one courting arc at a time.
+	_check(not gw._condition_ok(start_ev.conditions), "courting arc hidden once married")
+	# Children: birth via event, age, limits, conditions, actions, reputation.
+	var gb := _make_game(84, 18)
+	var cb := gb.get_char()
+	cb.age = 25
+	gb._apply_effects({"add_contact": "partner"}, [])
+	cb.contacts[cb.contacts.size() - 1].rep = 60
+	var baby_ev: Dictionary = db.event_by_id("family_baby")
+	_check(gb._condition_ok(baby_ev.conditions), "baby event fits a partnered adult with no children")
+	_resolve_forced(gb, "family_baby", 0)
+	_check(gb._children().size() == 1, "the baby event adds one child")
+	var kid: Dictionary = gb._children()[0]
+	_check(gb.contact_kind(kid) == "child" and gb.contact_group(kid) == "family", "child is family")
+	_check(String(kid.relation) == "Son" or String(kid.relation) == "Daughter", "child has a son or daughter relation")
+	_check(int(kid.born_year) == int(gb.world().year), "child is born in the current year")
+	_check(gb.contact_age(kid) == 0, "newborn child is age 0")
+	_check(gb.contact_rep(kid) == 60, "child starts at reputation 60")
+	_check(gb._condition_ok({"min_children": 1}), "min_children passes")
+	_check(not gb._condition_ok({"child_min_age": 1}), "child_min_age 1 fails for a newborn")
+	_check(gb._condition_ok(db.event_by_id("child_first_word").conditions) == false, "first word event waits until age 1")
+	gb.world().year = int(gb.world().year) + 1
+	_check(gb.contact_age(kid) == 1, "child ages with the years")
+	_check(gb._condition_ok({"child_min_age": 1}), "child_min_age passes at 1")
+	_check(gb._condition_ok(db.event_by_id("child_first_word").conditions), "first word event fits a one-year-old child")
+	_check(gb._fill("{child} and {partner}", "mother").contains(String(kid.name)), "child name fills in text")
+	# Up to three children.
+	gb._apply_effects({"add_contact": "child"}, [])
+	gb._apply_effects({"add_contact": "child"}, [])
+	_check(gb._children().size() == 3, "three children fit")
+	gb._apply_effects({"add_contact": "child"}, [])
+	_check(gb._children().size() == 3, "a fourth child is not added")
+	_check(not gb._condition_ok({"max_children": 2}), "max_children 2 fails with three children")
+	_check(not gb._condition_ok(baby_ev.conditions), "baby event stops at three children")
+	# Child reputation and child actions.
+	var kid_idx: int = cb.contacts.find(kid)
+	_check(kid_idx >= 0, "child is in the contact list")
+	var c_acts := _action_ids(gb.contact_actions_for(kid))
+	_check(c_acts.has("child_play") and not c_acts.has("lullaby") and not c_acts.has("partner_evening"), "child sees child actions only")
+	cb.activity_actions_left = 2
+	var play: Dictionary = gb.do_contact_action(kid_idx, "child_play")
+	_check(bool(play.ok), "child play works")
+	_check(gb.contact_rep(kid) == 66, "child play raises child reputation by 6")
+	var rep_lines: Array = []
+	gb._apply_effects({"rep": {"child": 5}}, rep_lines)
+	_check(gb.contact_rep(kid) == 71, "rep effect raises child reputation")
+	_check(not gb.do_contact_action(kid_idx, "lullaby").ok, "a parent action is refused on a child")
+	# Family contacts survive save and load.
+	var dir := "user://test_saves"
+	_check(gb.save_slot(3, dir), "save family")
+	var g2 := Game.new(db)
+	_check(g2.load_slot(3, dir), "load family")
+	_check(not g2._contact_by_word("partner").is_empty(), "partner loaded")
+	_check(g2._children().size() == 3, "children loaded")
+	_check(g2.contact_kind(g2.get_char().contacts[0]) == "parent", "old-style parent contacts still count as parents")
+	var p := SaveSystem.slot_path(3, dir)
+	if FileAccess.file_exists(p):
+		DirAccess.remove_absolute(p)
+
+
+func _action_ids(list: Array) -> Array:
+	var out: Array = []
+	for act in list:
+		out.append(String(act.id))
+	return out
 
 
 func _run_to(g: Game, target_year: int, target_month: int) -> void:

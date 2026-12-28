@@ -56,6 +56,8 @@ action list at least 5 events for each age 0–18.
                   "max_year": 612, "species": "half_demon",
                   "job": ["apprentice"], "trait": "brave",
                   "flag": "some_flag", "not_flag": "other_flag",
+                  "has_contact": "partner", "no_contact": "friend",
+                  "min_children": 1, "max_children": 2, "child_min_age": 6,
                   "month": 4, "months": [4, 5]},
   "text": "Body text. You can use {name}, {parent}, and {age}.",
   "choices": [ ... ]
@@ -65,9 +67,15 @@ action list at least 5 events for each age 0–18.
 - `weight`: higher = more likely to be picked. `cooldown_months`: months
   before the event can appear again (default 12).
 - `conditions`: all fields are optional; every listed one must be true.
+  Contact conditions: `has_contact` / `no_contact` take a contact word
+  (`friend`, `partner`, `child`, `mother`, `father`). `min_children` /
+  `max_children` compare the number of children. `child_min_age` needs at
+  least one child of that age or older (years since birth).
 - Placeholders: `{name}` = character name, `{parent}` = "mother",
   `{mother}` = the mother's name (for example "Mara Harrow"),
-  `{father}` = the father's name, `{age}` = character age.
+  `{father}` = the father's name, `{partner}`, `{friend}`, `{child}` =
+  the name of that contact (the word stays if there is no such contact),
+  `{age}` = character age.
 
 ## Choice
 
@@ -110,6 +118,7 @@ action list at least 5 events for each age 0–18.
   "flags": {"saw_incident": true},
   "clear_flags": ["kept_wallet"],
   "rep": {"mother": 4},
+  "add_contact": ["partner", "child", "friend"],
   "add_traits": ["brave"],
   "remove_traits": ["lazy"],
   "job": "explorer_recruit",
@@ -121,6 +130,19 @@ action list at least 5 events for each age 0–18.
 All fields are optional. Stats stop at the character's cap. Essence stops at
 0 (death) and at max. Money stops at 0. `death_cause` values used by endings:
 `old_age`, `essence`, `violent` (anything else uses the `any` ending).
+`add_contact` takes one kind or a list: `friend`, `partner`, `child`. A
+character has one friend and one partner at a time, and up to 3 children.
+A child contact gets `born_year` when added. `rep` keys are contact words:
+`mother`, `father`, `partner`, `child`, `friend`.
+
+## Contacts (friends, partner, children)
+
+Every contact has a `kind`: `parent`, `partner`, `child` or `friend`.
+The Contacts tab lists parents, partner and children under **Family**, and
+friends under **Friends**. Starting reputation: friend 30, partner 60,
+child 60. A child card shows their age (years since birth).
+Actions with a `role` (`parent`, `partner`, `child`, `friend`) only show
+for that kind of contact; actions without a `role` fit everyone.
 
 ## World event
 

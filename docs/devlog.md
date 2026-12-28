@@ -2,6 +2,41 @@
 
 Short notes about each development step. Newest entry first.
 
+## 2026-12-28 — A family of your own: friends, partner, children
+
+Ranked idea 2. Contacts now grow during life, using the same reputation
+and action system as the parents.
+
+- **Contact kinds.** Every contact has a `kind`: parent, partner, child or
+  friend. Parents gain `kind: parent` (old saves count as parents). The
+  Contacts tab lists Family (parents, partner, children) first, then
+  Friends. A child card shows their age.
+- **Friends.** Event `friend_school` (age 6–17) or `friend_adult` (18+) adds
+  a friend when the character has none. The friend-at-the-door arc now
+  needs a friend. Start reputation 30.
+- **Partner.** The wedding arc (`arc_court_end`) adds a partner contact on
+  every branch; the courting arc no longer starts once a partner exists.
+  Start reputation 60.
+- **Children.** A new event, `family_baby` (age 22–45, needs a partner,
+  stops at 3 children), adds a child contact. Each child has `born_year`,
+  so the game knows their age. Events for the first word, first school day,
+  home after dark and first work use `child_min_age`.
+- **Actions.** Contact actions can have a `role` (parent, partner, child,
+  friend) and then show only for that kind of contact. Parent-only actions:
+  lullaby, play, treat, story, chores, pocket money, prank, lesson, home
+  recipe, family history. New: partner (evening, talk, gift), friend (inn,
+  help moving, secret), child (play, bedtime story, teach a trade). Same
+  reputation locks as before.
+- **New rules.** Conditions `has_contact`, `no_contact`, `min_children`,
+  `max_children`, `child_min_age`. Effect `add_contact` (friend, partner,
+  child). Placeholders `{partner}`, `{friend}`, `{child}` fill with names.
+- **11 new events** in `data/events/family.json` (118 total).
+
+Checks: core tests 3165 checks pass, including new `test_family` (friend,
+partner, children, role-filtered actions, child age, limits, wedding adds
+a partner, save and load). UI walkthrough 26 screenshots; I looked at the
+grouped Contacts tab and the partner popup.
+
 ## 2026-12-28 — Adult story arcs (ages 18–70)
 
 Only 3 of 55 events started at age 18, so most adult years repeated the

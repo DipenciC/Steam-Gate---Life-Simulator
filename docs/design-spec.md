@@ -397,6 +397,13 @@ a fail.
   friend at the door, own apprentice, Half-Demon work paper, pension. Each
   arc has a start, two middle events, and an end that clears its flag.
   107 events total. See devlog.
+- 2026-12-28 (family): friends, partner and children as contacts with the
+  same reputation and action system. 11 new family events (118 total) in
+  `data/events/family.json`: making a friend (school or inn), a friend in
+  low spirits, partner supper, anniversary and rough patch, a child on the
+  way, first word, first day at school, home after dark, and the child
+  starting work. 9 new contact actions with a `role` (partner, friend,
+  child). See devlog.
 - Not yet: Under play (Phase 4–5), heir/new character in the same world
   (Phase 7), AI placeholder event images (the image service was busy; drawn
   placeholders are used), extra origins and Eras II–III.
@@ -432,6 +439,16 @@ a fail.
     choice (wallet, Rusty the dog, thugs, Explorer officer, the 6th
     District Incident, the Half-Demon pogrom). `clear_flags` ends one-time
     follow-ups.
+  - Family of your own (PROPOSAL, ranked idea 2): contacts are now made in
+    life too. A friend comes from a school or inn event. The wedding arc
+    adds a partner. A partnered adult can have a child (ages 22–45, up to
+    3 children); the child grows up with the years. Contacts are grouped
+    as Family (parents, partner, children) and Friends in the Contacts tab.
+    Actions have a `role` (parent, partner, child, friend) so each kind of
+    contact has its own actions, with the same reputation rules. Starting
+    reputation: friend 30, partner 60, child 60. Children start at age 0;
+    events for first word, school, curfew and first work use the child's
+    age to show at the right time.
   - Adult story arcs (PROPOSAL): 13 arcs of 4 events for ages 18–70. A
     start event sets a flag when the player takes part; two middle events
     read it; an end event clears it with `clear_flags`. Arcs: foreman,

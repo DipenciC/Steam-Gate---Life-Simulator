@@ -286,7 +286,7 @@
    "image": "street",
    "weight": 2,
    "cooldown_months": 30,
-   "conditions": {"min_age": 22, "max_age": 70},
+   "conditions": {"min_age": 22, "max_age": 70, "no_contact": "partner"},
    "text": "You have walked with the same person every Ninth Day for half a year. Tonight, by the canal, the lamps shake in the water and the talk turns serious. They are waiting for you to say something.",
    "choices": [
     {"label": "Ask them to marry you", "stat": "charisma", "difficulty": 5, "success": {"text": "You get the words out badly, and they laugh and say yes before you finish.", "effects": {"flags": {"courting": true}, "stats": {"charisma": 1}, "essence": 4}}, "failure": {"text": "You stumble over the words. They smile and say, 'Ask me again when you are sure.' You walk on together.", "effects": {"flags": {"courting": true}, "essence": -1}}},
@@ -331,9 +331,9 @@
    "conditions": {"min_age": 22, "max_age": 70, "flag": "courting"},
    "text": "The morning comes bright and smoky. The hall is small and full of neighbours, and the two families sit carefully on opposite benches. Someone has strung old bottles with ribbons over the door.",
    "choices": [
-    {"label": "Give a speech from the heart", "stat": "charisma", "difficulty": 5, "success": {"text": "You thank them all for coming and tell the truth about how you feel. Even the stern ones from the other bench raise their mugs.", "effects": {"clear_flags": ["courting"], "stats": {"charisma": 1}, "add_traits": ["cheerful"], "essence": 4, "rep": {"mother": 4}}}, "failure": {"text": "You lose the words halfway. Your new family laughs kindly and fills the gap for you.", "effects": {"clear_flags": ["courting"], "essence": 2}}},
-    {"label": "Keep it quiet and hold their hand", "success": {"text": "You hold on tight through the whole room. The music starts, and the day is yours.", "effects": {"clear_flags": ["courting"], "essence": 4, "add_traits": ["kind"]}}},
-    {"label": "Spend the day worrying about the cost", "success": {"text": "You count the Cogs in your head in the middle of the toast. It is a good day, but you are tired by the end.", "effects": {"clear_flags": ["courting"], "money": -10, "essence": 1}}}
+    {"label": "Give a speech from the heart", "stat": "charisma", "difficulty": 5, "success": {"text": "You thank them all for coming and tell the truth about how you feel. Even the stern ones from the other bench raise their mugs.", "effects": {"clear_flags": ["courting"], "add_contact": "partner", "stats": {"charisma": 1}, "add_traits": ["cheerful"], "essence": 4, "rep": {"mother": 4}}}, "failure": {"text": "You lose the words halfway. Your new family laughs kindly and fills the gap for you.", "effects": {"clear_flags": ["courting"], "add_contact": "partner", "essence": 2}}},
+    {"label": "Keep it quiet and hold their hand", "success": {"text": "You hold on tight through the whole room. The music starts, and the day is yours.", "effects": {"clear_flags": ["courting"], "add_contact": "partner", "essence": 4, "add_traits": ["kind"]}}},
+    {"label": "Spend the day worrying about the cost", "success": {"text": "You count the Cogs in your head in the middle of the toast. It is a good day, but you are tired by the end.", "effects": {"clear_flags": ["courting"], "add_contact": "partner", "money": -10, "essence": 1}}}
    ]
   },
   {
@@ -510,7 +510,7 @@
    "image": "home",
    "weight": 2,
    "cooldown_months": 30,
-   "conditions": {"min_age": 22, "max_age": 70},
+   "conditions": {"min_age": 22, "max_age": 70, "has_contact": "friend"},
    "text": "Someone knocks at your door long after the lamps are out. It is an old friend from the lanes, soaked to the skin and breathing hard. 'I did something stupid,' they say. 'The watch is looking for me. Let me stay a night.'",
    "choices": [
     {"label": "Let them in and bolt the door", "success": {"text": "They are inside in a moment, dripping on your floor. You put the bolt across the door and hope nobody saw.", "effects": {"flags": {"friend_trouble": true}, "add_traits": ["loyal"], "essence": 1}}},

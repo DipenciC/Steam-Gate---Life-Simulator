@@ -54,6 +54,23 @@ func _initialize() -> void:
 	main.current_screen._close_contact_popup()
 	await _settle(2)
 
+	# A family of your own: partner, child, friend in Contacts.
+	main.game.get_char().age = 25
+	main.game._apply_effects({"add_contact": ["partner", "child", "friend"]}, [])
+	main.current_screen._on_tab("contacts")
+	await _settle(2)
+	await _shot("04d_contacts_family")
+	var partner_idx := -1
+	for i in main.game.get_char().contacts.size():
+		if String(main.game.get_char().contacts[i].get("word", "")) == "partner":
+			partner_idx = i
+	if partner_idx >= 0:
+		main.current_screen._open_contact_popup(partner_idx)
+		await _settle(2)
+		await _shot("04d2_partner_popup")
+		main.current_screen._close_contact_popup()
+		await _settle(2)
+
 	main.current_screen._on_tab("life")
 	await _settle(2)
 	main.current_screen._on_advance()

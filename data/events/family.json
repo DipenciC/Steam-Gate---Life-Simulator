@@ -1,0 +1,159 @@
+{
+ "events": [
+  {
+   "id": "friend_school",
+   "title": "A Seat by the Window",
+   "image": "home",
+   "weight": 3,
+   "cooldown_months": 24,
+   "conditions": {"min_age": 6, "max_age": 17, "no_contact": "friend"},
+   "text": "A new pupil sits alone by the window at the Reading Room, drawing steam engines in the margin of a book. At the bell, nobody walks home with them.",
+   "choices": [
+    {"label": "Share your lunch with them", "success": {"text": "You split the bread and the hard cheese. They tell you their name before the second bite.", "effects": {"add_contact": "friend", "essence": 2}}},
+    {"label": "Ask about the drawing", "stat": "charisma", "difficulty": 4, "success": {"text": "You ask which engine it is, and they talk for ten streets without stopping. You walk home together.", "effects": {"add_contact": "friend", "stats": {"charisma": 1}}}, "failure": {"text": "They cover the page with one arm. You walk home alone, but you smile at each other the next day.", "effects": {"essence": 1}}},
+    {"label": "Keep to yourself", "success": {"text": "You walk home alone. The seat by the window stays empty for a week.", "effects": {"essence": 1}}}
+   ]
+  },
+  {
+   "id": "friend_adult",
+   "title": "A Familiar Face at the Copper Pot",
+   "image": "street",
+   "weight": 2,
+   "cooldown_months": 24,
+   "conditions": {"min_age": 18, "max_age": 70, "no_contact": "friend"},
+   "text": "The Copper Pot is crowded with faces you half know. A worker at the bar laughs at a joke nobody else heard, and waves you over to the empty stool.",
+   "choices": [
+    {"label": "Sit down and buy a round", "requires": {"min_money": 4}, "success": {"text": "Two mugs land on the table. By the time they are empty, you know each other's names and half each other's stories.", "effects": {"add_contact": "friend", "money": -4, "stats": {"charisma": 1}}}},
+    {"label": "Stay and talk about work", "success": {"text": "You talk about the bench, the pay, and the price of brass. The evening goes quickly.", "effects": {"add_contact": "friend", "skills_xp": {"persuasion": 1}}}},
+    {"label": "Nod and head home", "success": {"text": "You nod, finish your mug, and go out into the cold lane. The stool is taken by someone else.", "effects": {"essence": 1}}}
+   ]
+  },
+  {
+   "id": "friend_low_spirits",
+   "title": "A Friend in Low Spirits",
+   "image": "home",
+   "weight": 2,
+   "cooldown_months": 18,
+   "conditions": {"min_age": 14, "max_age": 70, "has_contact": "friend"},
+   "text": "{friend} has not left the house in a week. When you knock, the door opens slowly, and the room behind is dark and the fire is out.",
+   "choices": [
+    {"label": "Sweep the hearth and make tea", "success": {"text": "You light the fire, put the kettle on, and open the shutters. {friend} sits down at the table, blinking at the light.", "effects": {"rep": {"friend": 6}, "essence": 2}}},
+    {"label": "Drag them out for a walk", "stat": "charisma", "difficulty": 5, "success": {"text": "You get them into a coat and out the door. By the end of the lane they are talking again.", "effects": {"rep": {"friend": 5}, "stats": {"charisma": 1}}}, "failure": {"text": "They will not come out of the doorway. You walk alone and worry all the way.", "effects": {"essence": -2}}},
+    {"label": "Say you will come back tomorrow", "success": {"text": "You promise to come back the next day, and you do. The lamp is lit inside the window.", "effects": {"rep": {"friend": 2}, "essence": 1}}}
+   ]
+  },
+  {
+   "id": "partner_dinner",
+   "title": "Supper Goes Cold",
+   "image": "home",
+   "weight": 2,
+   "cooldown_months": 12,
+   "conditions": {"min_age": 20, "max_age": 70, "has_contact": "partner"},
+   "text": "You come home late and the plate on the table has gone cold. {partner} is sitting by the stove with a book that has not turned a page in an hour.",
+   "choices": [
+    {"label": "Apologise and eat the cold supper", "success": {"text": "You say sorry, plain and without excuses, and eat every bite. The evening warms up again.", "effects": {"rep": {"partner": 5}, "essence": 2}}},
+    {"label": "Explain why the work ran late", "stat": "charisma", "difficulty": 5, "success": {"text": "You tell it straight, and {partner} laughs at the worst part. The plate goes back on the stove to warm.", "effects": {"rep": {"partner": 4}, "stats": {"charisma": 1}}}, "failure": {"text": "It comes out like an excuse. {partner} takes the plate to the stove without a word.", "effects": {"essence": -2, "rep": {"partner": -3}}}},
+    {"label": "Shrug and go to bed", "success": {"text": "You leave the plate where it is. The bed is cold on your side by morning.", "effects": {"rep": {"partner": -5}, "essence": 1}}}
+   ]
+  },
+  {
+   "id": "partner_anniversary",
+   "title": "The Anniversary",
+   "image": "home",
+   "weight": 2,
+   "cooldown_months": 24,
+   "conditions": {"min_age": 22, "max_age": 70, "has_contact": "partner"},
+   "text": "One year gives way to another, and today marks the day you stood together in front of the neighbours. {partner} has put on the good ribbon and is pretending not to expect anything.",
+   "choices": [
+    {"label": "Cook their favourite meal at home", "stat": "intelligence", "difficulty": 5, "success": {"text": "You remember the way they like it, and the kitchen smells like the old days. {partner} saves the last piece for you.", "effects": {"rep": {"partner": 8}, "essence": 3}}, "failure": {"text": "The pot catches at the bottom and the smoke is everywhere. You eat bread and cheese in the smoke and laugh anyway.", "effects": {"rep": {"partner": 2}, "essence": 1}}},
+    {"label": "Buy a gift from the market", "requires": {"min_money": 12}, "success": {"text": "You hand over the parcel with a bow you tied yourself. {partner} wears it for the rest of the day.", "effects": {"money": -12, "rep": {"partner": 10}, "essence": 2}}},
+    {"label": "Let the day pass like any other", "success": {"text": "You say nothing. That evening {partner} puts the good ribbon away without a word.", "effects": {"rep": {"partner": -6}, "essence": -1}}}
+   ]
+  },
+  {
+   "id": "partner_rough_patch",
+   "title": "A Rough Patch",
+   "image": "home",
+   "weight": 2,
+   "cooldown_months": 30,
+   "conditions": {"min_age": 22, "max_age": 70, "has_contact": "partner"},
+   "text": "For a month, {partner} has been quiet at supper and gone from bed before dawn. Today the argument finally starts at the door, over nothing big and everything small.",
+   "choices": [
+    {"label": "Hear them out to the end", "stat": "charisma", "difficulty": 6, "success": {"text": "You let every word land. Then you say your side gently. It is the first honest talk in a month.", "effects": {"rep": {"partner": 8}, "essence": 1}}, "failure": {"text": "You hear the words but not the reason. The door closes and the room is quiet in a different way.", "effects": {"rep": {"partner": -4}, "essence": -2}}},
+    {"label": "Walk out and cool your head at the pump", "success": {"text": "You come back when your hands are cold and your head is clear. The kettle is on.", "effects": {"rep": {"partner": 3}, "essence": 2}}},
+    {"label": "Give them space for a week", "success": {"text": "You keep the house calm and leave a lantern in the window. By the end of the week they sit beside you again.", "effects": {"rep": {"partner": -2}, "essence": 1}}}
+   ]
+  },
+  {
+   "id": "family_baby",
+   "title": "A Child on the Way",
+   "image": "home",
+   "weight": 3,
+   "cooldown_months": 18,
+   "conditions": {"min_age": 22, "max_age": 45, "has_contact": "partner", "max_children": 2},
+   "text": "{partner} sits you down at the kitchen table and takes your hand. The news comes out in a whisper: in a few months, there will be three of you, not two.",
+   "choices": [
+    {"label": "Hold the family together", "success": {"text": "You hold {partner}'s hand until the lamp burns out. You talk about names and rooms and what matters.", "effects": {"add_contact": "child", "essence": 3, "rep": {"partner": 4}}}},
+    {"label": "Work extra shifts for the baby", "success": {"text": "You take every shift the yard offers. The baby comes in the spring, and the cradle is already paid for.", "effects": {"add_contact": "child", "money": 25, "essence": -4}}},
+    {"label": "Ask {mother} for help", "success": {"text": "{mother} arrives with a basket and a list of names. She stays for a week and the house is never tidier.", "effects": {"add_contact": "child", "rep": {"mother": 4}, "essence": 1}}},
+    {"label": "Say it is not the right time", "success": {"text": "You talk late into the night. {partner} listens, sad but calm, and the two of you decide to wait.", "effects": {"essence": 1, "stats": {"intelligence": 1}}}}
+   ]
+  },
+  {
+   "id": "child_first_word",
+   "title": "The First Word",
+   "image": "home",
+   "weight": 2,
+   "cooldown_months": 36,
+   "conditions": {"min_age": 22, "max_age": 70, "min_children": 1, "child_min_age": 1},
+   "text": "{child} has been making sounds for weeks. This morning, at the table with a spoon in one fist, the sounds turn into a word.",
+   "choices": [
+    {"label": "Say their name back to them", "success": {"text": "You repeat the word and your own name after it. {child} laughs and says it again, louder.", "effects": {"rep": {"child": 6}, "essence": 3}}},
+    {"label": "Clap and cheer", "success": {"text": "The whole house hears the cheering. {child} claps too, delighted with the noise.", "effects": {"rep": {"child": 5}, "stats": {"charisma": 1}}}},
+    {"label": "Pretend you did not hear", "stat": "intelligence", "difficulty": 4, "success": {"text": "You hold still and let them try again. The second word is new.", "effects": {"stats": {"intelligence": 1}, "essence": 2}}, "failure": {"text": "You wait too long. The word turns into a howl for food.", "effects": {"essence": -1}}}
+   ]
+  },
+  {
+   "id": "child_school_day",
+   "title": "First Day at School",
+   "image": "street",
+   "weight": 2,
+   "cooldown_months": 24,
+   "conditions": {"min_age": 22, "max_age": 70, "min_children": 1, "child_min_age": 6},
+   "text": "{child} stands at the door with a new satchel and a lunch tied in cloth, too excited to eat and too nervous to stand still.",
+   "choices": [
+    {"label": "Walk them to the gate", "success": {"text": "You walk all the way to the school gate and watch until the door closes behind them.", "effects": {"rep": {"child": 5}, "essence": 2}}},
+    {"label": "Give them advice for the road", "stat": "charisma", "difficulty": 5, "success": {"text": "You tell them the one thing you wish someone had told you. They nod very seriously and march through the gate.", "effects": {"rep": {"child": 6}, "stats": {"charisma": 1}}}, "failure": {"text": "The advice comes out too long and they fidget through the end of it. They run in at the bell.", "effects": {"essence": -1}}},
+    {"label": "Let them go alone", "success": {"text": "You stand in the lane and watch them turn the corner. They walk tall the whole way.", "effects": {"rep": {"child": -2}, "essence": 1}}}
+   ]
+  },
+  {
+   "id": "child_curfew",
+   "title": "Home After Dark",
+   "image": "home",
+   "weight": 2,
+   "cooldown_months": 18,
+   "conditions": {"min_age": 22, "max_age": 70, "min_children": 1, "child_min_age": 13},
+   "text": "It is well past dark and {child} is not home. When the door finally opens, there is a torn hem, a guilty face, and a story that is not the whole story.",
+   "choices": [
+    {"label": "Sit them down and listen", "stat": "charisma", "difficulty": 6, "success": {"text": "You do not shout. The true story comes out slowly, and it is much smaller and sadder than you feared.", "effects": {"rep": {"child": 6}, "essence": 2}}, "failure": {"text": "You listen, but your face says everything. They say goodnight and the door of their room closes.", "effects": {"rep": {"child": -3}, "essence": -1}}},
+    {"label": "Ground them for a month", "success": {"text": "The door closes on protests. The rules are clear, and for a week they obey every one.", "effects": {"rep": {"child": -5}, "essence": -1}}},
+    {"label": "Give them a warm supper and ask again tomorrow", "success": {"text": "You put a plate down without a lecture. In the morning the story comes out by itself.", "effects": {"rep": {"child": 3}, "essence": 2}}}
+   ]
+  },
+  {
+   "id": "child_starts_work",
+   "title": "Your Child Steps Out the Door",
+   "image": "street",
+   "weight": 2,
+   "cooldown_months": 36,
+   "conditions": {"min_age": 22, "max_age": 70, "min_children": 1, "child_min_age": 16},
+   "text": "{child} has found work and stands in the lane with a bundle and a smile. The door of the house looks smaller than it did yesterday.",
+   "choices": [
+    {"label": "Tell them you are proud", "success": {"text": "You say it plainly, without a joke to hide behind. {child} hugs you hard and walks off before you can see them cry.", "effects": {"rep": {"child": 6}, "essence": 3}}},
+    {"label": "Give them Cogs to start", "requires": {"min_money": 15}, "success": {"text": "You press fifteen Cogs into their hand. They promise to pay it back. You both know they will not have to.", "effects": {"money": -15, "rep": {"child": 8}, "essence": 2}}},
+    {"label": "Ask them to stay one more season", "success": {"text": "You ask, and they stay a little longer and save a little more. The house is loud a while yet.", "effects": {"rep": {"child": 2}, "essence": 1}}}
+   ]
+  }
+ ]
+}

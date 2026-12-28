@@ -80,6 +80,8 @@
 
  "contacts.hint": "Press a character to see their actions. Each action costs 1 activity action.",
  "contacts.family": "Family",
+ "contacts.friends": "Friends",
+ "contacts.child_age": "Age %d",
  "contacts.open": "Actions ▸",
  "contacts.actions_left": "Activity actions left: %d/2",
  "contacts.rep": "Reputation: %d/%d",

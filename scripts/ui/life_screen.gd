@@ -487,33 +487,45 @@ func _tab_contacts() -> void:
 	var ch: Dictionary = game.get_char()
 	centre_box.add_child(_h2(UiText.t("tab.contacts")))
 	_p(UiText.t("contacts.hint"), Ui.COL_MUTED, 16)
-	centre_box.add_child(_h3(UiText.t("contacts.family")))
-	for i in ch.contacts.size():
-		var c: Dictionary = ch.contacts[i]
-		var card := Ui.panel()
-		card.mouse_filter = Control.MOUSE_FILTER_STOP
-		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		var hb := HBoxContainer.new()
-		hb.add_theme_constant_override("separation", 14)
-		card.add_child(hb)
-		hb.add_child(_portrait_for(c))
-		var v := VBoxContainer.new()
-		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		v.add_theme_constant_override("separation", 4)
-		hb.add_child(v)
-		v.add_child(Ui.label(String(c.name), 24, Ui.COL_BRASS, true))
-		v.add_child(Ui.label("%s — %s" % [String(c.relation), UiText.t("contacts.family")], 16, Ui.COL_MUTED))
-		v.add_child(Ui.label(UiText.t("contacts.rep") % [game.contact_rep(c), Game.REP_MAX], 15, Ui.COL_TEXT))
-		var ob := Ui.button(UiText.t("contacts.open"))
-		ob.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		var idx: int = i
-		ob.pressed.connect(func(): _open_contact_popup(idx))
-		hb.add_child(ob)
-		card.gui_input.connect(func(ev):
-			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-				_open_contact_popup(idx)
-		)
-		centre_box.add_child(card)
+	# Groups: Family (parents, partner, children) then Friends.
+	for group in ["family", "friends"]:
+		var members: Array = []
+		for i in ch.contacts.size():
+			if game.contact_group(ch.contacts[i]) == String(group):
+				members.append(i)
+		if members.is_empty():
+			continue
+		var group_name: String = UiText.t("contacts." + String(group))
+		centre_box.add_child(_h3(group_name))
+		for i in members:
+			var c: Dictionary = ch.contacts[i]
+			var card := Ui.panel()
+			card.mouse_filter = Control.MOUSE_FILTER_STOP
+			card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			var hb := HBoxContainer.new()
+			hb.add_theme_constant_override("separation", 14)
+			card.add_child(hb)
+			hb.add_child(_portrait_for(c))
+			var v := VBoxContainer.new()
+			v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			v.add_theme_constant_override("separation", 4)
+			hb.add_child(v)
+			v.add_child(Ui.label(String(c.name), 24, Ui.COL_BRASS, true))
+			var sub: String = "%s — %s" % [String(c.relation), group_name]
+			if game.contact_age(c) >= 0:
+				sub += "  ·  " + (UiText.t("contacts.child_age") % game.contact_age(c))
+			v.add_child(Ui.label(sub, 16, Ui.COL_MUTED))
+			v.add_child(Ui.label(UiText.t("contacts.rep") % [game.contact_rep(c), Game.REP_MAX], 15, Ui.COL_TEXT))
+			var ob := Ui.button(UiText.t("contacts.open"))
+			ob.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			var idx: int = i
+			ob.pressed.connect(func(): _open_contact_popup(idx))
+			hb.add_child(ob)
+			card.gui_input.connect(func(ev):
+				if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+					_open_contact_popup(idx)
+			)
+			centre_box.add_child(card)
 
 
 func _tab_activities() -> void:
@@ -833,8 +845,9 @@ func _build_contact_popup() -> void:
 	if not popup_message.is_empty():
 		box.add_child(Ui.wrap_label(popup_message, 17, Ui.COL_GREEN))
 
-	# Action list. Each action costs 1 activity action.
-	var actions: Array = game.contact_actions_for_age()
+	# Action list. Each action costs 1 activity action. Only actions that fit
+	# what this character is (parent, partner, child, friend) are shown.
+	var actions: Array = game.contact_actions_for(contact)
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(0, minf(420.0, float(maxi(1, actions.size())) * 84.0))
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

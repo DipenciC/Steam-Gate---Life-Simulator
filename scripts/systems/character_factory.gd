@@ -8,7 +8,14 @@ const CAP_VALUES := [20, 40, 60, 80, 100]
 const FAMILY_NAMES := ["Vell", "Harrow", "Bracken", "Tanner", "Mott", "Crane"]
 const MOTHER_NAMES := ["Mara", "Elsa", "Tilda", "Nora", "Greta", "Anya"]
 const FATHER_NAMES := ["Tobias", "Henrik", "Oswin", "Bram", "Kaspar", "Emil"]
+const FRIEND_NAMES := ["Jory", "Lina", "Pell", "Edda", "Rook", "Mira", "Tobin", "Sela"]
+const CHILD_NAMES_F := ["Wren", "Ada", "Ivy", "June", "Lark", "Pia"]
+const CHILD_NAMES_M := ["Fenn", "Kit", "Otto", "Rex", "Toby", "Wynn"]
 const START_YEAR := 600
+# Starting reputation for contacts the player makes during life.
+const FRIEND_REP := 30
+const PARTNER_REP := 60
+const CHILD_REP := 60
 
 
 static func create(opts: Dictionary, db: ContentDB, rng: GameRNG) -> Dictionary:
@@ -118,12 +125,33 @@ static func _make_contacts(rng: GameRNG) -> Array:
 	var father: String = FATHER_NAMES[rng.next_int(0, FATHER_NAMES.size() - 1)]
 	# Family starts with a little reputation (trust) built in.
 	return [
-		{"name": mother + " " + fam, "relation": "Mother", "word": "mother", "gender": "female", "look": _make_look(rng, "female"), "rep": 20},
-		{"name": father + " " + fam, "relation": "Father", "word": "father", "gender": "male", "look": _make_look(rng, "male"), "rep": 20},
+		{"name": mother + " " + fam, "relation": "Mother", "word": "mother", "kind": "parent", "gender": "female", "look": make_look(rng, "female"), "rep": 20},
+		{"name": father + " " + fam, "relation": "Father", "word": "father", "kind": "parent", "gender": "male", "look": make_look(rng, "male"), "rep": 20},
 	]
 
 
-static func _make_look(rng: GameRNG, gender: String) -> Dictionary:
+# A contact the character meets or starts during life: friend, partner or child.
+static func make_contact(kind: String, rng: GameRNG, year: int) -> Dictionary:
+	var fam: String = FAMILY_NAMES[rng.next_int(0, FAMILY_NAMES.size() - 1)]
+	if kind == "friend":
+		var gender: String = "female" if rng.next_float() < 0.5 else "male"
+		var nm: String = FRIEND_NAMES[rng.next_int(0, FRIEND_NAMES.size() - 1)]
+		return {"name": nm + " " + fam, "relation": "Friend", "word": "friend", "kind": "friend", "gender": gender, "look": make_look(rng, gender), "rep": FRIEND_REP}
+	if kind == "partner":
+		var pg: String = "female" if rng.next_float() < 0.5 else "male"
+		var pn: String = MOTHER_NAMES[rng.next_int(0, MOTHER_NAMES.size() - 1)] if pg == "female" else FATHER_NAMES[rng.next_int(0, FATHER_NAMES.size() - 1)]
+		return {"name": pn + " " + fam, "relation": "Partner", "word": "partner", "kind": "partner", "gender": pg, "look": make_look(rng, pg), "rep": PARTNER_REP}
+	var cg: String = "female" if rng.next_float() < 0.5 else "male"
+	var cn: String = CHILD_NAMES_F[rng.next_int(0, CHILD_NAMES_F.size() - 1)] if cg == "female" else CHILD_NAMES_M[rng.next_int(0, CHILD_NAMES_M.size() - 1)]
+	return {
+		"name": cn + " " + fam,
+		"relation": "Daughter" if cg == "female" else "Son",
+		"word": "child", "kind": "child", "gender": cg, "look": make_look(rng, cg),
+		"rep": CHILD_REP, "born_year": year,
+	}
+
+
+static func make_look(rng: GameRNG, gender: String) -> Dictionary:
 	var styles: Array = ["long", "braided", "curly"] if gender == "female" else ["short"]
 	var acc := "none"
 	var roll: int = rng.next_int(0, 3)

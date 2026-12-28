@@ -354,14 +354,16 @@ func ending_text() -> String:
 
 func _fill(text: String, parent_word: String) -> String:
 	var ch := get_char()
-	var mother_name := parent_word
-	var father_name := "father"
+	var names := {"mother": parent_word, "father": "father", "partner": "partner", "friend": "friend", "child": "child"}
 	for c in ch.contacts:
-		if String(c.get("word", "")) == "mother":
-			mother_name = String(c.name)
-		elif String(c.get("word", "")) == "father":
-			father_name = String(c.name)
-	return text.replace("{name}", String(ch.name)).replace("{parent}", parent_word).replace("{mother}", mother_name).replace("{father}", father_name).replace("{age}", str(int(ch.age)))
+		var w: String = String(c.get("word", ""))
+		if names.has(w) and not bool(names.get(w + "_set", false)):
+			names[w] = String(c.name)
+			names[w + "_set"] = true
+	var out: String = text.replace("{name}", String(ch.name)).replace("{parent}", parent_word).replace("{age}", str(int(ch.age)))
+	for w in ["mother", "father", "partner", "friend", "child"]:
+		out = out.replace("{" + String(w) + "}", String(names[w]))
+	return out
 
 
 func _fill_event(ev: Dictionary) -> void:
@@ -413,6 +415,22 @@ func _condition_ok(cond: Dictionary) -> bool:
 		return false
 	if cond.has("not_flag") and bool(ch.flags.get(cond.not_flag, false)):
 		return false
+	if cond.has("has_contact") and _contact_by_word(String(cond.has_contact)).is_empty():
+		return false
+	if cond.has("no_contact") and not _contact_by_word(String(cond.no_contact)).is_empty():
+		return false
+	var kids: Array = _children()
+	if cond.has("min_children") and kids.size() < int(cond.min_children):
+		return false
+	if cond.has("max_children") and kids.size() > int(cond.max_children):
+		return false
+	if cond.has("child_min_age"):
+		var grown: bool = false
+		for kid in kids:
+			if contact_age(kid) >= int(cond.child_min_age):
+				grown = true
+		if not grown:
+			return false
 	return true
 
 
@@ -684,6 +702,10 @@ func _apply_effects(effects: Dictionary, lines: Array) -> void:
 			if ch.traits.has(tid):
 				ch.traits.erase(tid)
 				lines.append("Trait lost: %s" % db.trait_name(String(tid)))
+	if effects.has("add_contact"):
+		var kinds: Array = effects.add_contact if effects.add_contact is Array else [effects.add_contact]
+		for kind in kinds:
+			_add_contact(String(kind), lines)
 	if effects.has("job"):
 		ch.job = String(effects.job)
 		ch.months_in_job = 0
@@ -763,6 +785,8 @@ func buy_item(item_id: String) -> Dictionary:
 
 # ------------------------------------------------------- character actions --
 
+const MAX_CHILDREN := 3
+
 # Actions a character (contact) can offer at the current age.
 func contact_actions_for_age() -> Array:
 	var out: Array = []
@@ -773,8 +797,68 @@ func contact_actions_for_age() -> Array:
 	return out
 
 
+# What a contact is to the character: parent, partner, child or friend.
+# Old saves have no kind; mother and father are parents.
+func contact_kind(contact: Dictionary) -> String:
+	var k: String = String(contact.get("kind", ""))
+	if k != "":
+		return k
+	var w: String = String(contact.get("word", ""))
+	if w == "mother" or w == "father" or w == "parent":
+		return "parent"
+	return w
+
+
+# The tab group a contact is listed under: "family" or "friends".
+func contact_group(contact: Dictionary) -> String:
+	return "friends" if contact_kind(contact) == "friend" else "family"
+
+
+# Age of a child contact in years (years since birth), or -1 for others.
+func contact_age(contact: Dictionary) -> int:
+	if not contact.has("born_year"):
+		return -1
+	return maxi(0, int(state.world.year) - int(contact.born_year))
+
+
 func contact_rep(contact: Dictionary) -> int:
 	return int(contact.get("rep", 0))
+
+
+func _children() -> Array:
+	var out: Array = []
+	for c in get_char().contacts:
+		if contact_kind(c) == "child":
+			out.append(c)
+	return out
+
+
+# Actions this contact can offer: the age-fit ones, and only the actions
+# that fit what the contact is (parent, partner, child, friend).
+func contact_actions_for(contact: Dictionary) -> Array:
+	var out: Array = []
+	var kind: String = contact_kind(contact)
+	for act in contact_actions_for_age():
+		var role: String = String(act.get("role", ""))
+		if role != "" and role != kind:
+			continue
+		out.append(act)
+	return out
+
+
+# Add a contact made during life: a friend, a partner or a child.
+# A character has one friend and one partner at a time, and up to 3 children.
+func _add_contact(kind: String, lines: Array) -> void:
+	if kind != "friend" and kind != "partner" and kind != "child":
+		return
+	var ch := get_char()
+	if kind != "child" and not _contact_by_word(kind).is_empty():
+		return
+	if kind == "child" and _children().size() >= MAX_CHILDREN:
+		return
+	var c: Dictionary = CharacterFactory.make_contact(kind, rng, int(state.world.year))
+	ch.contacts.append(c)
+	lines.append("%s: %s" % [String(c.relation), String(c.name)])
 
 
 func contact_action_unlocked(act: Dictionary, contact: Dictionary) -> bool:
@@ -809,6 +893,9 @@ func do_contact_action(contact_index: int, action_id: String) -> Dictionary:
 	if age < int(act.get("min_age", 0)) or age > int(act.get("max_age", 99)):
 		return {"ok": false, "message": "That action does not fit your age."}
 	var contact: Dictionary = ch.contacts[contact_index]
+	var role: String = String(act.get("role", ""))
+	if role != "" and role != contact_kind(contact):
+		return {"ok": false, "message": "That action does not fit this character."}
 	if not contact_action_unlocked(act, contact):
 		return {"ok": false, "message": "Your reputation with %s is too low for that." % String(contact.name)}
 	var cost := int(act.get("cost_cogs", 0))

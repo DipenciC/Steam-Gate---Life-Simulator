@@ -14,6 +14,7 @@
   },
   {
    "id": "lullaby",
+   "role": "parent",
    "name": "Ask for a lullaby",
    "description": "An old song from the workshops, sung softly.",
    "min_age": 0,
@@ -26,6 +27,7 @@
   },
   {
    "id": "play",
+   "role": "parent",
    "name": "Play together",
    "description": "Chase, hide, or peek-a-boo. Simple games, loud laughs.",
    "min_age": 0,
@@ -38,6 +40,7 @@
   },
   {
    "id": "snack",
+   "role": "parent",
    "name": "Ask for a treat",
    "description": "A honey cake from the market stall, shared in two.",
    "min_age": 1,
@@ -50,6 +53,7 @@
   },
   {
    "id": "story",
+   "role": "parent",
    "name": "Ask for a story",
    "description": "A tale from the worn book, read out loud.",
    "min_age": 2,
@@ -74,6 +78,7 @@
   },
   {
    "id": "chores",
+   "role": "parent",
    "name": "Help with chores",
    "description": "Carry water, scrub the step, stack the firewood.",
    "min_age": 6,
@@ -86,6 +91,7 @@
   },
   {
    "id": "pocket_money",
+   "role": "parent",
    "name": "Ask for pocket money",
    "description": "A few Cogs for helping out around the home.",
    "min_age": 6,
@@ -98,6 +104,7 @@
   },
   {
    "id": "prank",
+   "role": "parent",
    "name": "Play a prank",
    "description": "Hide a brass gear in a boot and wait.",
    "min_age": 6,
@@ -110,6 +117,7 @@
   },
   {
    "id": "lesson",
+   "role": "parent",
    "name": "Ask for a lesson",
    "description": "Reading, sums, and how to count change.",
    "min_age": 6,
@@ -158,6 +166,7 @@
   },
   {
    "id": "home_recipe",
+   "role": "parent",
    "name": "Ask for the family recipe",
    "description": "A dish the family has made for generations. Nobody outside the family knows it.",
    "min_age": 8,
@@ -170,6 +179,7 @@
   },
   {
    "id": "family_history",
+   "role": "parent",
    "name": "Ask about the family",
    "description": "Where the family came from, and who came before you.",
    "min_age": 12,
@@ -203,6 +213,123 @@
    "cost_cogs": 0,
    "result": "You ask, and it is done. That is what a long friendship is for.",
    "effects": {"money": 30, "skills_xp": {"persuasion": 1}}
+  },
+  {
+   "id": "partner_evening",
+   "role": "partner",
+   "name": "Spend the evening together",
+   "description": "A quiet supper, a lantern, and talk about nothing in particular.",
+   "min_age": 18,
+   "max_age": 99,
+   "min_rep": 0,
+   "rep_gain": 6,
+   "cost_cogs": 0,
+   "result": "The lamps burn low while you talk. The day's noise fades.",
+   "effects": {"essence": 3, "stats": {"charisma": 1}}
+  },
+  {
+   "id": "partner_talk",
+   "role": "partner",
+   "name": "Talk about the future",
+   "description": "Where you want to live, what you want to build, what comes next.",
+   "min_age": 18,
+   "max_age": 99,
+   "min_rep": 40,
+   "rep_gain": 7,
+   "cost_cogs": 0,
+   "result": "You make a small plan together. It feels less like a wish and more like a road.",
+   "effects": {"stats": {"intelligence": 1}, "essence": 2}
+  },
+  {
+   "id": "partner_gift",
+   "role": "partner",
+   "name": "Buy a small gift",
+   "description": "A ribbon, a sweet, or a trinket from the market stall.",
+   "min_age": 18,
+   "max_age": 99,
+   "min_rep": 0,
+   "rep_gain": 10,
+   "cost_cogs": 8,
+   "result": "The gift is small and wrapped in brown paper. The smile is worth the Cogs.",
+   "effects": {"essence": 2}
+  },
+  {
+   "id": "friend_meet",
+   "role": "friend",
+   "name": "Meet at the Copper Pot",
+   "description": "Two mugs by the fire and an hour of good talk.",
+   "min_age": 12,
+   "max_age": 99,
+   "min_rep": 0,
+   "rep_gain": 6,
+   "cost_cogs": 4,
+   "result": "The inn is loud and warm. You talk until the mugs are cold.",
+   "effects": {"stats": {"charisma": 1}, "essence": 2}
+  },
+  {
+   "id": "friend_help",
+   "role": "friend",
+   "name": "Help a friend move",
+   "description": "Crates, a cart, and a new room up three flights of stairs.",
+   "min_age": 12,
+   "max_age": 99,
+   "min_rep": 0,
+   "rep_gain": 7,
+   "cost_cogs": 0,
+   "result": "Your back aches and the room is full. Your friend says it would have taken a week alone.",
+   "effects": {"stats": {"strength": 1}, "essence": -2}
+  },
+  {
+   "id": "friend_secret",
+   "role": "friend",
+   "name": "Share a secret",
+   "description": "Tell them the thing you have told nobody else.",
+   "min_age": 12,
+   "max_age": 99,
+   "min_rep": 45,
+   "rep_gain": 8,
+   "cost_cogs": 0,
+   "result": "They listen all the way through, and then they keep your secret. It sits lighter now.",
+   "effects": {"essence": 3}
+  },
+  {
+   "id": "child_play",
+   "role": "child",
+   "name": "Play with your child",
+   "description": "Wooden blocks, a hoop, or a game of chase around the room.",
+   "min_age": 18,
+   "max_age": 99,
+   "min_rep": 0,
+   "rep_gain": 6,
+   "cost_cogs": 0,
+   "result": "The game gets louder and the room gets messier. Nobody wants to stop.",
+   "effects": {"essence": 3, "stats": {"agility": 1}}
+  },
+  {
+   "id": "child_story",
+   "role": "child",
+   "name": "Read a bedtime story",
+   "description": "The worn book, the lamp turned low, and one more page.",
+   "min_age": 20,
+   "max_age": 99,
+   "min_rep": 0,
+   "rep_gain": 5,
+   "cost_cogs": 0,
+   "result": "By the last page their eyes are closed. You mark the place and turn down the lamp.",
+   "effects": {"essence": 2, "skills_xp": {"literacy": 1}}
+  },
+  {
+   "id": "child_teach",
+   "role": "child",
+   "name": "Teach them a trade",
+   "description": "Hold the tool, watch the line, and learn how work is done.",
+   "min_age": 20,
+   "max_age": 99,
+   "min_rep": 50,
+   "rep_gain": 6,
+   "cost_cogs": 0,
+   "result": "They are all thumbs at first. Then once, without help, they get it right.",
+   "effects": {"skills_xp": {"crafting": 1}, "essence": -1}
   }
  ]
 }
